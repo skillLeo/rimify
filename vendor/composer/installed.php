@@ -3,7 +3,7 @@
         'name' => 'skillleo/rimify',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '1603cdb7bc3edb2cd7469c40093a619f326c33c7',
+        'reference' => 'd0fd111b5aacc5619c72ed3ad4d5a39bd82ca672',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -900,7 +900,7 @@
         'skillleo/rimify' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '1603cdb7bc3edb2cd7469c40093a619f326c33c7',
+            'reference' => 'd0fd111b5aacc5619c72ed3ad4d5a39bd82ca672',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
