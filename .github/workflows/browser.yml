@@ -37,6 +37,12 @@ jobs:
             args: '--sql-mode=NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-strict-mode=OFF --max-allowed-packet=1G'
             ping: 'healthcheck.sh --connect --innodb_initialized'
             static: true
+          # The preview host's engine since 07.12.2026 (Hostinger moved it from 11.8.9 to 12.3.4 unannounced, D-522).
+          - engine: 'MariaDB 12.3'
+            image: 'mariadb:12.3.4'
+            args: '--sql-mode=NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-strict-mode=OFF --max-allowed-packet=1G'
+            ping: 'healthcheck.sh --connect --innodb_initialized'
+            static: false
           - engine: 'MySQL 8.4'
             image: 'mysql:8.4.9'
             args: '--log-bin-trust-function-creators=1'
@@ -76,9 +82,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: MariaDB 11.8.9
+      # The browser suites on the preview host's engine (D-522).
+      - name: MariaDB 12.3.4
         run: |
-          docker run -d --name db -p 3308:3306 -e MARIADB_ROOT_PASSWORD=root mariadb:11.8.9 \
+          docker run -d --name db -p 3308:3306 -e MARIADB_ROOT_PASSWORD=root mariadb:12.3.4 \
             --sql-mode=NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci \
             --innodb-strict-mode=OFF --max-allowed-packet=1G
           for i in $(seq 1 60); do

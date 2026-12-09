@@ -208,7 +208,8 @@ return [
     // (read 2026-09-29, 11.8.9); MySQL 8.4 is CLAUDE.md §4's. CI runs the suite on both
     // (.github/workflows/tests.yml); a test keeps the two lists equal.
     'database' => [
-        'engines' => ['MariaDB 11.8', 'MySQL 8.4'],
+        // MariaDB 12.3: the host's engine since 07.12.2026 (12.3.4), the suite run on it before it was added (D-522).
+        'engines' => ['MariaDB 11.8', 'MariaDB 12.3', 'MySQL 8.4'],
     ],
 
     // Server-side rendering's bounds (App\Support\Ssr\BoundedSsrGateway), in seconds: how long to

@@ -91,10 +91,11 @@ it('refuses a database engine the suite has not run against, naming both', funct
         expect($open)->toThrow(RuntimeException::class, $refused);
     }
 })->with([
-    'the host, MariaDB 11.8' => ['11.8.9-MariaDB-log', null],
+    'MariaDB 11.8' => ['11.8.9-MariaDB-log', null],
+    'the host since 07.12.2026, MariaDB 12.3' => ['12.3.4-MariaDB-log', null],
     'MySQL 8.4' => ['8.4.9', null],
-    'an older MariaDB' => ['10.6.12-MariaDB', 'The database is MariaDB 10.6 (10.6.12-MariaDB); the test suite runs against MariaDB 11.8 and MySQL 8.4 only.'],
-    'MySQL 8.0' => ['8.0.36', 'The database is MySQL 8.0 (8.0.36); the test suite runs against MariaDB 11.8 and MySQL 8.4 only.'],
+    'an older MariaDB' => ['10.6.12-MariaDB', 'The database is MariaDB 10.6 (10.6.12-MariaDB); the test suite runs against MariaDB 11.8 and MariaDB 12.3 and MySQL 8.4 only.'],
+    'MySQL 8.0' => ['8.0.36', 'The database is MySQL 8.0 (8.0.36); the test suite runs against MariaDB 11.8 and MariaDB 12.3 and MySQL 8.4 only.'],
 ]);
 
 it('runs its checks for Laravel’s mariadb driver too, not only for mysql', function (): void {
