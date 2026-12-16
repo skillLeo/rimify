@@ -23,7 +23,6 @@ use App\Domain\Fitment\Verdict\ConditionGroups;
 use App\Domain\Fitment\Verdict\FitmentVerdict;
 use App\Domain\Fitment\Verdict\HintColour;
 use App\Domain\Fitment\Verdict\MinSource;
-use App\Domain\Fitment\Verdict\SetAnswerFloor;
 use App\Domain\Fitment\Verdict\VerdictReason;
 use App\Domain\Fitment\Verdict\VerdictStatus;
 use App\Domain\Storefront\VehicleContext;
@@ -743,8 +742,8 @@ class FelgenController extends Controller
                 })->values()->all(),
                 'label' => Basket::euLabel($variant),
                 'isDemo' => $variant->refusedAsDemo(),
-                // The answer the basket, the Kasse and the order give for this line, the stricter one (D-501).
-                'answer' => SetAnswerFloor::answer($groups->toArray($sizeKey = TyreSize::keyOf((int) $variant->width_mm, (int) $variant->aspect, (float) $variant->diameter_in)), $groups->forSet($sizeKey, null), $verdict),
+                // The answer the basket, the Kasse and the order give for this set: its own Auflagen and the car's (D-523).
+                'answer' => $groups->toArray(TyreSize::keyOf((int) $variant->width_mm, (int) $variant->aspect, (float) $variant->diameter_in)),
             ];
         }
 
@@ -1107,7 +1106,7 @@ class FelgenController extends Controller
                 'minSentence' => null,
                 // Why there is no set: the axle we have no tyre for, by name — never another size in its stead (D-335).
                 'noSet' => $pair->noSetSentenceDe(),
-                'answer' => SetAnswerFloor::answer(self::pairAnswer($pair, $groups, $verdict->requiresEntry), $groups->forPair($pair->front->key(), $pair->rear->key()), $verdict),
+                'answer' => self::pairAnswer($pair, $groups, $verdict->requiresEntry),
                 'sets' => $sets,
             ];
         }
@@ -1130,7 +1129,8 @@ class FelgenController extends Controller
             'size' => $size->labelDe(),
             'axle' => $name,
             'conditions' => $sentences($conditions),
-            'entry' => $groups->entryFor($size->key(), $requiresEntry),
+            // One axle of a set of two sizes: that size's own Abnahme, never that of four of it (D-523).
+            'entry' => $pair->pairing->sameSize() ? $groups->entryFor($size->key(), $requiresEntry) : $groups->sizeEntry($size->key(), $requiresEntry),
         ];
         $same = $pair->pairing->sameSize();
         $axles = $same

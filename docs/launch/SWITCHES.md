@@ -10,7 +10,7 @@ it); A2 and A4 **off** until the client answers.
 |---|---|---|---|
 | A1 · one dropdown (D6) | `RIMIFY_SWITCH_D6_DROPDOWNS=true` | D-509 | `resources/js/Pages/Produkt/Index.test.ts` (A1 block), `tests/Feature/Storefront/D6SwitchTest.php` |
 | A2 · Teilegutachten → Abnahme (option Q) | `RIMIFY_SWITCH_TEILEGUTACHTEN_ABNAHME=true` | D-505 | `tests/Feature/Fitment/TeilegutachtenAbnahmeTest.php` |
-| A4 · Auflagen only for the sizes chosen | `RIMIFY_SWITCH_SCOPED_AUFLAGEN=true` | D-506 | `tests/Feature/Storefront/ScopedAuflagenTest.php` |
+| A4 · Auflagen only for the sizes chosen | — no switch since D-523 (17.12.2026): the client decided it, the shop's only answer; a leftover `RIMIFY_SWITCH_SCOPED_AUFLAGEN` line in `.env` is read by nothing | D-506, D-523 | `tests/Feature/Storefront/ScopedAuflagenTest.php` |
 
 ## Turning one on, and back off (rollback)
 

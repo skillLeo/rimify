@@ -168,13 +168,34 @@ final readonly class ConditionGroups
 
     /**
      * Everything that applies once this combination is fitted, front and rear (D-451): the wheel's, each size's own and the
-     * combination's own.
+     * combination's own — never another combination's (D-523): what the paper says of four of the front size is not said of
+     * a set with a second size on the rear. A size the answer does not name gets every Auflage there is.
      *
      * @return list<Condition>
      */
     public function forPair(string $frontKey, string $rearKey): array
     {
-        return Condition::union(Condition::union($this->forSize($frontKey), $this->ownFor($rearKey)), $this->pairOwn($frontKey, $rearKey));
+        if ($frontKey === $rearKey) {
+            return $this->forSize($frontKey);
+        }
+
+        if (! $this->names($frontKey) || ! $this->names($rearKey)) {
+            return $this->all();
+        }
+
+        return Condition::union(Condition::union(Condition::union($this->combination, $this->ownFor($frontKey)), $this->ownFor($rearKey)), $this->pairOwn($frontKey, $rearKey));
+    }
+
+    /** Whether the answer permits this size on some axle. */
+    private function names(string $key): bool
+    {
+        foreach ($this->sizes as $size) {
+            if ($size['size']->key() === $key) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** One size needs the Abnahme or Eintragung, another does not. */
@@ -246,9 +267,28 @@ final readonly class ConditionGroups
      */
     public function entryForSet(string $key, string $partnerKey): bool
     {
-        return $this->entryFor($key, true) || $this->entryFor($partnerKey, true)
-            // The combination's own Abnahme (D-451), whichever axle `$key` stands on.
+        if ($key === $partnerKey) {
+            return $this->entryFor($key, true);
+        }
+
+        return $this->sizeEntry($key, true) || $this->sizeEntry($partnerKey, true)
+            // The combination's own Abnahme (D-451), whichever axle `$key` stands on — never that of four of one size (D-523).
             || $this->pairEntry($key, $partnerKey) || $this->pairEntry($partnerKey, $key);
+    }
+
+    /**
+     * Whether this size itself needs the Abnahme or Eintragung, on one axle of a set of two sizes — without what the paper
+     * says of four of it (D-523). A size the answer does not name: `$otherwise`.
+     */
+    public function sizeEntry(string $key, bool $otherwise): bool
+    {
+        foreach ($this->sizes as $size) {
+            if ($size['size']->key() === $key) {
+                return $size['entry'];
+            }
+        }
+
+        return $otherwise;
     }
 
     /**
@@ -261,11 +301,16 @@ final readonly class ConditionGroups
      */
     public function forSet(string $key, ?string $partnerKey, ?string $axle = null): array
     {
-        $conditions = $this->forSize($key);
-
         if ($partnerKey === null) {
-            return $conditions;
+            return $this->forSize($key);
         }
+
+        $conditions = match (true) {
+            $partnerKey === $key => $this->forSize($key),
+            ! $this->names($key) || ! $this->names($partnerKey) => $this->all(),
+            // One axle of a set of two sizes: the wheel's and this size's own — not what the paper says of four of it (D-523).
+            default => Condition::union($this->combination, $this->ownFor($key)),
+        };
 
         $own = match ($axle) {
             'Vorderachse' => $this->pairOwn($key, $partnerKey),

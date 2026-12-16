@@ -128,6 +128,11 @@ final readonly class FitmentVerdict
          * @var list<PairConditions>
          */
         public array $pairConditions = [],
+        /**
+         * True on the answer for one chosen set (ScopedAnswer, D-523): it holds that set's Auflagen only, and an order line
+         * frozen with it is read as it is — never raised to every Auflage of the row, as a line sold before D-523 is.
+         */
+        public bool $scoped = false,
     ) {}
 
     /** The rim on this axle: a set's own for each, otherwise the one wheel. */
@@ -175,12 +180,13 @@ final readonly class FitmentVerdict
             rimAlone: true,
             rimAloneNoteDe: $this->rimAloneSentence(),
             pairConditions: $this->pairConditions,
+            scoped: $this->scoped,
         );
     }
 
     /**
-     * The same answer with the Auflagen, the Eintragung and the status of one chosen set (ScopedAnswer, A4 behind its switch,
-     * D-506). Everything else — the document, the sizes and their own Auflagen, the tyre half — as it is.
+     * The same answer with the Auflagen, the Eintragung and the status of one chosen set (ScopedAnswer, D-506, D-523).
+     * Everything else — the document, the sizes and their own Auflagen, the tyre half — as it is.
      *
      * @param  list<Condition>  $conditions
      */
@@ -214,6 +220,7 @@ final readonly class FitmentVerdict
             rimAloneNoteDe: $this->rimAloneNoteDe,
             rearWheel: $this->rearWheel,
             pairConditions: $this->pairConditions,
+            scoped: true,
         );
     }
 
@@ -307,6 +314,7 @@ final readonly class FitmentVerdict
             rimAlone: $this->rimAlone,
             rimAloneNoteDe: $this->rimAloneNoteDe,
             pairConditions: $this->pairConditions,
+            scoped: $this->scoped,
         );
     }
 
@@ -507,6 +515,8 @@ final readonly class FitmentVerdict
             ...($this->rimAloneNoteDe === null ? [] : ['rimAloneNote' => $this->rimAloneNoteDe]),
             // Additive (D-451): each combination's own Auflagen, as the customer read them with it.
             ...($this->pairConditions === [] ? [] : ['pairConditions' => array_map(static fn (PairConditions $p): array => $p->toArray(), $this->pairConditions)]),
+            // Additive (D-523): the answer for the set sold, its Auflagen only.
+            ...($this->scoped ? ['scoped' => true] : []),
         ];
     }
 
@@ -618,6 +628,8 @@ final readonly class FitmentVerdict
                 static fn (mixed $p): PairConditions => PairConditions::fromArray((array) $p),
                 is_array($data['pairConditions'] ?? null) ? $data['pairConditions'] : [],
             )),
+            // Frozen before D-523: the row's whole answer, read with every Auflage (SetAnswerFloor::frozenGroups).
+            scoped: ($data['scoped'] ?? false) === true,
         );
     }
 
