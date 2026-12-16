@@ -80,7 +80,6 @@ export interface MenuLink {
 export interface MegaMenuProp {
     brands: MenuLink[]
     sizes: MenuLink[]
-    makes: MenuLink[]
     popular: MenuLink[]
 }
 

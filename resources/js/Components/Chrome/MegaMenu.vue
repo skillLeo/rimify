@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The desktop navigation. Felgen opens a panel across the full width under the header — by
- * brand, by size, by make, and four wheels people buy — on hover intent or on click and Enter;
+ * brand, by size, and four wheels people buy — on hover intent or on click and Enter;
  * it closes on Esc or after the pointer has left. Every other item is a plain link. Every entry
  * in the panel leads to a real listing; a brand or size with nothing behind it is not listed.
  */
@@ -66,16 +66,6 @@ const mega = computed(() => shared.value.mega)
                                                 <span class="num">{{ size.label }}</span>
                                                 <span class="small quiet num">{{ formatNumber(size.count ?? 0) }} {{ size.count === 1 ? 'Modell' : 'Modelle' }}</span>
                                             </Link>
-                                        </NavigationMenuLink>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="mega__col">
-                                <p class="label">Nach Fahrzeug</p>
-                                <ul>
-                                    <li v-for="make in mega.makes" :key="make.href">
-                                        <NavigationMenuLink as-child>
-                                            <Link :href="make.href" class="mega__link">{{ make.label }}</Link>
                                         </NavigationMenuLink>
                                     </li>
                                 </ul>
@@ -218,7 +208,8 @@ const mega = computed(() => shared.value.mega)
 
 .mega__grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Three groups since „Nach Fahrzeug“ left (Storefront 2.1 item 2, D-525): the car is chosen in „Fahrzeug wählen“. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--sp-32);
     padding-block: var(--sp-32) var(--sp-40);
 }

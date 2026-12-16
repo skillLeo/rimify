@@ -30,7 +30,7 @@ function props(cartCount: number): Record<string, unknown> {
         vehicle: null,
         cartCount,
         menus: {},
-        mega: { brands: [], sizes: [], makes: [], popular: [] },
+        mega: { brands: [], sizes: [], popular: [] },
     }
 }
 

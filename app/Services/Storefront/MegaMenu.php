@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * What the Felgen menu opens onto: the brands with stock, the sizes in the range with their counts,
- * the makes the selector knows, and four wheels from the front of the catalogue. Every entry links
+ * and four wheels from the front of the catalogue — no list of car makes since D-525 (Storefront 2.1 item 2: the car
+ * is chosen in „Fahrzeug wählen“). Every entry links
  * to a real listing, and a brand or size with nothing behind it is not listed — a menu that leads
  * to an empty page reads as a broken site.
  *
@@ -21,35 +22,30 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class MegaMenu
 {
-    private const CACHE_KEY = 'chrome.mega';
+    /** Renewed with D-525: a menu cached before still carries the makes. */
+    private const CACHE_KEY = 'chrome.mega.3';
 
     private const TTL = 300;
 
     /*
-     * The tree is the only dependency. The menu deliberately does not take ProductCards: that
-     * service carries the fitment engine, and the shell must render on every route and in every
-     * environment — including one where the engine's reference tables are not seeded.
+     * No dependency: the menu deliberately does not take ProductCards — that service carries the fitment engine, and the
+     * shell must render on every route and in every environment, including one where the engine's reference tables are
+     * not seeded.
      */
-    public function __construct(private VehicleTree $tree) {}
 
     /**
      * @return array{
      *     brands: list<array{label: string, href: string}>,
      *     sizes: list<array{label: string, count: int, href: string}>,
-     *     makes: list<array{label: string, href: string}>,
      *     popular: list<array{label: string, sub: string, href: string}>
      * }
      */
     public function share(): array
     {
-        /** @var array{brands: list<array{label: string, href: string}>, sizes: list<array{label: string, count: int, href: string}>, makes: list<array{label: string, href: string}>, popular: list<array{label: string, sub: string, href: string}>} $menu */
+        /** @var array{brands: list<array{label: string, href: string}>, sizes: list<array{label: string, count: int, href: string}>, popular: list<array{label: string, sub: string, href: string}>} $menu */
         $menu = Cache::remember(CatalogueVersion::key(self::CACHE_KEY), self::TTL, fn (): array => [
             'brands' => $this->brands(),
             'sizes' => $this->sizes(),
-            'makes' => array_map(
-                static fn (array $make): array => ['label' => $make['make'], 'href' => '/felgen-suchen?marke='.rawurlencode($make['make'])],
-                $this->tree->makes(),
-            ),
             'popular' => $this->popular(),
         ]);
 
