@@ -126,7 +126,7 @@ const owedLine = computed(() => {
 
     const many = parts.length > 1 || (front && rear)
 
-    return `Diesem Fahrzeug ${many ? 'fehlen' : 'fehlt'} ${parts.join(' und ')}. ${many ? 'Solange sie fehlen' : 'Solange sie fehlt'}, kann der Shop die Reifen nur für Kunden bestätigen, die ihre Werte aus der Zulassungsbescheinigung Teil I eintragen.`
+    return `Diesem Fahrzeug ${many ? 'fehlen' : 'fehlt'} ${parts.join(' und ')}. ${many ? 'Solange sie fehlen' : 'Solange sie fehlt'}, kann der Shop die Reifen dafür nicht bestätigen – Kunden fragt er nicht danach.`
 })
 
 /* `nicht eingetragen` for a top speed nothing asks for — never „fehlt“ beside a field no released Gutachten needs. */

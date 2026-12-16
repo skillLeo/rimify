@@ -78,10 +78,13 @@ it('names the periods the code enforces, the seven-day reset copy among them —
         ->toContain('| Sitzung (Warenkorb, Anmeldung) | 45 Minuten ohne Aktivität |');
 });
 
-it('says what the figures from the papers are for, on which basis, and how long each copy is kept (D-292)', function (): void {
+it('says what the figures from the papers were for, on which basis, how long each copy is kept (D-292) — and that the shop asks for them no more (D-524)', function (): void {
     $record = processingRecord();
 
     expect($record)->toContain('### 2.2 · Werte aus der Zulassungsbescheinigung')
+        ->toContain('| Daten | Bis zum 17.12.2026 (D-524) die Werte, die ein Kunde')
+        ->toContain('Seitdem fragt der Shop nicht mehr danach und liest vorher gespeicherte Werte nicht mehr.')
+        ->not->toContain('„Werte löschen“')
         ->toContain('| Zweck | Die Antwort, welche Reifen zu einer Felge an diesem Fahrzeug zulässig sind')
         ->toContain('| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO')
         ->toContain('Cookie `rmf_papiere`: 365 Tage ab dem letzten Eintrag')

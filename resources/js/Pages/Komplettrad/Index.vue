@@ -87,8 +87,6 @@ const mode = ref<TyreMode>(offer.value.same.length > 0 ? 'same' : 'mixed')
 const pairKey = ref<string | null>(offer.value.pairs.find((pair) => pair.cards.length > 0)?.key ?? offer.value.pairs[0]?.key ?? null)
 
 const pair = computed(() => offer.value.pairs.find((item) => item.key === pairKey.value) ?? null)
-/* The minimum as the tyre step named it for this choice: the last step says the same, never the version's general one, which asks less (D-426). */
-const chosenMinimum = computed(() => (mode.value === 'same' ? offer.value.minSentence : pair.value?.minSentence) ?? null)
 const inMode = computed<TyreCardView[]>(() => (mode.value === 'same' ? offer.value.same : (pair.value?.cards ?? [])))
 const allCards = computed<TyreCardView[]>(() => [...offer.value.same, ...offer.value.pairs.flatMap((item) => item.cards)])
 const chosen = computed(() => allCards.value.find((card) => card.key === chosenKey.value) ?? null)
@@ -712,7 +710,7 @@ const askHref = computed(() => contactHref({ subject: `Frage zum Komplettrad: ${
                 </template>
                 <template v-else-if="chosen && sum">
                     <!-- With the tyre chosen, the answer for that tyre's size: its Eintragung, its Auflagen — as the basket line says them. -->
-                    <FitmentPanel class="kf-panel" :verdict="config.verdict ?? null" :vehicle="shared.vehicle" :config-id="config.rearId ? null : config.id" :chosen="chosen.answer" :tyre-summary="chosenMinimum" :ask-href="askHref" />
+                    <FitmentPanel class="kf-panel" :verdict="config.verdict ?? null" :vehicle="shared.vehicle" :config-id="config.rearId ? null : config.id" :chosen="chosen.answer" :ask-href="askHref" />
 
                     <div class="kf-sum">
                         <table class="kf-basket">

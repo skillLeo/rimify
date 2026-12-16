@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Domain\Fitment\Data\BuildFromName;
-use App\Domain\Fitment\Data\PapersFigures;
 use App\Domain\Fitment\Data\RowFilter;
 use App\Domain\Fitment\Data\VehicleBuild;
 use App\Domain\Fitment\Data\VehicleRecord;
@@ -65,15 +64,6 @@ it('fills a gap from the owner first, then the name — and never over the vehic
         ->and(VehicleBuild::tryFrom('Pickup', 'Kette'))->toBeNull();
 });
 
-it('keeps where each value came from when the papers are laid over the car', function (): void {
-    $figures = PapersFigures::tryFrom(1100, 1100, 250);
-    expect($figures)->not->toBeNull();
-
-    $read = $figures?->applyTo(VehicleBuild::overlay(buildCar('3er-Touring (VI)', '3K'), null));
-
-    expect($read?->bodyForm)->toBe('Kombi')->and($read?->bodyFormSource)->toBe(VehicleBuild::FROM_NAME);
-});
-
 it('names the facts a row would need and the car lacks — and none a row does not narrow by', function (): void {
     $kombi = new RowFilter('Car', RowFilter::BODY_FORM, ['Kombi']);
     $allrad = new RowFilter('A56', RowFilter::DRIVE, [], 'only', 'Allrad');
@@ -86,24 +76,20 @@ it('names the facts a row would need and the car lacks — and none a row does n
         ->and(RowFilter::openFacts([$noParameter], buildCar('1er-Reihe', '1K4')))->toBe([]);
 });
 
-it('keeps the owner’s answer in the same cookie beside the figures, and reads an old cookie as before', function (): void {
-    $figures = PapersFigures::tryFrom(1100, 1100, 250);
+it('keeps the owner’s answer in the cookie, and reads an old cookie’s figures no more (D-524)', function (): void {
     $build = VehicleBuild::tryFrom('Schrägheck', 'Hinterachse');
-    expect($figures)->not->toBeNull()->and($build)->not->toBeNull();
+    expect($build)->not->toBeNull();
 
-    $book = (new PapersBook)->with(82, $figures)->withBuild(82, $build)->withBuild(80, VehicleBuild::tryFrom('Kombi', null));
+    $book = (new PapersBook)->withBuild(82, $build ?? throw new LogicException)->withBuild(80, VehicleBuild::tryFrom('Kombi', null) ?? throw new LogicException);
     $read = PapersBook::decode($book->encode());
 
-    expect($book->encode())->toBe('82.1100.1100.250_80-k20_82-k53')
+    expect($book->encode())->toBe('80-k20_82-k53')
         ->and(rawurlencode($book->encode()))->toBe($book->encode())
         ->and($read->buildFor(82)?->bodyForm)->toBe('Schrägheck')
         ->and($read->buildFor(82)?->driveAxle)->toBe('Hinterachse')
         ->and($read->buildFor(80)?->driveAxle)->toBeNull()
-        ->and($read->for(82)?->axleFrontKg)->toBe(1100)
-        // The figures go, the answer stays; the answer goes, the figures stay.
-        ->and($read->without(82)->buildFor(82)?->bodyForm)->toBe('Schrägheck')
-        ->and($read->withoutBuild(82)->for(82)?->topSpeedKmh)->toBe(250)
-        // An old cookie, and a malformed or empty answer, read as before: dropped, never guessed.
+        // A cookie from before D-524: its figures are not read, its answer is.
+        ->and(PapersBook::decode('82.1100.1100.250_82-k53')->buildFor(82)?->bodyForm)->toBe('Schrägheck')
         ->and(PapersBook::decode('82.1100.1100.250')->buildFor(82))->toBeNull()
         ->and(PapersBook::decode('82-k00_83-k93_84-k5')->builds)->toBe([]);
 });

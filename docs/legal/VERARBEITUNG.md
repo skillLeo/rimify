@@ -106,17 +106,17 @@
 | `Sitzung und XSRF-TOKEN` | Deinen Warenkorb und den Schutz deiner Eingaben vor fremden Seiten. | 120 Minuten |
 | `rmf_view` | Welche Ansicht ein Link für dich festgelegt hat – Telefon oder Desktop. Es wird nur gesetzt, wenn du einen Link mit „?view=mobile“ oder „?view=desktop“ öffnest; einen Schalter dafür gibt es im Shop nicht. | 7 Tage |
 | `__stripe_mid, __stripe_sid` | Daten für den Betrugsschutz von Stripe, unserem Zahlungsdienst. Stripe setzt sie selbst, sobald du an der Kasse den Schritt „Zahlung“ öffnest – auch wenn du danach nicht bezahlst. | 1 Jahr, 30 Minuten |
-| `rmf_papiere` | Die Werte, die du aus deiner Zulassungsbescheinigung einträgst – Achslasten (8.1, 8.2), Höchstgeschwindigkeit (T) und, wenn du sie angibst, Leistung (P.2) sowie Tragfähigkeits- und Geschwindigkeitsindex der Reifen (15.1, 15.2) –, für bis zu fünf Fahrzeuge; getrennt davon Karosserieform und Antriebsart, wenn wir danach fragen, ebenfalls für bis zu fünf. Ohne Namen, Kennzeichen oder Fahrgestellnummer. | 1 Jahr |
+| `rmf_papiere` | Karosserieform und Antriebsart deines Fahrzeugs, wenn wir danach fragen, für bis zu fünf Fahrzeuge. Ohne Namen, Kennzeichen oder Fahrgestellnummer. | 1 Jahr |
 | `rmf_geraet` | Eine zufällige Kennung für diesen Browser und sonst nichts. Unser Schutz vor zu vielen Anfragen zählt nach ihr statt nach deiner IP-Adresse – so wirst du nicht mit anderen im selben Mobilfunknetz verwechselt. | 1 Jahr |
 
 ### 2.2 · Werte aus der Zulassungsbescheinigung
 
 | | |
 |---|---|
-| Daten | Die Werte, die ein Kunde aus seiner Zulassungsbescheinigung Teil I einträgt: die zulässigen Achslasten (8.1, 8.2) und die Höchstgeschwindigkeit (T), wenn er will auch die Leistung (P.2) sowie Tragfähigkeits- und Geschwindigkeitsindex der Reifen (15.1, 15.2). Name, Kennzeichen und Fahrgestellnummer fragt der Shop dazu nicht ab. |
+| Daten | Bis zum 17.12.2026 (D-524) die Werte, die ein Kunde aus seiner Zulassungsbescheinigung Teil I einträgt: die zulässigen Achslasten (8.1, 8.2) und die Höchstgeschwindigkeit (T), wenn er will auch die Leistung (P.2) sowie Tragfähigkeits- und Geschwindigkeitsindex der Reifen (15.1, 15.2). Name, Kennzeichen und Fahrgestellnummer fragt der Shop dazu nicht ab. Seitdem fragt der Shop nicht mehr danach und liest vorher gespeicherte Werte nicht mehr. |
 | Zweck | Die Antwort, welche Reifen zu einer Felge an diesem Fahrzeug zulässig sind – Tragfähigkeit und Geschwindigkeit (CLAUDE.md R-03). Gefragt wird nur nach den Werten, die dem Shop für diese Antwort fehlen. |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahme auf Anfrage des Kunden); für das Cookie § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für einen vom Kunden ausdrücklich gewünschten Dienst). Beides bestätigt die Kanzlei (3). |
-| Im Browser des Kunden | Cookie `rmf_papiere`: 365 Tage ab dem letzten Eintrag (`PapersBook::LIFETIME_MINUTES`). Der Kunde löscht die Werte mit „Werte löschen“ oder mit seinen Cookies. |
+| Im Browser des Kunden | Cookie `rmf_papiere`: 365 Tage ab dem letzten Eintrag (`PapersBook::LIFETIME_MINUTES`). Ein vorher gesetztes Cookie behält sie, bis der Shop es das nächste Mal schreibt oder es abläuft; der Kunde löscht es mit seinen Cookies. |
 | Im ausdruckbaren RIMIFY-Check | Wenn der Kunde einen Check druckt, mit dessen Ergebnis in der Datenbank (`check_results`). Gespeichert nur für diesen Check, deshalb mit ihm gelöscht: nach 12 Monaten, `model:prune` täglich um 03:30 Uhr (`CheckResult::KEEP_MONTHS`, D-292). |
 | In einer Bestellung | Wenn der Kunde bestellt, die Achslasten und die Höchstgeschwindigkeit, mit denen das Ergebnis gerechnet wurde, im Prüfnachweis der Bestellposition (`order_line_fitments`): unveränderlich (CLAUDE.md R-12) und so lange wie die Bestellung (2). |
 

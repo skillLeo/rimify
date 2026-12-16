@@ -73,11 +73,14 @@ describe('CheckErgebnis — "no document" leads to the contact form (#26)', () =
         expect(wrapper.html()).not.toContain('mailto:')
     })
 
-    it('prints the whole sum unfolded, the answer, its document and the customer’s own figures', () => {
+    // An old check, frozen with the customer's own figures: printed as it was answered, the figures and their effect said.
+    // Granted tyres are printed without the minimum they meet since D-524 (Storefront 2.1 items 1, 8, 10).
+    it('prints an old check’s own figures, and no minimum for granted tyres', () => {
         const lines = ['Vorderachse: 1.210 kg ÷ 2 = 605 kg je Rad.', 'Hinterachse: 1.235 kg ÷ 2 = 617,5 kg je Rad.']
         const wrapper = mountResult('PERMITTED', {
             tyre: {
                 statusLabel: 'Freigegeben',
+                granted: true,
                 summary: 'Hinterachse mit 1.235 kg: mindestens Tragfähigkeitsindex 93, Geschwindigkeitsindex Y.',
                 basis: 'Grundlage: Gutachten 55255 und die bei uns hinterlegte ETRTO-Tabelle zur Tragfähigkeit bei hoher Geschwindigkeit.',
                 lines,
@@ -95,13 +98,35 @@ describe('CheckErgebnis — "no document" leads to the contact form (#26)', () =
         expect(facts).toContainEqual(['Karosserieform', 'Schrägheck – nach deiner Angabe'])
         expect(facts).toContainEqual(['Antriebsart', 'Allradantrieb – erkannt am Fahrzeugnamen'])
 
-        expect(wrapper.find('.res__summary').text()).toBe('Hinterachse mit 1.235 kg: mindestens Tragfähigkeitsindex 93, Geschwindigkeitsindex Y.')
-        expect(wrapper.findAll('.res__sum li').map((li) => li.text())).toEqual(lines)
+        expect(wrapper.find('.res__summary').exists()).toBe(false)
+        expect(wrapper.find('.res__sum').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain('Tragfähigkeitsindex')
+        expect(wrapper.text()).not.toContain('Grundlage:')
         // No disclosure on paper: nothing is folded.
         expect(wrapper.find('details').exists()).toBe(false)
         expect(wrapper.text()).toContain('8.1 1.210 kg · 8.2 1.235 kg · T 280 km/h')
         expect(wrapper.text()).toContain('Deine Angaben aus den Fahrzeugpapieren haben die Antwort strenger gemacht.')
         expect(wrapper.find('.res__actions button').text()).toBe('Drucken')
+    })
+
+    // Refused tyres: the reason, its document and the whole sum, unfolded on paper (R-17).
+    it('prints the reason and the whole sum where the tyres are refused', () => {
+        const lines = ['Vorderachse: 605 kg je Rad.', 'Hinterachse: 617,5 kg je Rad.']
+        const wrapper = mountResult('NOT_PERMITTED', {
+            tyre: {
+                statusLabel: 'Nicht freigegeben',
+                granted: false,
+                summary: 'Bei 280 km/h trägt kein zulässiger Reifen die 617,5 kg je Rad.',
+                basis: 'Grundlage: Gutachten 55255.',
+                lines,
+                stricterByPapers: false,
+            },
+        })
+
+        expect(wrapper.find('.res__summary').text()).toBe('Bei 280 km/h trägt kein zulässiger Reifen die 617,5 kg je Rad.')
+        expect(wrapper.text()).toContain('Grundlage: Gutachten 55255.')
+        expect(wrapper.findAll('.res__sum li').map((li) => li.text())).toEqual(lines)
+        expect(wrapper.find('details').exists()).toBe(false)
     })
 
     it('never says „kein Gutachten“ when the wheel is approved and only the tyres are open', () => {

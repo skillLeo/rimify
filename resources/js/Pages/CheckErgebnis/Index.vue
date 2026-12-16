@@ -44,6 +44,8 @@ interface Copy {
  * its path this result, so nobody has to describe the combination again.
  */
 const page = usePage()
+/* The tyres refused or unconfirmed: their reason is printed; granted ones are printed without the minimum they meet (D-524). */
+const tyreSaid = computed(() => props.result?.tyre != null && props.result.tyre.granted !== true)
 const askHref = computed(() => contactHref({ subject: `Anfrage zu meinem RIMIFY-Check (Ergebnis ${props.token})`, from: page.url }))
 
 function print(): void {
@@ -182,14 +184,16 @@ const papersLine = computed<string | null>(() => {
                     </div>
                 </dl>
 
-                <p v-if="result.reason && result.reason !== result.tyre?.summary" class="res__reason">{{ result.reason }}</p>
+                <p v-if="result.reason && !(tyreSaid && result.reason === result.tyre?.summary)" class="res__reason">{{ result.reason }}</p>
 
-                <section v-if="result.tyre" class="res__block" aria-labelledby="res-tyre-h">
+                <!-- Refused or unconfirmed tyres: the reason, its document and the whole sum (R-17). Granted ones are printed
+                     without the minimum they meet since D-524 — only a check frozen with the customer's own figures says so. -->
+                <section v-if="result.tyre && (tyreSaid || result.tyre.stricterByPapers)" class="res__block" aria-labelledby="res-tyre-h">
                     <h2 id="res-tyre-h" class="h4">Reifen</h2>
-                    <p v-if="result.tyre.summary" class="res__summary">{{ result.tyre.summary }}</p>
-                    <p v-if="result.tyre.basis" class="res__note">{{ result.tyre.basis }}</p>
+                    <p v-if="tyreSaid && result.tyre.summary" class="res__summary">{{ result.tyre.summary }}</p>
+                    <p v-if="tyreSaid && result.tyre.basis" class="res__note">{{ result.tyre.basis }}</p>
                     <p v-if="result.tyre.stricterByPapers" class="res__note">Deine Angaben aus den Fahrzeugpapieren haben die Antwort strenger gemacht.</p>
-                    <ol v-if="result.tyre.lines.length" class="res__sum" aria-label="So haben wir gerechnet">
+                    <ol v-if="tyreSaid && result.tyre.lines.length" class="res__sum" aria-label="So haben wir gerechnet">
                         <li v-for="line in result.tyre.lines" :key="line">{{ line }}</li>
                     </ol>
                 </section>
@@ -309,10 +313,6 @@ const papersLine = computed<string | null>(() => {
     margin: 0;
 }
 
-.res__summary {
-    margin: 0;
-    font-weight: 600;
-}
 
 .res__reason,
 .res__note {
@@ -322,6 +322,11 @@ const papersLine = computed<string | null>(() => {
 
 .res__groups {
     max-width: 65ch;
+}
+
+.res__summary {
+    margin: 0;
+    font-weight: 600;
 }
 
 .res__sum {

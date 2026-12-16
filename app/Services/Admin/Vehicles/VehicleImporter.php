@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Admin\Vehicles;
 
-use App\Domain\Fitment\Data\PapersFigures;
 use App\Domain\Fitment\Support\BuildPeriod;
 use App\Enums\VehicleSource;
 use App\Models\AdminUser;
@@ -974,8 +973,8 @@ final class VehicleImporter
     }
 
     /**
-     * What a figure can physically be, per field — held once, the axle loads in DatasetVehicle, the top speed in
-     * PapersFigures — and named here with its unit and what it is.
+     * What a figure can physically be, per field — held once, in DatasetVehicle — and named here with its unit and what
+     * it is.
      *
      * @return array<string, array{min: int, max: int, unit: string, what: string}>
      */
@@ -986,7 +985,7 @@ final class VehicleImporter
         return [
             'achslast_vorn_kg' => $axle,
             'achslast_hinten_kg' => $axle,
-            'hoechstgeschwindigkeit_kmh' => ['min' => PapersFigures::SPEED_MIN_KMH, 'max' => PapersFigures::SPEED_MAX_KMH, 'unit' => 'km/h', 'what' => 'eine Höchstgeschwindigkeit'],
+            'hoechstgeschwindigkeit_kmh' => ['min' => DatasetVehicle::SPEED_MIN_KMH, 'max' => DatasetVehicle::SPEED_MAX_KMH, 'unit' => 'km/h', 'what' => 'eine Höchstgeschwindigkeit'],
         ];
     }
 

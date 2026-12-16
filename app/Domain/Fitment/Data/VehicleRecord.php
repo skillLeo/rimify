@@ -47,12 +47,6 @@ final readonly class VehicleRecord
         public bool $needsReview = false,
         public bool $isDeleted = false,
         /**
-         * The car as the vehicle data has it, when the customer's own figures were laid over it (C10) — so
-         * the verdict can say whether their figures made the answer stricter, and open its sum (the
-         * operator's decision of 29.09.2026).
-         */
-        public ?VehicleRecord $beforePapers = null,
-        /**
          * Where `bodyForm` and `driveAxle` came from, where the vehicle data held none (the operator's last
          * prompt §1.1): VehicleBuild::FROM_CUSTOMER — the owner said so; VehicleBuild::FROM_NAME — derived from
          * an unambiguous word of the car's name. Null: the vehicle data's own, or not known. Frozen with every
@@ -60,11 +54,6 @@ final readonly class VehicleRecord
          */
         public ?string $bodyFormSource = null,
         public ?string $driveAxleSource = null,
-        /**
-         * The tyre index the papers name, 15.1 and 15.2, as the customer typed them (D-242): a floor for the tyre minimum
-         * that can only raise it, read only where the car's axle loads and top speed are known (R-03).
-         */
-        public ?PapersIndex $papersIndex = null,
         /**
          * The build period as the car's record states it (D-516), months possibly unknown. `buildWindow` is its certain
          * part; where a row reaches the car only through a month the record does not know, the answer is „Noch nicht
@@ -111,10 +100,8 @@ final readonly class VehicleRecord
             seats: $this->seats,
             needsReview: $this->needsReview,
             isDeleted: $this->isDeleted,
-            beforePapers: $this->beforePapers,
             bodyFormSource: $bodyFormSource,
             driveAxleSource: $driveAxleSource,
-            papersIndex: $this->papersIndex,
             buildPeriod: $this->buildPeriod,
             datasetNumber: $this->datasetNumber,
         );

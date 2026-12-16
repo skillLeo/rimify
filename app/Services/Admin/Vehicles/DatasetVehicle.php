@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Admin\Vehicles;
 
-use App\Domain\Fitment\Data\PapersFigures;
 use App\Domain\Fitment\Support\BuildPeriod;
 use App\Enums\VehicleSource;
 use App\Models\Vehicle;
@@ -19,6 +18,11 @@ use DateTimeImmutable;
  */
 final readonly class DatasetVehicle
 {
+    /** A plausible top speed, km/h: below or above it the figure is a typo, and the car waits for review (R-03). */
+    public const SPEED_MIN_KMH = 60;
+
+    public const SPEED_MAX_KMH = 420;
+
     /**
      * What a permitted axle load (8.1, 8.2) can physically be for a car (the operator's brief of 20.10.2026, D-318): a
      * whole number outside it is read but not believed — stored as nothing, and shown in the Probelauf as implausible
@@ -176,8 +180,8 @@ final readonly class DatasetVehicle
                 : $period->certainTo(),
             axleLoadFrontKg: $number('achslast_vorn_kg', self::AXLE_MIN_KG, self::AXLE_MAX_KG),
             axleLoadRearKg: $number('achslast_hinten_kg', self::AXLE_MIN_KG, self::AXLE_MAX_KG),
-            // The band the customer's own papers form holds T to — one band for the top speed, never a second.
-            maxSpeedKmh: $number('hoechstgeschwindigkeit_kmh', PapersFigures::SPEED_MIN_KMH, PapersFigures::SPEED_MAX_KMH),
+            // One band for the top speed, never a second: the import's and this.
+            maxSpeedKmh: $number('hoechstgeschwindigkeit_kmh', self::SPEED_MIN_KMH, self::SPEED_MAX_KMH),
             powerKw: $number('leistung_kw', 10, 1000),
             bodyForm: $listed('karosserie', DocumentConditions::BODY_FORMS),
             // His dataset writes the drive as Allrad-, Front- or Heckantrieb (D-478): the same three axles.

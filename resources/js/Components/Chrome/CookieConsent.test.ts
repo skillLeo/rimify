@@ -87,9 +87,10 @@ describe('CookieConsent — no statistics option while no service exists', () =>
         expect(dialog.textContent).toContain('Funktional')
         expect(cookies).toHaveLength(2)
         expect(cookies[0]).toContain('rmf_papiere')
-        expect(cookies[0]).toContain('Zulassungsbescheinigung')
-        // Two buttons, because the cookie holds two things: the figures, and the body style and drive (PapersBook).
-        expect(cookies[0]).toContain('Löschen: Beim Fahrzeug auf „Werte löschen“ tippen; Karosserieform und Antriebsart löscht „Meine Angaben zu Karosserieform und Antriebsart löschen“.')
+        // Since D-524 the cookie holds the body style and drive only (PapersBook): no papers' values, no „Werte löschen“.
+        expect(cookies[0]).toContain('Karosserieform und Antriebsart')
+        expect(cookies[0]).not.toContain('Zulassungsbescheinigung')
+        expect(cookies[0]).toContain('Löschen: „Meine Angaben zu Karosserieform und Antriebsart löschen“ tippen.')
         expect(cookies[1]).toContain('rmf_geraet')
         expect(cookies[1]).toContain('zufällige Kennung')
         expect(cookies[1]).toContain('Löschen: Lösch die Cookies für diese Seite in deinem Browser')

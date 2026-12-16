@@ -35,18 +35,6 @@ export interface VehicleProp {
     buildWindow: string
     /** `Feld K: e1*2007/46*0283, ab *04` — for a car without key numbers only; tells a Gutachten's halves of it apart. */
     approval?: string | null
-    /**
-     * The figures the customer typed from their own papers for THIS car (8.1, 8.2, T), kept in the browser
-     * with the car until customer accounts exist; null when none were entered. Additive.
-     */
-    papers?: PapersProp | null
-    /**
-     * 8.1, 8.2 and T as our vehicle data holds them: the papers form shows a known one with where it came from and asks
-     * only for what the answer is missing (D-291). Additive.
-     */
-    figures?: VehicleFigures | null
-    /** The variant's power in kW, for the P.2 check on a photographed Zulassungsbescheinigung. Additive. */
-    powerKw?: number | null
     /** Karosserieform and Antrieb as every answer reads them, and where each came from (§1.1). Additive. */
     build?: BuildProp | null
 }
@@ -62,26 +50,6 @@ export interface BuildProp {
     driveAxle: string | null
     driveSource: 'data' | 'customer' | 'name' | null
     driveWord: string | null
-}
-
-/** A car's 8.1, 8.2 and T as one source holds them; null where it does not. */
-export interface VehicleFigures {
-    axleFrontKg: number | null
-    axleRearKg: number | null
-    topSpeedKmh: number | null
-}
-
-export interface PapersProp {
-    /** Each as the customer gave it; null where they were not asked and did not give it (D-291). */
-    axleFrontKg: number | null
-    axleRearKg: number | null
-    topSpeedKmh: number | null
-    /** P.2, where the customer gave it: a Gutachten's kW band is read against it (Block D). */
-    powerKw?: number | null
-    /** 15.1 and 15.2 as typed, `91W` — a floor that can only raise the tyre minimum (D-242). */
-    index?: { front: string; rear: string } | null
-    /** Where the vehicle data asks for more than the customer typed, and the answer uses that figure. */
-    notes: string[]
 }
 
 export interface NavItem {

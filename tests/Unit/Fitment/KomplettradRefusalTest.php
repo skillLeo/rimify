@@ -68,9 +68,11 @@ it('never says „kein Gutachten“ when the wheel is approved and only the tyre
 
     expect(KomplettradRefusal::TyresUnknown->sentenceDe())->toContain('nicht bestätigen')
         ->and(KomplettradRefusal::TyresUnknown->sentenceDe())->toContain('schreib uns')
-        // Waiting only for the car's papers (D-286): the way on is the customer's own — what is missing, where it stands.
+        // Waiting only for the car's papers (D-286): what is missing, where it stands — and since D-524 the way on is a
+        // message to us, never a form for the figures.
         ->and(KomplettradRefusal::TyresAwaitPapers->sentenceDe())->toContain('Zulassungsbescheinigung Teil I')
-        ->and(KomplettradRefusal::TyresAwaitPapers->sentenceDe())->not->toContain('schreib uns');
+        ->and(KomplettradRefusal::TyresAwaitPapers->sentenceDe())->toContain('schreib uns')
+        ->and(KomplettradRefusal::TyresAwaitPapers->sentenceDe())->not->toContain('eintragen');
 });
 
 it('keeps UNKNOWN apart from NOT_PERMITTED — R-07', function (): void {

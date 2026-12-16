@@ -3,13 +3,13 @@ import { SHOP } from '../shop';
 import { consentGiven, open } from '../support';
 
 /*
- * Shared steps of the Block C interaction bug tests (docs/qa/BUGS.md, C-xx): the papers form in the
- * RIMIFY-CHECK panel (storefront, e2e shop at :8010), „Fahrzeug aus diesem Gutachten anlegen" and the
- * load-index confirmation of the Auflagenverzeichnis (admin, :8000).
+ * Shared steps of the Block C interaction bug tests (docs/qa/BUGS.md, C-xx): choosing a car in the storefront
+ * (e2e shop at :8010), „Fahrzeug aus diesem Gutachten anlegen" and the load-index confirmation of the
+ * Auflagenverzeichnis (admin, :8000). The papers form they also drove is gone since D-524.
  *
  * Nothing here writes to a database:
  *   - the storefront steps choose a car by key numbers (a cookie, no row: FahrzeugController::resolve writes
- *     a gap event only for a MISS) and type the papers (a cookie, `rmf_papiere`, in the test's own context);
+ *     a gap event only for a MISS);
  *   - the admin steps open a released document answered in the browser as a draft (openAsDraft), and every
  *     write they make is answered in the browser (guardWrites stops anything else).
  */
@@ -41,61 +41,4 @@ export async function chooseCar(page: Page, keys: { hsn: string; tsn: string } =
         new URL(response.url()).pathname,
         `HSN ${keys.hsn} / TSN ${keys.tsn} did not lead to the listing — several cars behind the pair, or none (is the e2e shop seeded?)`,
     ).toBe('/felgen');
-}
-
-/**
- * With a car chosen: opens a product page whose RIMIFY-CHECK panel carries the papers form (a verdict with a
- * tyre half), and opens the form — it starts closed behind „Werte aus der Zulassungsbescheinigung eintragen“.
- */
-export async function openProductWithPapers(page: Page): Promise<string> {
-    const href = await findProductWithPapers(page);
-    const opener = page.locator('#pp-open');
-
-    if (await opener.isVisible()) {
-        await opener.click();
-        await expect(page.locator('.pp__form')).toBeVisible();
-    }
-
-    return href;
-}
-
-/** Tries the listing's first products and, on each, the sizes the car may have. */
-async function findProductWithPapers(page: Page): Promise<string> {
-    await open(page, '/felgen');
-
-    const hrefs = await page.evaluate(() => {
-        const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a.tile__cta, main a[href*="/felgen/"]'));
-
-        return [...new Set(links.map((a) => new URL(a.href).pathname).filter((p) => /^\/felgen\/[^/]+$/.test(p)))].slice(0, 8);
-    });
-
-    expect(hrefs.length, 'the listing for the chosen car shows no product').toBeGreaterThan(0);
-
-    for (const href of hrefs) {
-        await open(page, href);
-
-        if (await page.locator('.pp').isVisible()) {
-            return href;
-        }
-
-        const chips = page.locator('#groessen .chip:not([disabled])');
-        const n = await chips.count();
-
-        for (let i = 0; i < n; i++) {
-            await chips.nth(i).click();
-            // Price, stock and verdict change in one commit on the client; give Vue its frame.
-            await page.waitForTimeout(150);
-
-            if (await page.locator('.pp').isVisible()) {
-                return href;
-            }
-        }
-    }
-
-    throw new Error(`none of ${hrefs.join(', ')} shows the papers form (no verdict with a tyre half for the chosen car)`);
-}
-
-/** Where the keyboard is, as an element path the failure message can name; `<body>` when it fell. */
-export async function keyboardIsIn(page: Page, selector: string): Promise<boolean> {
-    return page.evaluate((s) => document.activeElement !== null && document.activeElement !== document.body && document.activeElement.closest(s) !== null, selector);
 }

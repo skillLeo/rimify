@@ -17,7 +17,6 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 import FilterBar from '../../Components/Listing/FilterBar.vue'
 import BuildForm from '../../Components/Product/BuildForm.vue'
-import PapersForm from '../../Components/Product/PapersForm.vue'
 import Icon from '../../Components/Art/Icon.vue'
 import ProductTile from '../../Components/Ui/ProductTile.vue'
 import VehicleNotify from '../../Components/Vehicle/VehicleNotify.vue'
@@ -81,8 +80,8 @@ const buildGiven = computed(() => {
 })
 
 /*
- * The tyres wait for the car's papers (D-286): one sentence for the whole page, the form under it. Only what is missing
- * is asked for (D-291) — the form shows what we know beside it, with where it came from.
+ * The tyres wait for the car's papers (D-286): one sentence for the whole page, naming what our data is missing, and the
+ * way on — a message to us; the shop asks the customer for no figure since D-524.
  */
 const owedLead = computed(() => {
     const owed = props.owed ?? []
@@ -92,15 +91,13 @@ const owedLead = computed(() => {
         ? 'die zulässigen Achslasten aus den Feldern 8.1 und 8.2'
         : front ? 'die zulässige Achslast vorn aus Feld 8.1' : rear ? 'die zulässige Achslast hinten aus Feld 8.2' : null
     const parts = [axles, owed.includes('T') ? 'die Höchstgeschwindigkeit aus Feld T' : null].filter((part): part is string => part !== null)
-    const then = 'Trag sie einmal ein, dann prüfen wir damit die Reifen zu jeder Felge.'
+    const then = 'Schreib uns, dann prüfen wir die Reifen für dich.'
 
     if (parts.length === 0) {
         return ''
     }
 
-    return parts.length === 1
-        ? `Für die Reifen ${front && rear ? 'fehlen' : 'fehlt'} uns ${parts[0]} deiner Zulassungsbescheinigung Teil I. ${then}`
-        : `Für die Reifen fehlen uns Werte aus deiner Zulassungsbescheinigung Teil I: ${parts.join(' und ')}. ${then}`
+    return `Für die Reifen ${parts.length > 1 || (front && rear) ? 'fehlen' : 'fehlt'} in unseren Fahrzeugdaten noch ${parts.join(' und ')} der Zulassungsbescheinigung Teil I. ${then}`
 })
 
 const appliedCount = computed(
@@ -211,8 +208,7 @@ onBeforeUnmount(() => {
             </nav>
 
             <div class="plp__head">
-                <!-- Where the keyboard goes when the papers' block it was in goes with the figures (PapersForm). -->
-                <h1 class="t-h1" tabindex="-1" data-focus-after-papers>
+                <h1 class="t-h1" tabindex="-1">
                     {{ heading }}
                 </h1>
                 <!-- With a filter set, what it narrowed from stands beside what it left: „0 von 44 Felgen“ (EIGENE-FUNDE 128). -->
@@ -242,14 +238,12 @@ onBeforeUnmount(() => {
                 <BuildForm :key="`build-${vehicle.id}`" :vehicle-id="vehicle.id" :build="vehicle.build ?? null" :missing="missing ?? []" />
             </div>
 
-            <!-- The tyres wait for the car's papers (D-286): asked once, for every wheel below, and answered in place. Once
-                 given, the figures every answer rests on stay said, one click from changing — as the body style above. -->
-            <div v-if="hasVehicle && vehicle && (owed?.length || vehicle.papers)" class="plp__ask plp__papers" :class="{ 'plp__papers--said': !owed?.length }" data-papers>
-                <p v-if="owed?.length" class="plp__papers-lead">
+            <!-- The tyres wait for the car's papers (D-286): said once, for every wheel below, with the way on. -->
+            <div v-if="hasVehicle && vehicle && owed?.length" class="plp__ask plp__papers" data-papers>
+                <p class="plp__papers-lead">
                     <Icon name="info" :size="20" />
-                    <span>{{ owedLead }}</span>
+                    <span>{{ owedLead }} <Link :href="contactHref({ subject: 'Reifen für mein Fahrzeug', from: '/felgen' })" class="link">Schreib uns</Link></span>
                 </p>
-                <PapersForm :key="`papers-${vehicle.id}`" :vehicle-id="vehicle.id" :papers="vehicle.papers ?? null" :known="vehicle.figures ?? null" :power-kw="vehicle.powerKw ?? null" :asked="owed ?? []" start-closed />
             </div>
 
             <!-- No vehicle: honest about what the page is, and one step away from the real answer. -->
@@ -602,7 +596,7 @@ onBeforeUnmount(() => {
 }
 
 /* Nothing asked, only said: a line under the count, not a panel. „Ändern“ opens the choice on the band. */
-/* What the tyres wait for (D-286): the sentence in ink, the form's button under it. */
+/* What the tyres wait for (D-286): the sentence in ink, the way on in it. */
 /* As the no-car notice says its one thing: the icon, body size, a line one can read (DIRECTION §3). */
 .plp__papers-lead {
     display: flex;
@@ -619,15 +613,6 @@ onBeforeUnmount(() => {
     flex: none;
     margin-top: 2px;
     color: var(--c-ink-2);
-}
-
-.plp__papers :deep(.pp) {
-    margin-block: var(--sp-8) 0;
-}
-
-/* Given, not asked: the figures in one line, as the body style's. „Ändern“ opens the form on the band. */
-.plp__papers--said:not(:has(.pp__form)) :deep(.pp) {
-    margin-block: 0;
 }
 
 .plp__notice {

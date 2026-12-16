@@ -67,26 +67,16 @@ it('says next week what it said today, whatever the data does since — and says
         ->and($after['documentToday'])->toBe('Das Gutachten wurde seitdem durch eine neuere Fassung ersetzt. Prüf die Felge erneut, bevor du kaufst.');
 });
 
-it('keeps the figures from the customer’s papers the answer used', function (): void {
+// D-524 (Storefront 2.1 items 1 and 8): the shop asks for no figure from the papers — one a cookie from before still holds
+// is neither used nor kept with the check.
+it('keeps no figure from the papers with the check, not even one an old cookie holds', function (): void {
     $fixture = KomplettradFixture::permitted();
 
     $this->withCookies($fixture->cookies())
         ->withUnencryptedCookie(PapersBook::COOKIE, "{$fixture->vehicle->id}.1100.1100.200")
         ->post('/rimify-check/ergebnis', ['wheelConfigId' => $fixture->config->id]);
 
-    // MySQL keeps a JSON object's keys in its own order: the figures, not their order, are the point.
-    // P.2 is kept too, as the customer gave it — here not at all (Block D).
-    expect(CheckResult::query()->sole()->papers)->toEqual(['axleFrontKg' => 1100, 'axleRearKg' => 1100, 'topSpeedKmh' => 200, 'powerKw' => null]);
-});
-
-it('keeps only the figures the customer gave, where the form asked for T alone (D-291)', function (): void {
-    $fixture = KomplettradFixture::permitted();
-
-    $this->withCookies($fixture->cookies())
-        ->withUnencryptedCookie(PapersBook::COOKIE, "{$fixture->vehicle->id}.-.-.200")
-        ->post('/rimify-check/ergebnis', ['wheelConfigId' => $fixture->config->id]);
-
-    expect(CheckResult::query()->sole()->papers)->toEqual(['axleFrontKg' => null, 'axleRearKg' => null, 'topSpeedKmh' => 200, 'powerKw' => null]);
+    expect(CheckResult::query()->sole()->papers)->toBeNull();
 });
 
 it('is kept twelve months, through the last day its page names, then deleted with the figures in it (D-292)', function (): void {
@@ -94,7 +84,6 @@ it('is kept twelve months, through the last day its page names, then deleted wit
     $this->travelTo(Carbon::parse('2026-10-18 02:00', 'Europe/Berlin'));
     $fixture = KomplettradFixture::permitted();
     $this->withCookies($fixture->cookies())
-        ->withUnencryptedCookie(PapersBook::COOKIE, "{$fixture->vehicle->id}.1100.1100.200")
         ->post('/rimify-check/ergebnis', ['wheelConfigId' => $fixture->config->id]);
     $result = CheckResult::query()->sole();
     $prune = fn () => $this->artisan('model:prune', ['--model' => [CheckResult::class]])->assertSuccessful();

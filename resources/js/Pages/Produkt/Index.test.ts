@@ -22,17 +22,10 @@ const current = vi.hoisted(() => ({ url: '/felgen/motec-mcr4', routeName: 'felge
 const remembered = vi.hoisted(() => ({} as Record<string, object>))
 const replaced = vi.hoisted(() => [] as Array<{ url: string; preserveState?: boolean; preserveScroll?: boolean }>)
 
-// The way on to the papers form (lib/papersForm): what the page's button calls where the tyres wait for the car's papers.
-const focusPapers = vi.hoisted(() => vi.fn())
 /* The car chosen in the header, as the shared props carry it: none unless a test sets one. */
 const sharedVehicle = vi.hoisted(() => ({ value: null as Record<string, unknown> | null }))
 /* The Part A switches the server shares (A1, D-509): off unless a test turns one on. */
 const sharedSwitches = vi.hoisted(() => ({ value: { d6: false } as { d6: boolean } }))
-
-vi.mock('../../lib/papersForm', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('../../lib/papersForm')>()),
-    focusPapersForm: focusPapers,
-}))
 
 vi.mock('@inertiajs/vue3', () => ({
     Head: defineComponent({ setup: () => () => null }),
@@ -603,10 +596,10 @@ describe('Produkt page', () => {
         expect(wrapper.find('.pdp__demo').exists()).toBe(false)
     })
 
-    // D-286, the look review: where the tyres wait for the car's papers the page's button is the way on — never a disabled
-    // „In den Warenkorb“ with no reason beside it. Nothing is added until the figures are in.
-    it('turns the button into „Werte eintragen“ where the tyres wait for the car’s papers, and adds nothing', async () => {
-        focusPapers.mockClear()
+    // D-524 (Storefront 2.1 items 1 and 8): where the tyres wait for the car's papers the shop asks the customer for no
+    // figure — the button never reads „Werte eintragen“, the page offers no form, and nothing is added.
+    it('never asks for the papers’ values where the tyres wait for them, and adds nothing', async () => {
+        post.mockClear()
         const owed = verdict({
             status: 'UNKNOWN', label: 'Noch nicht bestätigt', sellable: false, wheelStatus: 'CONDITIONAL', wheelLabel: 'Freigegeben mit Auflagen',
             tyre: { status: 'UNKNOWN', label: 'Noch nicht bestätigt', lines: [], thresholds: [], fromVehicleData: false, owed: ['8.1', '8.2', 'T'] },
@@ -614,12 +607,12 @@ describe('Produkt page', () => {
         const wrapper = mountPage({ hasVehicle: true, configs: [config({ verdict: owed })] })
         const button = wrapper.find('button.pdp__add')
 
-        expect(button.text()).toBe('Werte eintragen')
-        expect(button.attributes('disabled')).toBeUndefined()
+        expect(button.text()).not.toBe('Werte eintragen')
+        expect(wrapper.text()).not.toContain('Werte aus der Zulassungsbescheinigung eintragen')
+        expect(button.attributes('disabled')).toBeDefined()
 
         await button.trigger('click')
 
-        expect(focusPapers).toHaveBeenCalledTimes(1)
         expect(post).not.toHaveBeenCalled()
 
         // Not available stays not available: the figures would not change that. „Anfrage“ takes the button's place (his
@@ -670,7 +663,6 @@ describe('Produkt page', () => {
     // D-289: where the document does not itself limit the axle load, the rim alone sells while the tyres wait for the
     // papers — „In den Warenkorb“ adds it; only the Komplettrad waits for them.
     it('adds the rim alone where it sells while the tyres wait for the papers', async () => {
-        focusPapers.mockClear()
         post.mockClear()
         const rim = verdict({
             status: 'UNKNOWN', label: 'Noch nicht bestätigt', sellable: false, rimSellable: true, wheelStatus: 'PERMITTED', wheelLabel: 'Freigegeben',
@@ -684,7 +676,6 @@ describe('Produkt page', () => {
         await button.trigger('click')
 
         expect(post).toHaveBeenCalledTimes(1)
-        expect(focusPapers).not.toHaveBeenCalled()
     })
 
     it('shows a demo model as Beispielsortiment, says it cannot be ordered yet, and keeps the basket usable', async () => {

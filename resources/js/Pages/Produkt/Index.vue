@@ -49,7 +49,6 @@ import { ABNAHME_REQUIRED, ENTRY_REQUIRED } from '../../fitment/papers'
 import { decimal, withUnit } from '../../format'
 import { OFFLINE_ADD } from '../../lib/basketAdd'
 import { contactHref as contactFormHref } from '../../lib/contact'
-import { focusPapersForm, waitsForPapers } from '../../lib/papersForm'
 import { useVehicleChangeHref } from '../../lib/vehicleChange'
 import type { ProduktConfig, ProduktProps } from '../../types/pages'
 import { setSummary } from '../Komplettrad/komplettradFlow'
@@ -245,12 +244,10 @@ const blockedNote = computed(() => {
 
 /*
  * Grey is not struck through (finding 103): the wheel is approved for the car and only the tyre size is unconfirmed.
- * The legend says the difference in plain words — unverified is neither forbidden nor unavailable. Where a size waits
- * only for the car's papers (D-286) the panel right below asks for them, and a legend blaming „Unterlagen“ would point
- * the wrong way: it speaks only of the sizes a record of ours leaves open.
+ * The legend says the difference in plain words — unverified is neither forbidden nor unavailable.
  */
 const unconfirmedNote = computed(() =>
-    config.sizes.value.some((s) => s.unconfirmed && !waitsForPapers(s.config.verdict))
+    config.sizes.value.some((s) => s.unconfirmed)
         ? 'Grau markierte Größen können wir für dein Fahrzeug noch nicht bestätigen. Das heißt nicht, dass sie unzulässig sind, sondern dass uns die Unterlagen dazu fehlen.'
         : null
 )
@@ -552,15 +549,6 @@ const canBuy = computed(() => {
     return current.verdict === null || current.verdict.sellable || current.verdict.rimSellable === true
 })
 
-/*
- * Where the tyres wait for the car's papers (D-286) the button is the way on, not a dead disabled one: it reads
- * „Werte eintragen“ and takes the keyboard to the papers form in the panel. Nothing is added until they are in — but
- * the rim alone, where it sells (D-289): then only the Komplettrad waits for them.
- */
-const papersFirst = computed(
-    () => offerNow.value !== null && offerNow.value.inStock && waitsForPapers(offerNow.value.verdict) && (isSet.value || offerNow.value.verdict?.rimSellable !== true)
-)
-
 const buyLabel = computed(() => {
     if (basket.processing) {
         return 'Wird hinzugefügt …'
@@ -570,10 +558,6 @@ const buyLabel = computed(() => {
     // and is only switched off — never „Nicht verfügbar“ said twice.
     if (offerNow.value !== null && !offerNow.value.inStock) {
         return 'In den Warenkorb'
-    }
-
-    if (papersFirst.value) {
-        return 'Werte eintragen'
     }
 
     if (isSet.value) {
@@ -607,12 +591,6 @@ const shownNote = computed(() => {
 const addError = computed(() => basket.errors.tyreVariantId ?? basket.errors.wheelConfigId ?? basket.errors.quantity ?? (offline.value ? OFFLINE_ADD : null))
 
 function addToBasket(): void {
-    if (papersFirst.value) {
-        focusPapersForm()
-
-        return
-    }
-
     // One add at a time: a second press while the first is on its way does nothing.
     if (selected.value === null || !canBuy.value || basket.processing) {
         return
@@ -983,7 +961,7 @@ claimBottomEdge(() => stickyShown.value)
                             Anfrage
                         </Link>
                         <!-- The Komplettrad's way on: its steps, from this size. -->
-                        <Link v-else-if="isSet && setOffer.ready && !papersFirst" :href="komplettradHref" class="btn btn--primary btn--block btn--lg pdp__next">
+                        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary btn--block btn--lg pdp__next">
                             Weiter zum Komplettrad
                             <Icon name="arrow-right" :size="20" />
                         </Link>
@@ -992,7 +970,7 @@ claimBottomEdge(() => stickyShown.value)
                             v-else
                             class="btn btn--primary btn--block btn--lg pdp__add"
                             type="button"
-                            :disabled="!canBuy && !papersFirst"
+                            :disabled="!canBuy"
                             :aria-busy="basket.processing ? 'true' : undefined"
                             :aria-describedby="unavailableHint ? 'pdp-unavailable' : undefined"
                             @click="addToBasket"
@@ -1171,12 +1149,12 @@ claimBottomEdge(() => stickyShown.value)
             <p class="price-legal pdp__sticky-legal">{{ terms.note }}</p>
         </div>
         <Link v-if="enquiryHref" :href="enquiryHref" class="btn btn--primary pdp__sticky-btn">Anfrage</Link>
-        <Link v-else-if="isSet && setOffer.ready && !papersFirst" :href="komplettradHref" class="btn btn--primary pdp__sticky-btn">Weiter zum Komplettrad</Link>
+        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary pdp__sticky-btn">Weiter zum Komplettrad</Link>
         <button
             v-else
             class="btn btn--primary pdp__sticky-btn"
             type="button"
-            :disabled="!canBuy && !papersFirst"
+            :disabled="!canBuy"
             :aria-busy="basket.processing ? 'true' : undefined"
             @click="addToBasket"
         >

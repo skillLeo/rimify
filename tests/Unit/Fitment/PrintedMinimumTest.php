@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Domain\Fitment\Data\DocumentRecord;
-use App\Domain\Fitment\Data\PapersIndex;
 use App\Domain\Fitment\Data\TyreRecord;
 use App\Domain\Fitment\Data\TyreSize;
 use App\Domain\Fitment\Data\VehicleRecord;
@@ -36,7 +35,7 @@ use Tests\Support\Fitment\InMemoryVehicleRepository;
  */
 
 /** A car the way the client's dataset gives one, or without any figure. */
-function printedCar(?int $front = 1210, ?int $rear = 1235, ?int $speed = 280, ?PapersIndex $papers = null): VehicleRecord
+function printedCar(?int $front = 1210, ?int $rear = 1235, ?int $speed = 280): VehicleRecord
 {
     return new VehicleRecord(
         id: 81, hsn: '1860', tsn: 'AAS', vsn: null,
@@ -45,7 +44,6 @@ function printedCar(?int $front = 1210, ?int $rear = 1235, ?int $speed = 280, ?P
         axleLoadFrontKg: $front, axleLoadRearKg: $rear, maxSpeedKmh: $speed,
         powerKw: 331, bodyForm: 'Kombi', driveAxle: 'Allrad',
         needsReview: $front === null || $rear === null || $speed === null,
-        papersIndex: $papers,
     );
 }
 
@@ -159,15 +157,6 @@ it('says a load-index Auflage to the customer and keeps it CONDITIONAL — it co
         ->and([$verdict->rear->minLoadIndex])->toBe([91])
         ->and($offer->refusal)->toBeNull()
         ->and(array_map(static fn (TyreRecord $t): int => $t->id, $offer->tyres))->toBe([1]);
-});
-
-it('takes nothing from the customer\'s own papers either: field 15.1 neither raises nor stands for the paper', function (): void {
-    $papers = PapersIndex::tryFrom(99, 'Y', 99, 'Y');
-    expect($papers)->not->toBeNull();
-    $verdict = printedVerdict(printedCar(papers: $papers), [new TyreSize(255, 35, 19.0, 91, 'W')], diameter: 19.0);
-
-    expect([$verdict->front->minLoadIndex, $verdict->front->minSpeedSymbol])->toBe([91, 'W'])
-        ->and($verdict->front->minLoadSource)->toBe(MinSource::Document);
 });
 
 it('still keeps the wheel fail-closed where its document limits it by axle load and the car\'s is unknown (D-289)', function (): void {

@@ -851,7 +851,7 @@ export interface CheckResultView {
     conditionGroups?: ConditionGroupsView
     front: string[]
     rear: string[]
-    tyre: { statusLabel: string; summary: string | null; basis: string | null; lines: string[]; stricterByPapers: boolean } | null
+    tyre: { statusLabel: string; granted?: boolean; summary: string | null; basis: string | null; lines: string[]; stricterByPapers: boolean } | null
     /** The figures the customer typed; one they were not asked for and did not give is null (D-291). */
     papers: { axleFrontKg: number | null; axleRearKg: number | null; topSpeedKmh: number | null; powerKw?: number | null } | null
     /** What the answer assumed that the vehicle data does not hold, and from where (G-02). Additive. */

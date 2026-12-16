@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Domain\Fitment\Data\DocumentRecord;
-use App\Domain\Fitment\Data\PapersFigures;
 use App\Domain\Fitment\Data\TyreSize;
 use App\Domain\Fitment\Data\VehicleRecord;
 use App\Domain\Fitment\Data\WheelConfigRecord;
@@ -118,13 +117,6 @@ it('refuses the wheel when half an axle it may go on is more than its tested loa
 
     // Exactly the tested load is fine.
     expect(decideFor(bmw4er3C(1250, 1400, 250))->status)->not->toBe(VerdictStatus::NotPermitted);
-
-    // Where the binding load is the customer's own, the refusal says so: a mistyped figure is theirs to correct (the
-    // interaction review of D-291).
-    $typed = decideFor((PapersFigures::tryFrom(1610, null, 250) ?? throw new LogicException)->applyTo(bmw4er3C(1100, 1100)));
-
-    expect($typed->status)->toBe(VerdictStatus::NotPermitted)
-        ->and($typed->reason?->textDe)->toBe('Die Felge ist für '.kg('700').' je Rad geprüft. Maßgeblich ist die zulässige Achslast der Vorderachse: '.kg('1.610').' nach deiner Angabe aus Feld 8.1, also '.kg('805').' je Rad – mehr, als die Felge tragen darf.');
 });
 
 /* ── ETRTO's table (D-459): a share, a „–“, nothing — three answers ──────────────────────────────── */

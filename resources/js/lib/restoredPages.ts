@@ -2,7 +2,7 @@
  * A page brought back by Back or Forward is the page as it was left: Inertia restores it from the browser's history, the
  * browser from its back/forward cache — neither asks the server. What it says may have moved on since:
  *
- * - the car's papers or build (the figures entered on another page, D-286), or the car itself where the address names
+ * - the car's build (entered on another page, §1.1), or the car itself where the address names
  *   none — a car chosen since included: its answers are then another car's;
  * - the catalogue its answers come from: a Gutachten corrected, a wheel published or taken off the shop (the client's
  *   admin item 16, D-294).
@@ -17,11 +17,11 @@ import { namesVehicle } from './vehicleMemory'
 
 type Props = Record<string, unknown> | undefined
 
-/** What every answer about the car on a page rests on besides its documents: which car, its papers, its build. */
+/** What every answer about the car on a page rests on besides its documents: which car, its build. */
 function carOf(props: Props): string | null {
-    const vehicle = props?.vehicle as { id?: unknown; papers?: unknown; build?: unknown } | null | undefined
+    const vehicle = props?.vehicle as { id?: unknown; build?: unknown } | null | undefined
 
-    return vehicle ? JSON.stringify([vehicle.id ?? null, vehicle.papers ?? null, vehicle.build ?? null]) : null
+    return vehicle ? JSON.stringify([vehicle.id ?? null, vehicle.build ?? null]) : null
 }
 
 /** The catalogue's version the page was computed from (HandleInertiaRequests, CatalogueVersion). */

@@ -118,7 +118,7 @@ final readonly class Basket
     public const TYRES_UNKNOWN = 'Die Felge ist für dein Fahrzeug freigegeben, die Reifen dazu können wir aber nicht bestätigen. Deshalb verkaufen wir dir die Felge noch nicht – schreib uns, dann prüfen wir das für dich.';
 
     /** The same, where the tyres wait only for fields of the car's papers (D-286): the way on is the customer's own. */
-    public const TYRES_AWAIT_PAPERS = 'Die Felge ist für dein Fahrzeug freigegeben. Für die Reifen fehlen uns noch Werte aus deiner Zulassungsbescheinigung Teil I – trag sie auf der Seite der Felge ein, dann kannst du bestellen.';
+    public const TYRES_AWAIT_PAPERS = 'Die Felge ist für dein Fahrzeug freigegeben. Für die Reifen fehlen in unseren Fahrzeugdaten noch Achslasten oder Höchstgeschwindigkeit aus der Zulassungsbescheinigung Teil I – schreib uns, dann prüfen wir das für dich.';
 
     public const TYRES_NOT_PERMITTED = 'Die Felge ist für dein Fahrzeug freigegeben, die Reifen, die das Gutachten dazu nennt, aber nicht. Deshalb verkaufen wir dir die Felge nicht.';
 

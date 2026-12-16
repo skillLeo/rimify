@@ -400,10 +400,12 @@ describe('RIMIFY-Check', () => {
             })
         const papers = open(['8.1', '8.2', 'T'])
 
-        // Said as the panel says it — „mit Auflagen“ where it is —, and the one way on is a press away.
-        expect(papers.find('.chk__nosale-text').text()).toBe('Die Felge ist für dein Auto mit Auflagen freigegeben. Die Reifen dazu können wir erst bestätigen, wenn du die Werte aus deiner Zulassungsbescheinigung Teil I eingetragen hast – bis dahin bieten wir die Felge dafür nicht an.')
-        expect(papers.find('.chk__nosale-go button').text()).toBe('Werte eintragen')
-        expect(papers.find('.chk__nosale-go a[href="/felgen"]').exists()).toBe(false)
+        // Said as the panel says it — „mit Auflagen“ where it is. The shop asks for no figure from the papers (D-524): the ways
+        // on are the ones every open answer has.
+        expect(papers.find('.chk__nosale-text').text()).toBe('Die Felge ist für dein Auto mit Auflagen freigegeben. Für die Reifen dazu fehlen in unseren Daten noch Angaben – bis sie hinterlegt sind, bieten wir die Felge dafür nicht an.')
+        expect(papers.find('.chk__nosale-go button').exists()).toBe(false)
+        expect(papers.text()).not.toContain('Werte eintragen')
+        expect(papers.find('.chk__nosale-go a[href="/felgen"]').exists()).toBe(true)
 
         const ours = open(undefined, 'PERMITTED')
 
@@ -431,13 +433,12 @@ describe('RIMIFY-Check', () => {
 
         expect(forms[0]).toMatchObject({ wheelConfigId: 110, tyreVariantId: null, quantity: 4 })
 
-        // As a Komplettrad the tyres wait for the papers: the button is the way on, as on the product page — never a
-        // disabled „Komplettrad gerade nicht möglich“ (the interaction review).
+        // As a Komplettrad the tyres wait for the papers: no Komplettrad, and never a form for the figures (D-524).
         post.mockClear()
         await wrapper.find('input[name="chk-mode"][value="komplettrad"]').setValue()
 
-        expect(wrapper.find('.chk__go').text()).toBe('Werte eintragen')
-        expect(wrapper.find('.chk__go').attributes('disabled')).toBeUndefined()
+        expect(wrapper.find('.chk__go').text()).toBe('Komplettrad gerade nicht möglich')
+        expect(wrapper.find('.chk__go').attributes('disabled')).toBeDefined()
 
         await wrapper.find('.chk__go').trigger('click')
         expect(post).not.toHaveBeenCalled()
@@ -493,6 +494,6 @@ describe('RIMIFY-Check', () => {
 
         expect(writeText).toHaveBeenCalledWith(window.location.href)
         // The link carries the car, the wheel and the size — not what the visitor typed from their papers (CHECK-17).
-        expect(show).toHaveBeenCalledWith({ text: 'Link kopiert – er führt zu diesem Auto mit dieser Felge. Angaben aus deinen Fahrzeugpapieren stehen nicht darin.' })
+        expect(show).toHaveBeenCalledWith({ text: 'Link kopiert – er führt zu diesem Auto mit dieser Felge.' })
     })
 })

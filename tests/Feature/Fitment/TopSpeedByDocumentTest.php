@@ -49,7 +49,7 @@ function underDocument(TyreIndexSource $source, ?int $topSpeed, ?string $symbol 
 }
 
 const TOP_SPEED_OWED = 'Für die Reifen fehlt uns die Höchstgeschwindigkeit deines Fahrzeugs (Feld T der Zulassungsbescheinigung Teil I).';
-const TOP_SPEED_ASK = 'Trag die Werte aus deiner Zulassungsbescheinigung Teil I ein, dann zeigen wir dir, welche Reifen du fahren darfst.';
+const TOP_SPEED_ASK = 'Schreib uns, dann prüfen wir für dich, welche Reifen du fahren darfst.';
 
 /** „Noch nicht bestätigt“ for want of field T alone (D-286): the wheel answered, nothing sold, the field named. */
 function awaitsTopSpeed(FitmentVerdict $verdict): void

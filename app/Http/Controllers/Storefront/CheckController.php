@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Storefront;
 
-use App\Domain\Storefront\PapersBook;
 use App\Domain\Storefront\VehicleContext;
 use App\Enums\CatalogueStatus;
 use App\Http\Controllers\Controller;
@@ -168,11 +167,7 @@ class CheckController extends Controller
     /** „RIMIFY-Check drucken“ on the product page: the answer for this car and this wheel, frozen, then shown. */
     public function store(IssueCheckResultRequest $request, CheckResults $results): RedirectResponse
     {
-        $vehicleId = (int) $request->vehicleId();
-        $raw = $request->cookie(PapersBook::COOKIE);
-        $papers = PapersBook::decode(is_string($raw) ? $raw : null)->for($vehicleId);
-
-        $result = $results->issue($vehicleId, $request->wheelConfigId(), $papers);
+        $result = $results->issue((int) $request->vehicleId(), $request->wheelConfigId());
 
         return redirect()->route('check.ergebnis', $result->token);
     }
