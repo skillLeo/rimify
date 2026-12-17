@@ -10,6 +10,10 @@
 import RimCode from './RimCode.vue'
 import type { RimCodeProduct } from './rimCode'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 defineProps<{ product: RimCodeProduct | null }>()
 </script>
 
@@ -18,9 +22,9 @@ defineProps<{ product: RimCodeProduct | null }>()
         <div class="container">
             <div class="grid">
                 <div class="rim-code__head">
-                    <h2 id="h8-heading" class="h2">Was die Zahlen auf einer Felge bedeuten</h2>
+                    <h2 id="h8-heading" class="h2">{{ tx('startseite.was-die-zahlen-auf-einer') }}</h2>
                     <p class="body muted rim-code__lead">
-                        Wähle einen Wert – das Foto oder die Schnittzeichnung zeigt, wo er an der Felge liegt, und ein Satz erklärt ihn.
+                        {{ tx('startseite.waehle-einen-wert-das') }}
                     </p>
                 </div>
             </div>

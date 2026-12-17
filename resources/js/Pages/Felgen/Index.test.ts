@@ -2,6 +2,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { VehicleProp } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 const current: { props: Record<string, unknown> } = { props: {} }
 
@@ -153,5 +154,12 @@ describe('Felgen — no wheel in the shop at all', () => {
         expect(state.get('.state__title').text()).toBe('Im Sortiment ist gerade keine Felge.')
         expect(state.text()).toContain('Sobald die ersten freigegeben sind, stehen sie hier.')
         expect(state.findAll('a').map((a) => [a.text(), a.attributes('href')])).toEqual([['Schreib uns', '/kontakt?betreff=Ich+suche+eine+Felge&von=%2Ffelgen']])
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountEmpty().html())).toMatchSnapshot()
     })
 })

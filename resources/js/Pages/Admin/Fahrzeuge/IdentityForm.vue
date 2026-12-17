@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /**
- * „Angaben korrigieren“ on a vehicle typed by hand that nothing refers to yet (the admin audit's F-17): the papers' own
- * details, each under the number it stands under in the Zulassungsbescheinigung, as „Neues Fahrzeug“ asks for them.
+ * „Angaben korrigieren“ on a car a person added, while no released Gutachten and no order rests on it (the admin audit's
+ * F-17, B3, D-537). A car typed by hand: the papers' own details, each under the number it stands under in the
+ * Zulassungsbescheinigung, as „Neues Fahrzeug“ asks for them. A car typed from a Gutachten: what the document names and
+ * the page, as „Fahrzeug aus diesem Gutachten anlegen“ asks for them — never key numbers, which no Gutachten prints.
  * The axle loads and the top speed have their own form on the page. A save made from a page opened before another
  * change is refused (EditStamp), and what was typed stays.
  */
@@ -18,7 +20,11 @@ const props = defineProps<{
     bodyForms: string[]
     drives: string[]
     stamp: string | null
+    /** `gutachten`: a car typed from a Gutachten — the document's fields and the page; otherwise the papers'. */
+    kind?: string
 }>()
+
+const fromDocument = computed(() => props.kind === 'gutachten')
 
 const emit = defineEmits<{ done: []; cancel: [] }>()
 
@@ -35,6 +41,7 @@ const form = useForm({
     build_to: props.values.build_to ?? '',
     body_form: props.values.body_form ?? '',
     drive_axle: props.values.drive_axle ?? '',
+    source_page: props.values.source_page ?? '',
 })
 
 const errors = computed(() => form.errors as Record<string, string | undefined>)
@@ -70,16 +77,16 @@ function save(): void {
                 <p id="fk-model-err" class="form-field__error">{{ errors.model }}</p>
             </div>
             <div class="form-field">
-                <label class="form-field__label" for="fk-variant">Variante</label>
+                <label class="form-field__label" for="fk-variant">Variante<span v-if="fromDocument" class="fk-optional"> (optional)</span></label>
                 <input id="fk-variant" v-model="form.variant" class="input" type="text" maxlength="80" :aria-invalid="errors.variant ? 'true' : undefined" aria-describedby="fk-variant-err">
                 <p id="fk-variant-err" class="form-field__error">{{ errors.variant }}</p>
             </div>
             <div class="form-field">
-                <label class="form-field__label" for="fk-type">Fahrzeugtyp <span class="fk-field">(Feld D.2, optional)</span></label>
+                <label class="form-field__label" for="fk-type">Fahrzeugtyp <span class="fk-field">{{ fromDocument ? '(wie im Gutachten)' : '(Feld D.2, optional)' }}</span></label>
                 <input id="fk-type" v-model="form.type_designation" class="input fk-mid" type="text" maxlength="32" spellcheck="false" :aria-invalid="errors.type_designation ? 'true' : undefined" aria-describedby="fk-type-err">
                 <p id="fk-type-err" class="form-field__error">{{ errors.type_designation }}</p>
             </div>
-            <div class="fk-pair">
+            <div v-if="!fromDocument" class="fk-pair">
                 <div class="form-field">
                     <label class="form-field__label" for="fk-hsn">HSN <span class="fk-field">(Feld 2.1)</span></label>
                     <input id="fk-hsn" v-model="form.hsn" class="input input--code" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" :aria-invalid="errors.hsn ? 'true' : undefined" aria-describedby="fk-hsn-err">
@@ -93,17 +100,17 @@ function save(): void {
                 </div>
             </div>
             <div class="form-field">
-                <label class="form-field__label" for="fk-eg">EG-Typgenehmigungsnummer <span class="fk-field">(Feld K)</span></label>
+                <label class="form-field__label" for="fk-eg">EG-Typgenehmigungsnummer <span class="fk-field">{{ fromDocument ? '(wie im Gutachten, mit Erweiterung)' : '(Feld K)' }}</span></label>
                 <input id="fk-eg" v-model="form.eg_number" class="input num" type="text" maxlength="64" spellcheck="false" autocomplete="off" :aria-invalid="errors.eg_number ? 'true' : undefined" aria-describedby="fk-eg-err">
                 <p id="fk-eg-err" class="form-field__error">{{ errors.eg_number }}</p>
             </div>
-            <div class="form-field">
+            <div v-if="!fromDocument" class="form-field">
                 <label class="form-field__label" for="fk-kw">Leistung in kW <span class="fk-field">(Feld P.2)</span></label>
                 <input id="fk-kw" v-model="form.power_kw" class="input fk-short num" type="text" inputmode="numeric" maxlength="4" autocomplete="off" :aria-invalid="errors.power_kw ? 'true' : undefined" aria-describedby="fk-kw-help fk-kw-err">
                 <p id="fk-kw-help" class="form-field__help">Die erste Zahl in Feld P.2.</p>
                 <p id="fk-kw-err" class="form-field__error">{{ errors.power_kw }}</p>
             </div>
-            <div class="fk-window">
+            <div v-if="!fromDocument" class="fk-window">
                 <div class="fk-pair">
                     <div class="form-field">
                         <label class="form-field__label" for="fk-from">Gebaut ab</label>
@@ -133,6 +140,11 @@ function save(): void {
                     <option v-for="drive in drives" :key="drive" :value="drive">{{ drive }}</option>
                 </select>
                 <p id="fk-drive-err" class="form-field__error">{{ errors.drive_axle }}</p>
+            </div>
+            <div v-if="fromDocument" class="form-field">
+                <label class="form-field__label" for="fk-page">Seite im Gutachten</label>
+                <input id="fk-page" v-model="form.source_page" class="input fk-short num" type="text" inputmode="numeric" maxlength="4" autocomplete="off" :aria-invalid="errors.source_page ? 'true' : undefined" aria-describedby="fk-page-err">
+                <p id="fk-page-err" class="form-field__error">{{ errors.source_page }}</p>
             </div>
         </div>
 

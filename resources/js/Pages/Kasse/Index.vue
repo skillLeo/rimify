@@ -53,6 +53,10 @@ import {
 } from '../../composables/useStripe'
 import type { BasketLine, BasketTotals, ContactProp } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KASSE from '../../../texts/shop/kasse.json'
+
+const tx = useShopText(TEXTS_KASSE)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<{
@@ -710,31 +714,29 @@ const shippingLabel = computed(() => {
 </script>
 
 <template>
-    <Head title="Kasse" />
+    <Head :title="tx('kasse.kasse')" />
 
     <section class="section-dense">
         <div class="wrap">
-            <h1 class="t-h1">Kasse</h1>
-            <p v-if="payment?.testMode" class="ko__testmode" role="note">Testmodus – es wird kein Geld abgebucht.</p>
+            <h1 class="t-h1">{{ tx('kasse.kasse') }}</h1>
+            <p v-if="payment?.testMode" class="ko__testmode" role="note">{{ tx('kasse.testmodus-es-wird-kein') }}</p>
 
             <div v-if="lines.length === 0" class="state">
                 <Icon name="cart" :size="24" />
-                <p class="state__title">Dein Warenkorb ist noch leer.</p>
-                <p class="t-body">Wähle dein Fahrzeug und lege eine Felge in den Warenkorb – dann geht es hier weiter.</p>
-                <Link v-if="vehicle" href="/felgen" class="btn btn--primary">
-                    Felgen für {{ vehicle.short }} ansehen
-                </Link>
-                <Link v-else href="/felgen-suchen" class="btn btn--primary">Fahrzeug wählen</Link>
+                <p class="state__title">{{ tx('kasse.dein-warenkorb-ist-noch-leer') }}</p>
+                <p class="t-body">{{ tx('kasse.waehle-dein-fahrzeug-und-lege') }}</p>
+                <Link v-if="vehicle" href="/felgen" class="btn btn--primary">{{ ' ' + tx('kasse.felgen-fuer-fahrzeug-ansehen', { fahrzeug: vehicle.short }) + ' ' }}</Link>
+                <Link v-else href="/felgen-suchen" class="btn btn--primary">{{ tx('kasse.fahrzeug-waehlen') }}</Link>
             </div>
 
             <!-- Fails closed: a line that cannot be sold is sent back to the basket, not paid for. -->
             <div v-else-if="blocked" class="state">
                 <Icon name="info" :size="24" />
-                <p class="state__title">Eine Position im Warenkorb kann so nicht bestellt werden.</p>
+                <p class="state__title">{{ tx('kasse.eine-position-im-warenkorb-kann') }}</p>
                 <p class="t-body">
-                    Im Warenkorb siehst du, welche es ist und warum.
+                    {{ tx('kasse.im-warenkorb-siehst-du-welche') }}
                 </p>
-                <Link href="/warenkorb" class="btn btn--primary">Zum Warenkorb</Link>
+                <Link href="/warenkorb" class="btn btn--primary">{{ tx('kasse.zum-warenkorb') }}</Link>
             </div>
 
             <template v-else>
@@ -768,7 +770,7 @@ const shippingLabel = computed(() => {
                             aria-controls="ko-sum-body"
                             @click="summaryOpen = !summaryOpen"
                         >
-                            <span>Bestellung ansehen</span>
+                            <span>{{ tx('kasse.bestellung-ansehen') }}</span>
                             <span class="ko__sum-total tabular">{{ totals.total }}</span>
                             <span class="ko__chev" :class="{ 'ko__chev--open': summaryOpen }">
                                 <Icon name="chevron-down" :size="20" />
@@ -796,7 +798,7 @@ const shippingLabel = computed(() => {
                                         </template>
                                     </p>
                                     <p v-if="line.demo !== false" class="ko__line-flag">
-                                        <span class="tag tag--unknown">Beispielsortiment</span>
+                                        <span class="tag tag--unknown">{{ tx('kasse.beispielsortiment') }}</span>
                                     </p>
                                     <!-- No verdict, label or Auflage of the Gutachten on any step (D-526, the client's lists: Storefront 2.1
                                          items 7, 9, 11): the customer read them before the add; the order's confirmation, its mail and its page
@@ -818,7 +820,7 @@ const shippingLabel = computed(() => {
                                 <!-- The sensors, as the server priced them (§5.4): printed, never computed here. -->
                                 <li v-if="tpms && tpms.choice === 'ja'" class="ko__line ko__line--tpms">
                                     <div class="ko__line-top">
-                                        <span class="ko__line-name">RDKS-Sensoren ({{ tpms.line }})</span>
+                                        <span class="ko__line-name">{{ tx('kasse.rdks-sensoren-angabe', { angabe: tpms.line }) }}</span>
                                         <span class="ko__line-price tabular">{{ tpms.total }}</span>
                                     </div>
                                 </li>
@@ -826,11 +828,11 @@ const shippingLabel = computed(() => {
 
                             <dl class="sum">
                                 <div class="sum__row">
-                                    <dt>Zwischensumme</dt>
+                                    <dt>{{ tx('kasse.zwischensumme') }}</dt>
                                     <dd class="tabular">{{ totals.subtotal }}</dd>
                                 </div>
                                 <div class="sum__row">
-                                    <dt>Versand</dt>
+                                    <dt>{{ tx('kasse.versand') }}</dt>
                                     <dd class="tabular">{{ shippingLabel }}</dd>
                                 </div>
                                 <div class="sum__row sum__row--total">
@@ -845,16 +847,15 @@ const shippingLabel = computed(() => {
                     <form ref="formEl" class="ko__form" novalidate @submit.prevent="step === 3 ? submit() : next()">
                         <!-- Step 1 · Adresse -->
                         <template v-if="step === 1">
-                            <h2 class="t-h2 ko__step-title" tabindex="-1" data-step-title>Adresse</h2>
+                            <h2 class="t-h2 ko__step-title" tabindex="-1" data-step-title>{{ tx('kasse.adresse') }}</h2>
                             <!-- The asterisk explained once, before the first field that carries it. -->
-                            <p class="field-help"><span class="field-label__req">*</span> Pflichtfeld</p>
+                            <p class="field-help"><span class="field-label__req">*</span> {{ tx('kasse.pflichtfeld') }}</p>
 
                             <fieldset class="ko__group">
-                                <legend class="t-h3">Kontakt</legend>
+                                <legend class="t-h3">{{ tx('kasse.kontakt') }}</legend>
                                 <div class="ko__grid">
                                     <div class="ko__half">
-                                        <label class="field-label" for="ko-mail">
-                                            E-Mail <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-mail">{{ ' ' + tx('kasse.e-mail') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-mail"
@@ -870,12 +871,12 @@ const shippingLabel = computed(() => {
                                             @blur="touch('email')"
                                         >
                                         <p id="ko-mail-help" class="field-help">
-                                            An diese Adresse schicken wir dir die Bestellbestätigung.
+                                            {{ tx('kasse.an-diese-adresse-schicken-wir') }}
                                         </p>
                                         <span id="ko-mail-err" class="field-error">{{ errors.email ?? '' }}</span>
                                     </div>
                                     <div class="ko__half">
-                                        <label class="field-label" for="ko-tel">Telefon</label>
+                                        <label class="field-label" for="ko-tel">{{ tx('kasse.telefon') }}</label>
                                         <input
                                             id="ko-tel"
                                             v-model="form.phone"
@@ -892,11 +893,10 @@ const shippingLabel = computed(() => {
                             </fieldset>
 
                             <fieldset class="ko__group">
-                                <legend class="t-h3">Lieferadresse</legend>
+                                <legend class="t-h3">{{ tx('kasse.lieferadresse') }}</legend>
                                 <div class="ko__grid">
                                     <div class="ko__wide">
-                                        <label class="field-label" for="ko-name">
-                                            Vor- und Nachname <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-name">{{ ' ' + tx('kasse.vor-und-nachname') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-name"
@@ -912,8 +912,7 @@ const shippingLabel = computed(() => {
                                         <span id="ko-name-err" class="field-error">{{ errors.name ?? '' }}</span>
                                     </div>
                                     <div class="ko__street">
-                                        <label class="field-label" for="ko-street">
-                                            Straße <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-street">{{ ' ' + tx('kasse.strasse') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-street"
@@ -929,8 +928,7 @@ const shippingLabel = computed(() => {
                                         <span id="ko-street-err" class="field-error">{{ errors.street ?? '' }}</span>
                                     </div>
                                     <div class="ko__nr">
-                                        <label class="field-label" for="ko-nr">
-                                            Hausnummer <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-nr">{{ ' ' + tx('kasse.hausnummer') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-nr"
@@ -950,13 +948,12 @@ const shippingLabel = computed(() => {
                                             type="button"
                                             @click="allowLetters('houseNumber', 'ko-nr')"
                                         >
-                                            Buchstaben eingeben, z.&nbsp;B. 12a
+                                            {{ tx('kasse.buchstaben-eingeben-z-b-12a') }}
                                         </button>
                                         <span id="ko-nr-err" class="field-error">{{ errors.houseNumber ?? '' }}</span>
                                     </div>
                                     <div class="ko__zip">
-                                        <label class="field-label" for="ko-zip">
-                                            PLZ <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-zip">{{ ' ' + tx('kasse.plz') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-zip"
@@ -975,8 +972,7 @@ const shippingLabel = computed(() => {
                                         <span id="ko-zip-err" class="field-error">{{ errors.zip ?? '' }}</span>
                                     </div>
                                     <div class="ko__city">
-                                        <label class="field-label" for="ko-city">
-                                            Ort <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-city">{{ ' ' + tx('kasse.ort') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-city"
@@ -990,7 +986,7 @@ const shippingLabel = computed(() => {
                                             @blur="touch('city')"
                                         >
                                         <div v-if="places.zip.length" class="ko__places" role="group" aria-label="Orte zu dieser PLZ">
-                                            <span class="label ko__places-lead">Zu {{ form.zip }} gehören:</span>
+                                            <span class="label ko__places-lead">{{ tx('kasse.zu-plz-gehoeren', { plz: form.zip }) }}</span>
                                             <button
                                                 v-for="place in places.zip"
                                                 :key="place"
@@ -1000,28 +996,27 @@ const shippingLabel = computed(() => {
                                             >
                                                 {{ place }}
                                             </button>
-                                            <span class="ko__source">Orte nach GeoNames (CC BY 4.0)</span>
+                                            <span class="ko__source">{{ tx('kasse.orte-nach-geonames-cc-by') }}</span>
                                         </div>
                                         <span id="ko-city-err" class="field-error">{{ errors.city ?? '' }}</span>
                                     </div>
                                     <div class="ko__wide">
-                                        <span class="field-label">Land</span>
-                                        <p class="ko__static">Deutschland</p>
+                                        <span class="field-label">{{ tx('kasse.land') }}</span>
+                                        <p class="ko__static">{{ tx('kasse.deutschland') }}</p>
                                     </div>
                                 </div>
                             </fieldset>
 
                             <fieldset class="ko__group">
-                                <legend class="t-h3">Rechnungsadresse</legend>
+                                <legend class="t-h3">{{ tx('kasse.rechnungsadresse') }}</legend>
                                 <label class="ko__check">
                                     <input v-model="billingOther" type="checkbox">
-                                    <span>Andere Rechnungsadresse</span>
+                                    <span>{{ tx('kasse.andere-rechnungsadresse') }}</span>
                                 </label>
 
                                 <div v-if="billingOther" class="ko__grid ko__billing">
                                     <div class="ko__wide">
-                                        <label class="field-label" for="ko-b-name">
-                                            Vor- und Nachname <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-b-name">{{ ' ' + tx('kasse.vor-und-nachname') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-b-name"
@@ -1037,8 +1032,7 @@ const shippingLabel = computed(() => {
                                         <span id="ko-b-name-err" class="field-error">{{ errors.billingName ?? '' }}</span>
                                     </div>
                                     <div class="ko__street">
-                                        <label class="field-label" for="ko-b-street">
-                                            Straße <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-b-street">{{ ' ' + tx('kasse.strasse') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-b-street"
@@ -1054,8 +1048,7 @@ const shippingLabel = computed(() => {
                                         <span id="ko-b-street-err" class="field-error">{{ errors.billingStreet ?? '' }}</span>
                                     </div>
                                     <div class="ko__nr">
-                                        <label class="field-label" for="ko-b-nr">
-                                            Hausnummer <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-b-nr">{{ ' ' + tx('kasse.hausnummer') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-b-nr"
@@ -1075,13 +1068,12 @@ const shippingLabel = computed(() => {
                                             type="button"
                                             @click="allowLetters('billingHouseNumber', 'ko-b-nr')"
                                         >
-                                            Buchstaben eingeben, z.&nbsp;B. 12a
+                                            {{ tx('kasse.buchstaben-eingeben-z-b-12a') }}
                                         </button>
                                         <span id="ko-b-nr-err" class="field-error">{{ errors.billingHouseNumber ?? '' }}</span>
                                     </div>
                                     <div class="ko__zip">
-                                        <label class="field-label" for="ko-b-zip">
-                                            PLZ <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-b-zip">{{ ' ' + tx('kasse.plz') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-b-zip"
@@ -1100,8 +1092,7 @@ const shippingLabel = computed(() => {
                                         <span id="ko-b-zip-err" class="field-error">{{ errors.billingZip ?? '' }}</span>
                                     </div>
                                     <div class="ko__city">
-                                        <label class="field-label" for="ko-b-city">
-                                            Ort <span class="field-label__req">*</span>
+                                        <label class="field-label" for="ko-b-city">{{ ' ' + tx('kasse.ort') }} <span class="field-label__req">*</span>
                                         </label>
                                         <input
                                             id="ko-b-city"
@@ -1120,7 +1111,7 @@ const shippingLabel = computed(() => {
                                             role="group"
                                             aria-label="Orte zu dieser PLZ"
                                         >
-                                            <span class="label ko__places-lead">Zu {{ form.billingZip }} gehören:</span>
+                                            <span class="label ko__places-lead">{{ tx('kasse.zu-plz-gehoeren-2', { plz: form.billingZip }) }}</span>
                                             <button
                                                 v-for="place in places.billingZip"
                                                 :key="place"
@@ -1130,7 +1121,7 @@ const shippingLabel = computed(() => {
                                             >
                                                 {{ place }}
                                             </button>
-                                            <span class="ko__source">Orte nach GeoNames (CC BY 4.0)</span>
+                                            <span class="ko__source">{{ tx('kasse.orte-nach-geonames-cc-by') }}</span>
                                         </div>
                                         <span id="ko-b-city-err" class="field-error">{{ errors.billingCity ?? '' }}</span>
                                     </div>
@@ -1140,8 +1131,8 @@ const shippingLabel = computed(() => {
                             <!-- „Zurück“ first, the way on after it, as on „Optionen & Versand“ (D-490, D-499): the first step's way back is the
                                  Warenkorb. On a phone the way on stays on top. -->
                             <div class="ko__actions">
-                                <Link href="/warenkorb" class="btn btn--secondary btn--lg">Zurück</Link>
-                                <button class="btn btn--primary btn--lg" type="submit">Weiter zu Optionen &amp; Versand</button>
+                                <Link href="/warenkorb" class="btn btn--secondary btn--lg">{{ tx('kasse.zurueck') }}</Link>
+                                <button class="btn btn--primary btn--lg" type="submit">{{ tx('kasse.weiter-zu-optionen-versand') }}</button>
                             </div>
                         </template>
 
@@ -1149,7 +1140,7 @@ const shippingLabel = computed(() => {
                         <template v-else>
                             <dl class="ko__recap">
                                 <div class="ko__recap-row">
-                                    <dt class="micro">Lieferadresse</dt>
+                                    <dt class="micro">{{ tx('kasse.lieferadresse') }}</dt>
                                     <dd>
                                         {{ form.name }}, {{ form.street }} {{ form.houseNumber }},
                                         <span class="tabular">{{ form.zip }}</span> {{ form.city }}
@@ -1160,11 +1151,11 @@ const shippingLabel = computed(() => {
                                         </span>
                                     </dd>
                                     <button class="btn btn--quiet ko__change" type="button" @click="goTo(1)">
-                                        Ändern<span class="visually-hidden"> (Adresse)</span>
+                                        Ändern<span class="visually-hidden">{{ ' ' + tx('kasse.adresse-2') }}</span>
                                     </button>
                                 </div>
                                 <div v-if="step === 3" class="ko__recap-row">
-                                    <dt class="micro">Optionen &amp; Versand</dt>
+                                    <dt class="micro">{{ tx('kasse.optionen-versand') }}</dt>
                                     <dd>
                                         {{ shippingName }} · <span :class="{ tabular: !shippingOpen }">{{ shippingLabel }}</span><template v-if="deliveryTime"> · {{ deliveryTime }}</template>
                                         <template v-if="tpmsApplicable && tpms">
@@ -1172,37 +1163,35 @@ const shippingLabel = computed(() => {
                                                 <template v-if="tpms.choice === 'ja'">
                                                     RDKS-Sensoren · <span class="tabular">{{ tpms.line }}</span>
                                                 </template>
-                                                <template v-else>Ohne RDKS-Sensoren</template>
+                                                <template v-else>{{ tx('kasse.ohne-rdks-sensoren') }}</template>
                                             </span>
                                         </template>
                                     </dd>
                                     <button class="btn btn--quiet ko__change" type="button" @click="goTo(2)">
-                                        Ändern<span class="visually-hidden"> (Optionen &amp; Versand)</span>
+                                        Ändern<span class="visually-hidden">{{ ' ' + tx('kasse.optionen-versand-2') }}</span>
                                     </button>
                                 </div>
                             </dl>
 
                             <!-- Step 2 · Optionen & Versand -->
                             <template v-if="step === 2">
-                                <h2 class="t-h2 ko__step-title" tabindex="-1" data-step-title>Optionen &amp; Versand</h2>
+                                <h2 class="t-h2 ko__step-title" tabindex="-1" data-step-title>{{ tx('kasse.optionen-versand') }}</h2>
 
                                 <!-- Reifendruck-Sensoren: asked here because the client asked for exactly that (D-039). -->
                                 <p v-if="tpmsApplicable && tpms && !rdksAsked" class="ko__rdks-answer" data-rdks-answered>
                                     <span>
                                         <template v-if="tpms.choice === 'ja'">Mit RDKS-Sensoren · <span class="tabular">{{ tpms.line }}</span></template>
-                                        <template v-else>Ohne RDKS-Sensoren</template>
+                                        <template v-else>{{ tx('kasse.ohne-rdks-sensoren') }}</template>
                                     </span>
                                     <button class="btn btn--quiet ko__change" type="button" @click="rdksChanging = true">
-                                        Ändern<span class="visually-hidden"> (RDKS-Sensoren)</span>
+                                        Ändern<span class="visually-hidden">{{ ' ' + tx('kasse.rdks-sensoren') }}</span>
                                     </button>
                                 </p>
                                 <fieldset v-else-if="tpmsApplicable && tpms" class="ko__group ko__rdks">
-                                    <legend class="t-h3">Reifendruck-Sensoren (RDKS)</legend>
-                                    <p id="ko-rdks-q" class="ko__rdks-q">Brauchst du RDKS-Sensoren?</p>
+                                    <legend class="t-h3">{{ tx('kasse.reifendruck-sensoren-rdks') }}</legend>
+                                    <p id="ko-rdks-q" class="ko__rdks-q">{{ tx('kasse.brauchst-du-rdks-sensoren') }}</p>
                                     <p class="t-small ko__rdks-help">
-                                        Misst dein Auto den Reifendruck mit Sensoren in den Rädern, brauchen auch die
-                                        neuen Räder Sensoren. Ob das so ist, steht in der Betriebsanleitung. Manche Autos
-                                        warnen ganz ohne Sensoren im Rad – dann brauchst du keine.
+                                        {{ tx('kasse.misst-dein-auto-den-reifendruck') }}
                                     </p>
 
                                     <!-- No price for this make: no Ja tile at all, and the sentence says why (§5.2). -->
@@ -1210,7 +1199,7 @@ const shippingLabel = computed(() => {
                                         {{ tpms.notice }}
                                         <!-- The contact form (#26) in a tab of its own: everything typed here stays. -->
                                         <a :href="contactHref({ subject: 'Preis für RDKS-Sensoren', from: '/kasse' })" class="ko__rdks-mail" target="_blank" rel="noopener">
-                                            Zum Kontaktformular<span class="visually-hidden"> (öffnet in einem neuen Tab)</span>
+                                            Zum Kontaktformular<span class="visually-hidden">{{ ' ' + tx('kasse.oeffnet-in-einem-neuen-tab') }}</span>
                                         </a>
                                     </p>
 
@@ -1235,9 +1224,9 @@ const shippingLabel = computed(() => {
                                                 :checked="tpms.choice === 'ja'"
                                                 @change="chooseTpms('ja')"
                                             >
-                                            <span class="opt__name">Ja, bitte mit RDKS-Sensoren</span>
+                                            <span class="opt__name">{{ tx('kasse.ja-bitte-mit-rdks-sensoren') }}</span>
                                             <span class="opt__price tabular">{{ tpms.line }}</span>
-                                            <span class="opt__sub">Wir setzen die Sensoren gleich mit ein.</span>
+                                            <span class="opt__sub">{{ tx('kasse.wir-setzen-die-sensoren-gleich') }}</span>
                                             <span class="opt__check" aria-hidden="true">
                                                 <Icon name="check" :size="20" />
                                             </span>
@@ -1251,7 +1240,7 @@ const shippingLabel = computed(() => {
                                                 :checked="tpms.choice === 'nein'"
                                                 @change="chooseTpms('nein')"
                                             >
-                                            <span class="opt__name">Nein, ich brauche keine</span>
+                                            <span class="opt__name">{{ tx('kasse.nein-ich-brauche-keine') }}</span>
                                             <span class="opt__price tabular">0,00&nbsp;€</span>
                                             <span class="opt__check" aria-hidden="true">
                                                 <Icon name="check" :size="20" />
@@ -1262,7 +1251,7 @@ const shippingLabel = computed(() => {
                                 </fieldset>
 
                                 <fieldset class="ko__group" data-key="versandart" aria-describedby="ko-versand-err">
-                                    <legend class="t-h3">Versandart</legend>
+                                    <legend class="t-h3">{{ tx('kasse.versandart') }}</legend>
                                     <label v-for="option in shippingMethods" :key="option.id ?? option.name" class="ko__option">
                                         <input
                                             type="radio"
@@ -1273,33 +1262,33 @@ const shippingLabel = computed(() => {
                                         >
                                         <span class="ko__option-text">
                                             <span class="ko__option-name">{{ option.name }}</span>
-                                            <span v-if="option.deliveryTime" class="ko__option-sub t-small quiet">Lieferzeit {{ option.deliveryTime }}</span>
+                                            <span v-if="option.deliveryTime" class="ko__option-sub t-small quiet">{{ tx('kasse.lieferzeit-lieferzeit', { lieferzeit: option.deliveryTime }) }}</span>
                                             <span v-if="option.description" class="ko__option-sub t-small quiet">{{ option.description }}</span>
-                                            <span v-if="option.freeFrom && !option.free" class="ko__option-sub t-small quiet">Versandkostenfrei ab {{ option.freeFrom }}</span>
+                                            <span v-if="option.freeFrom && !option.free" class="ko__option-sub t-small quiet">{{ tx('kasse.versandkostenfrei-ab-betrag', { betrag: option.freeFrom }) }}</span>
                                         </span>
                                         <span class="ko__option-price tabular">{{ optionPrice(option) }}</span>
                                     </label>
-                                    <p v-if="shippingMethods.length === 0" class="t-small quiet">Für deinen Warenkorb gibt es gerade keine Versandart.</p>
+                                    <p v-if="shippingMethods.length === 0" class="t-small quiet">{{ tx('kasse.fuer-deinen-warenkorb-gibt-es') }}</p>
                                     <span id="ko-versand-err" class="field-error" role="alert">{{ errors.versandart ?? '' }}</span>
                                 </fieldset>
 
                                 <!-- „Zurück“ on the left, the way on on the right, as in the Komplettrad's steps (D-490); on a phone the way on stays on top. -->
                                 <div class="ko__actions">
-                                    <button class="btn btn--secondary btn--lg" type="button" @click="goTo(1)">Zurück</button>
-                                    <button class="btn btn--primary btn--lg" type="submit">Weiter zur Zahlung</button>
+                                    <button class="btn btn--secondary btn--lg" type="button" @click="goTo(1)">{{ tx('kasse.zurueck') }}</button>
+                                    <button class="btn btn--primary btn--lg" type="submit">{{ tx('kasse.weiter-zur-zahlung') }}</button>
                                 </div>
                             </template>
 
                             <!-- Step 3 · Zahlung -->
                             <template v-else>
-                                <h2 class="t-h2 ko__step-title" tabindex="-1" data-step-title>Zahlung</h2>
+                                <h2 class="t-h2 ko__step-title" tabindex="-1" data-step-title>{{ tx('kasse.zahlung') }}</h2>
 
                                 <!-- The server's own answer, before anyone presses the button. -->
                                 <p v-if="orderRefusal" id="ko-refusal" class="ko__refusal" role="status">
                                     {{ orderRefusal }}
                                 </p>
                                 <p v-else-if="sandbox" id="ko-sandbox" class="tag tag--unknown ko__sandbox">
-                                    Testbestellung – im nächsten Schritt wählst du, wie die Testzahlung ausgeht. Es wird kein Geld bewegt.
+                                    {{ tx('kasse.testbestellung-im-naechsten-schritt') }}
                                 </p>
 
                                 <!-- Stripe: Apple Pay and Google Pay first, in a place kept for them; then every other way. -->
@@ -1311,18 +1300,17 @@ const shippingLabel = computed(() => {
                                         role="group"
                                         aria-label="Express-Zahlung"
                                     />
-                                    <p v-if="!expressEmpty && stripeReady" class="ko__or" aria-hidden="true"><span>oder</span></p>
+                                    <p v-if="!expressEmpty && stripeReady" class="ko__or" aria-hidden="true"><span>{{ tx('kasse.oder') }}</span></p>
                                     <div ref="paymentEl" class="ko__payment" />
                                     <p v-if="!stripeReady && !stripeFailed" class="t-small quiet ko__loading" role="status">
-                                        Zahlungsarten werden geladen …
+                                        {{ tx('kasse.zahlungsarten-werden-geladen') }}
                                     </p>
                                     <div v-if="stripeFailed" class="ko__refusal" role="alert">
                                         <p>
-                                            Die Zahlungsarten ließen sich nicht laden. Prüf deine Internetverbindung. Wenn du einen
-                                            Werbeblocker nutzt, schalte ihn für diese Seite aus – deine Angaben bleiben erhalten.
+                                            {{ tx('kasse.die-zahlungsarten-liessen-sich-nicht') }}
                                         </p>
                                         <button class="btn btn--secondary ko__retry" type="button" @click="mountStripe">
-                                            Noch einmal laden
+                                            {{ tx('kasse.noch-einmal-laden') }}
                                         </button>
                                     </div>
                                 </div>
@@ -1332,7 +1320,7 @@ const shippingLabel = computed(() => {
                                     the shipping and the delivery time.
                                 -->
                                 <section class="ko__final" aria-labelledby="ko-final-title">
-                                    <h3 id="ko-final-title" class="t-h3">Deine Bestellung</h3>
+                                    <h3 id="ko-final-title" class="t-h3">{{ tx('kasse.deine-bestellung') }}</h3>
                                     <ul class="ko__essentials">
                                         <li v-for="line in lines" :key="line.key" class="ko__essential">
                                             <p class="ko__essential-top">
@@ -1351,7 +1339,7 @@ const shippingLabel = computed(() => {
                                         </li>
                                         <li v-if="tpms && tpms.choice === 'ja'" class="ko__essential">
                                             <p class="ko__essential-top">
-                                                <span class="ko__essential-name">RDKS-Sensoren ({{ tpms.line }})</span>
+                                                <span class="ko__essential-name">{{ tx('kasse.rdks-sensoren-angabe', { angabe: tpms.line }) }}</span>
                                                 <span class="ko__essential-price tabular">{{ tpms.total }}</span>
                                             </p>
                                         </li>
@@ -1359,11 +1347,11 @@ const shippingLabel = computed(() => {
 
                                     <dl class="ko__terms">
                                         <div class="ko__term">
-                                            <dt>Versand ({{ shippingName }})</dt>
+                                            <dt>{{ tx('kasse.versand-versandart', { versandart: shippingName }) }}</dt>
                                             <dd :class="{ tabular: !shippingOpen }">{{ shippingLabel }}</dd>
                                         </div>
                                         <div class="ko__term">
-                                            <dt>Lieferzeit</dt>
+                                            <dt>{{ tx('kasse.lieferzeit') }}</dt>
                                             <dd>{{ deliveryTime ?? 'wird noch festgelegt' }}</dd>
                                         </div>
                                         <div class="ko__term ko__term--total">
@@ -1390,7 +1378,7 @@ const shippingLabel = computed(() => {
                                     </p>
                                     <!-- Only with a shipping price: until then the total is not the whole amount. -->
                                     <p v-if="!shippingOpen" class="t-small quiet ko__final-note">
-                                        Von uns kommen keine weiteren Kosten dazu.
+                                        {{ tx('kasse.von-uns-kommen-keine-weiteren') }}
                                     </p>
                                     <!-- One sentence, the links inline: no loose separator dots when the line wraps. -->
                                     <p class="t-small ko__legal-links">
@@ -1402,7 +1390,7 @@ const shippingLabel = computed(() => {
                                 </section>
 
                                 <div class="ko__actions">
-                                    <button class="btn btn--secondary" type="button" @click="goTo(2)">Zurück</button>
+                                    <button class="btn btn--secondary" type="button" @click="goTo(2)">{{ tx('kasse.zurueck') }}</button>
                                 </div>
                             </template>
                         </template>

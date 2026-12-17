@@ -6,6 +6,7 @@ import { NNBSP } from '../../format'
 import { formatMoney } from '../../lib/num'
 import { useCompare } from '../../stores/compare'
 import type { ImageManifest, ProductCardProp, VehicleProp } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 /* The page's shared props, as far as the tile reads them: the Kleinunternehmer flag (usePriceTerms). */
 const page = vi.hoisted(() => ({ props: { smallBusiness: false } as Record<string, unknown>, url: undefined as string | undefined }))
@@ -490,5 +491,12 @@ describe('ProductTile', () => {
         // The demo wheels' brand is literally "Demo"; beyond the brand line the card says nothing.
         expect(wrapper.find('.tile__brand').text()).toBe('Demo')
         expect(wrapper.text().replace(wrapper.find('.tile__brand').text(), '')).not.toContain('Demo')
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountTile().html())).toMatchSnapshot()
     })
 })

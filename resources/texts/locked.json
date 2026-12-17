@@ -1,0 +1,767 @@
+{
+    "Kopfzeile, Menü und Suche": [
+        {
+            "text": "Alle Preise {preishinweis}.",
+            "reason": "Die Preisangabe folgt der Preisangabenverordnung und der Steuerart des Verkäufers (Einstellungen › Verkäufer).",
+            "file": "Components/Chrome/AddedPanel.vue"
+        },
+        {
+            "text": "Der Cookie-Hinweis mit allen seinen Texten",
+            "reason": "Die Einwilligung muss so lauten, wie die Datenschutzerklärung sie beschreibt (§ 25 TDDDG): zusammen mit ihr ändern, unter Inhalte › Rechtliches.",
+            "file": "Components/Chrome/CookieConsent.vue",
+            "whole": true
+        },
+        {
+            "text": "Zwischensumme im Warenkorb",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Chrome/AddedPanel.vue"
+        }
+    ],
+    "Fußzeile": [
+        {
+            "text": "Felgen, deren Gutachten dein Fahrzeug nennt.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Chrome/SiteFooter.vue"
+        }
+    ],
+    "Vergleich": [
+        {
+            "text": "Nicht freigegeben für {fahrzeug}",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Compare/CompareTable.vue"
+        }
+    ],
+    "Startseite": [
+        {
+            "text": "Foto der Zulassungsbescheinigung Teil I",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Home/DocumentScan.vue"
+        },
+        {
+            "text": "Wir lesen das Gutachten. Du bekommst die Antwort.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Home/GutachtenStory.vue"
+        },
+        {
+            "text": "Teilegutachten Nr. 12-3456 (Beispiel)",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Home/GutachtenStory.vue"
+        },
+        {
+            "text": "Gutachten-Auszug (Beispiel)",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Home/GutachtenStory.vue"
+        },
+        {
+            "text": "In der Felgenliste siehst du jede Felge, deren Freigabe für dein Fahrzeug bei uns hinterlegt ist.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Home/PopularWheels.vue"
+        },
+        {
+            "text": "Teilegutachten Nr. 12-3456 (Beispiel)",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Mobile/Home/GutachtenStory.vue"
+        },
+        {
+            "text": "Auflagen",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Mobile/Home/GutachtenStory.vue"
+        },
+        {
+            "text": "Gutachten-Auszug (Beispiel)",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Mobile/Home/GutachtenStory.vue"
+        },
+        {
+            "text": "Die Verwendung ist nur mit Reifen der Größe 225/40 R18 zulässig.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Mobile/Home/GutachtenStory.vue"
+        },
+        {
+            "text": "Wir lesen das Gutachten. Du bekommst die Antwort.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Startseite/Mobile.vue"
+        },
+        {
+            "text": "In der Felgenliste siehst du jede Felge, deren Freigabe für dein Fahrzeug bei uns hinterlegt ist.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Startseite/Mobile.vue"
+        },
+        {
+            "text": "{anzahl} mit Gutachten für {fahrzeug}",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Home/HeroSelector.vue"
+        },
+        {
+            "text": ", wir finden einen Weg.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Home/PartnersSection.vue"
+        },
+        {
+            "text": "{betrag} mit Gutachten für {fahrzeug}",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Mobile/Home/VehiclePanel.vue"
+        }
+    ],
+    "Produktseite": [
+        {
+            "text": "Wähle die Form, die dein Auto hat. In der Zulassungsbescheinigung heißt auch manches Schrägheck „Kombilimousine“.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Product/BuildForm.vue"
+        },
+        {
+            "text": "Die erfassten Angaben des Gutachtens zum gewählten Fahrzeug: Abnahme, Arbeiten am Fahrzeug, Befestigung, Reifen",
+            "reason": "Die Antwort zur Freigabe und ihre Gründe folgen aus den erfassten Gutachten (R-03, R-07, R-17).",
+            "file": "Components/Product/FitmentDetail.vue",
+            "whole": true
+        },
+        {
+            "text": "Die Freigabe-Box auf der Produktseite – sie nennt immer das Fahrzeug",
+            "reason": "Die Antwort zur Freigabe und ihre Gründe folgen aus den erfassten Gutachten (R-03, R-07, R-17).",
+            "file": "Components/Product/FitmentPanel.vue",
+            "whole": true
+        },
+        {
+            "text": "Die Begründung, wenn es zu einer Größe kein Komplettrad gibt",
+            "reason": "Die Antwort zur Freigabe und ihre Gründe folgen aus den erfassten Gutachten (R-03, R-07, R-17).",
+            "file": "Components/Product/KomplettradRefusal.vue",
+            "whole": true
+        },
+        {
+            "text": "Die übrigen Texte der RIMIFY-Check-Box – etwa „Keine Auflagen.“ und „Gutachten öffnen“",
+            "reason": "Die Antwort des RIMIFY-Checks und die Auflagen folgen aus den erfassten Gutachten (R-07, R-15, R-17). Titel und Sätze der Box stehen oben unter „RIMIFY-Check“.",
+            "file": "Components/Fitment/RimifyCheckBox.vue",
+            "whole": true
+        },
+        {
+            "text": "Die Auflagen nach Reifengröße: „Für …“, „Nur bei …“, „Keine weiteren Auflagen.“",
+            "reason": "Die Antwort des RIMIFY-Checks und die Auflagen folgen aus den erfassten Gutachten (R-07, R-15, R-17). Titel und Sätze der Box stehen oben unter „RIMIFY-Check“.",
+            "file": "Components/Fitment/ConditionGroups.vue",
+            "whole": true
+        },
+        {
+            "text": "Preise pro Felge, {preishinweis}",
+            "reason": "Die Preisangabe folgt der Preisangabenverordnung und der Steuerart des Verkäufers (Einstellungen › Verkäufer).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Preis für 4 Felgen, {preishinweis}",
+            "reason": "Die Preisangabe folgt der Preisangabenverordnung und der Steuerart des Verkäufers (Einstellungen › Verkäufer).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Preise pro Felge, {preishinweis}",
+            "reason": "Die Preisangabe folgt der Preisangabenverordnung und der Steuerart des Verkäufers (Einstellungen › Verkäufer).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Wähle dein Fahrzeug, dann zeigen wir nur die Ausführungen, die dafür freigegeben sind.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Noch nicht bestätigt",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Wähle dein Fahrzeug, dann zeigen wir nur die Ausführungen, die dafür freigegeben sind.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "laut Gutachten",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "KBA-Nummer",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Für dein Fahrzeug nennen die Gutachten unterschiedliche Mittenlochbohrungen. Wir zeigen dir deshalb nur das Maß der Felge.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Ohne Reifen",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Product/BuyModeChoice.vue"
+        },
+        {
+            "text": "Mit Reifen, fertig montiert",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Product/BuyModeChoice.vue"
+        },
+        {
+            "text": "Foto folgt",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Product/ProductPhoto.vue"
+        },
+        {
+            "text": "führen wir",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Durchmesser (",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Mittenlochbohrung für dein Fahrzeug",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Die Angaben des Herstellers zu dieser Felge liegen uns noch nicht vor. Fragen dazu beantworten wir dir gern –",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Diese Bewertungen stammen von Kundinnen und Kunden, die diese Felge hier gekauft haben. Wir prüfen das über die Bestellnummer.",
+            "reason": "Über den Bewertungen muss stehen, wie geprüft wird, dass sie von Käufern stammen (§ 5b Abs. 3 UWG); „Was fehlt“ prüft diesen Satz vor dem Start.",
+            "file": "Pages/Produkt/Index.vue"
+        }
+    ],
+    "Felgen-Liste": [
+        {
+            "text": "(für dein Fahrzeug nicht bestätigt)",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Ui/ProductTile.vue"
+        },
+        {
+            "text": "Weitere Auflagen je nach Größe – auf der Produktseite.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Ui/ProductTile.vue"
+        },
+        {
+            "text": "Mit Hinweisen aus dem Gutachten – auf der Produktseite.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Ui/ProductTile.vue"
+        },
+        {
+            "text": "mit gültigem Gutachten für dieses Fahrzeug",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Felgen/Index.vue"
+        },
+        {
+            "text": "Wähle dein Fahrzeug, um nur Felgen zu sehen, die dafür freigegeben sind.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Felgen/Index.vue"
+        },
+        {
+            "text": "RIMIFY zeigt ausschließlich Felgen, für die ein gültiges Gutachten vorliegt.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Felgen/Index.vue"
+        },
+        {
+            "text": "Sobald die ersten freigegeben sind, stehen sie hier.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Felgen/Index.vue"
+        },
+        {
+            "text": "Danach siehst du nur Felgen, deren Gutachten dein Auto nennt. Zwei Wege – direkt über die Schlüsselnummern aus deinen Fahrzeugpapieren oder über Marke und Modell.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/FelgenSuchen/Index.vue"
+        },
+        {
+            "text": "{wert}Zoll",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Ui/ProductTile.vue"
+        },
+        {
+            "text": "{anzahl} von {nummer} {wert}",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Felgen/Index.vue"
+        },
+        {
+            "text": "{anzahl} {anzahl2} im Sortiment",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Felgen/Index.vue"
+        },
+        {
+            "text": "Filter",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Felgen/Index.vue"
+        },
+        {
+            "text": "{anzahl} {anzahl2} anzeigen",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Felgen/Index.vue"
+        }
+    ],
+    "Allgemeine Bausteine": [
+        {
+            "text": "Das EU-Reifenlabel mit seinen Begriffen",
+            "reason": "Das EU-Reifenlabel nennt die Werte des Herstellers mit den Begriffen der Verordnung (EU) 2020/740.",
+            "file": "Components/Ui/TyreLabel.vue",
+            "whole": true
+        },
+        {
+            "text": "Die Namen der vier Antworten: Freigegeben, Mit Auflagen, Noch nicht bestätigt, Nicht freigegeben",
+            "reason": "Die vier Antworten heißen überall gleich: Freigegeben, Mit Auflagen, Noch nicht bestätigt, Nicht freigegeben (R-07).",
+            "file": "Components/Ui/VerdictBadge.vue",
+            "whole": true
+        }
+    ],
+    "Fahrzeugauswahl": [
+        {
+            "text": "Sag uns deine E-Mail-Adresse – wir melden uns, sobald ein Gutachten dein Fahrzeug nennt.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Vehicle/VehicleNotify.vue"
+        },
+        {
+            "text": "Beide stehen in deiner Zulassungsbescheinigung Teil I – die HSN in Feld 2.1, die TSN in Feld 2.2.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Vehicle/VehicleSelector.vue"
+        },
+        {
+            "text": "Die Varianten unterscheiden sich in keinem Feld, das wir anzeigen können. Die VSN aus deiner Zulassungsbescheinigung hilft weiter.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Vehicle/VehicleSelector.vue"
+        },
+        {
+            "text": "Neue Zulassungsbescheinigung",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Components/Vehicle/VehicleSelector.vue"
+        },
+        {
+            "text": "– wir sehen nach, was es dafür gibt.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Components/Vehicle/VehicleNotify.vue"
+        }
+    ],
+    "Bestellung": [
+        {
+            "text": "Gutachten {nummer} ·",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/Bestellung/Index.vue"
+        },
+        {
+            "text": "Fassung {wert}",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/Bestellung/Index.vue"
+        },
+        {
+            "text": "Positionen und Freigaben",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Bestellung/Index.vue"
+        },
+        {
+            "text": "Die Freigabe jeder Position ist mit dem Stand vom Bestelltag gespeichert.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Bestellung/Index.vue"
+        },
+        {
+            "text": "Diese Bestellung stammt aus unseren Beispieldaten – niemand hat sie aufgegeben. Auch die Freigaben unten sind Beispieldaten: Sie sagen nichts darüber aus, ob eine Felge an das genannte Fahrzeug darf.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Bestellung/Index.vue"
+        },
+        {
+            "text": "Ein Testkauf mit Beispieldaten: Er {wert} in keiner echten Zahl des Shops, und „Zurücksetzen“ nimmt ihn mit allen anderen Beispieldaten wieder heraus.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Bestellung/Index.vue"
+        },
+        {
+            "text": "Wir schicken dir einen Link an {email}, mit dem du dein Passwort festlegst – dann siehst du deine Bestellungen, Freigaben und Rechnungen jederzeit.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Bestellung/Index.vue"
+        },
+        {
+            "text": "Sendungsnummer",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Bestellung/Index.vue"
+        }
+    ],
+    "Ratgeber und Blog": [
+        {
+            "text": "Artikel rund um Felge, Reifen und Gutachten.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Blog/Desktop.vue"
+        },
+        {
+            "text": "Dieser Artikel erklärt Begriffe und Abläufe allgemein. Was für deine Felge gilt, steht in ihrem Gutachten.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Ratgeber/Desktop.vue"
+        }
+    ],
+    "RIMIFY-Check (eigene Seite)": [
+        {
+            "text": "Wähle dein Auto und die Felge. Du bekommst eine Antwort für genau diese Kombination – mit dem Gutachten, seinen Auflagen und der Seite, auf der das steht.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Check/Index.vue"
+        },
+        {
+            "text": "Noch ist keine Felge im Sortiment. Sobald die ersten freigegeben sind, prüfst du sie hier.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Check/Index.vue"
+        },
+        {
+            "text": "{name}, Fassung {wert}",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/CheckErgebnis/Index.vue"
+        },
+        {
+            "text": ", Seite {seite}",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/CheckErgebnis/Index.vue"
+        },
+        {
+            "text": "vom {datum}",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/CheckErgebnis/Index.vue"
+        },
+        {
+            "text": ", Seite {seite}",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/CheckErgebnis/Index.vue"
+        },
+        {
+            "text": "Gutachten",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/CheckErgebnis/Index.vue"
+        },
+        {
+            "text": "Auflagen",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/CheckErgebnis/Index.vue"
+        },
+        {
+            "text": "Zulässige Reifengrößen: {groesse}",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/CheckErgebnis/Index.vue"
+        },
+        {
+            "text": "Ändern",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Check/Index.vue"
+        }
+    ],
+    "Häufige Fragen": [
+        {
+            "text": "Versuche einen anderen Begriff, etwa „Eintragung“ oder „HSN“.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Faq/Index.vue"
+        }
+    ],
+    "Gutachten-Beispiel": [
+        {
+            "text": "{name} – nur als Beispiel hinterlegt",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/Gutachten/Beispiel.vue"
+        },
+        {
+            "text": ", Seite {seite}",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/Gutachten/Beispiel.vue"
+        },
+        {
+            "text": "Dieses Gutachten gehört zu den Beispieldaten dieses Shops. Eine Freigabe, die auf ihm beruht, ist hier kein Nachweis für ein Fahrzeug, und eine Bestellung damit ist ein Testkauf.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Gutachten/Beispiel.vue"
+        }
+    ],
+    "Kasse": [
+        {
+            "text": "Zahlungspflichtig bestellen",
+            "reason": "Der Bestellknopf muss eindeutig sagen, dass die Bestellung etwas kostet (§ 312j Abs. 3 BGB).",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "AGB",
+            "reason": "Rechtstext oder sein Verweis: der Wortlaut steht unter Inhalte › Rechtliches.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Widerrufsbelehrung",
+            "reason": "Rechtstext oder sein Verweis: der Wortlaut steht unter Inhalte › Rechtliches.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Muster-Widerrufsformular",
+            "reason": "Rechtstext oder sein Verweis: der Wortlaut steht unter Inhalte › Rechtliches.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Datenschutzerklärung",
+            "reason": "Rechtstext oder sein Verweis: der Wortlaut steht unter Inhalte › Rechtliches.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Für {fahrzeug}",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Rechnung: {name}, {wert} {nummer},",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Ändern",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "RDKS-Sensoren ·",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Mit RDKS-Sensoren ·",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Zum Kontaktformular",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "· mit {marke} {name}",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "Es gelten unsere",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "; zu deinem Widerrufsrecht die",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": "mit dem",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        },
+        {
+            "text": ", zu deinen Daten die",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kasse/Index.vue"
+        }
+    ],
+    "Komplettrad": [
+        {
+            "text": "Vorne und hinten verschieden: {wert}",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "(Seite {seite})",
+            "reason": "Nennt das Gutachten, wie es erfasst ist – Nummer, Fassung, Seite (R-17).",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Kombination aus dem Gutachten",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Kombination aus dem Gutachten",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "im Gutachten, Seite {seite}",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Dazu verlangt das Gutachten",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Kraftstoff {wert}",
+            "reason": "Das EU-Reifenlabel nennt die Werte des Herstellers mit den Begriffen der Verordnung (EU) 2020/740.",
+            "file": "Pages/Komplettrad/parts/TyreCard.vue"
+        },
+        {
+            "text": "Nässe {wert}",
+            "reason": "Das EU-Reifenlabel nennt die Werte des Herstellers mit den Begriffen der Verordnung (EU) 2020/740.",
+            "file": "Pages/Komplettrad/parts/TyreCard.vue"
+        },
+        {
+            "text": "für 4 Felgen",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Vorne und hinten",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Vorne",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "· hinten",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Reifen zusammen",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Komplettrad mit Felgen und Montage",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/Index.vue"
+        },
+        {
+            "text": "Weitere {seite} Reifen",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/parts/AxleRow.vue"
+        },
+        {
+            "text": "Details",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Komplettrad/parts/TyreCard.vue"
+        }
+    ],
+    "Kontakt": [
+        {
+            "text": "Fragen zu einer Felge, zu einer Bestellung oder zu einem Gutachten? Schreib uns.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Kontakt/Index.vue"
+        },
+        {
+            "text": "Geht es darum, ob eine Felge an dein Auto darf? Dann nenn uns gern HSN, TSN und Modell – sie stehen in deiner Zulassungsbescheinigung Teil I, Felder 2.1 und 2.2.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Kontakt/Index.vue"
+        },
+        {
+            "text": "Datenschutzerklärung",
+            "reason": "Rechtstext oder sein Verweis: der Wortlaut steht unter Inhalte › Rechtliches.",
+            "file": "Pages/Kontakt/Index.vue"
+        },
+        {
+            "text": "Danke{name} – {email}",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kontakt/Index.vue"
+        },
+        {
+            "text": "Wir antworten dir an",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kontakt/Index.vue"
+        },
+        {
+            "text": "Wir verwenden deine Angaben nur, um deine Nachricht zu beantworten. Mehr dazu in der",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Kontakt/Index.vue"
+        }
+    ],
+    "Rechtliche Seiten": [
+        {
+            "text": "Zur Widerrufsbelehrung",
+            "reason": "Rechtstext oder sein Verweis: der Wortlaut steht unter Inhalte › Rechtliches.",
+            "file": "Pages/Rechtliches/Widerrufsformular.vue"
+        }
+    ],
+    "Warenkorb": [
+        {
+            "text": "Alle Preise {preishinweis}.",
+            "reason": "Die Preisangabe folgt der Preisangabenverordnung und der Steuerart des Verkäufers (Einstellungen › Verkäufer).",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "Diese Felge ist für dein aktuelles Fahrzeug nicht mehr freigegeben.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "Wähle dein Fahrzeug – wir zeigen dir anschließend nur Felgen, die dafür freigegeben sind.",
+            "reason": "Sagt, was ein Gutachten erlaubt oder verlangt, oder wie RIMIFY prüft: folgt aus den erfassten Daten und ist an die Regel gebunden, nur zu sagen, was hinterlegt ist (R-03, R-15, R-17).",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "Artikel",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "für {fahrzeug}",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "Zusammen mit",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "auf der {nummer}.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "Satz mit",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Warenkorb/Index.vue"
+        },
+        {
+            "text": "auf",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Warenkorb/Index.vue"
+        }
+    ],
+    "Bewertung": [
+        {
+            "text": "Bestellung",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Bewertung/Index.vue"
+        },
+        {
+            "text": ". Ein paar Sterne genügen, ein Satz dazu ist freiwillig.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Bewertung/Index.vue"
+        }
+    ],
+    "Fehlerseiten": [
+        {
+            "text": "Fehler",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Fehler/Index.vue"
+        },
+        {
+            "text": "In etwa",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Fehler/Index.vue"
+        },
+        {
+            "text": "kannst du es noch einmal versuchen.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Fehler/Index.vue"
+        },
+        {
+            "text": "Du erreichst uns unter",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Fehler/Index.vue"
+        }
+    ],
+    "Kundenkonto": [
+        {
+            "text": "und passende Felgen finden.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Konto/Index.vue"
+        },
+        {
+            "text": "Für dein Konto",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Konto/Passwort.vue"
+        },
+        {
+            "text": ". Mindestens 10 Zeichen.",
+            "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
+            "file": "Pages/Konto/Passwort.vue"
+        }
+    ]
+}

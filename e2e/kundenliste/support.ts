@@ -323,22 +323,41 @@ export async function box(locator: Locator): Promise<{ x: number; y: number; wid
     return b
 }
 
-/** From a product page with „Kompletträder“ chosen: on to its steps, as far as the tyres, every one on the page. */
+/** From a product page with „Kompletträder“ chosen: on to its steps, as far as the tyres, every one of every row on the page. */
 export async function toTyres(page: Page): Promise<void> {
     await page.locator('a.pdp__next').click()
     // Since D-489 the steps open on the tyres: no step „Felge“ in between.
     await expect(page.locator('#kf-tyres-h')).toBeVisible()
+    await allTyres(page)
+}
 
-    const more = page.getByRole('button', { name: /^Mehr anzeigen/ })
+/** Every row's next tyres until none are left: the server sends twelve a row at a time (D-532). */
+export async function allTyres(page: Page): Promise<void> {
+    const more = page.locator('.ar__more button')
 
-    if ((await more.count()) > 0) {
-        await more.click()
+    for (let round = 0; round < 20 && (await more.count()) > 0; round++) {
+        const before = await page.locator('[data-tyre-card]').count()
+
+        await more.first().click()
+        await expect.poll(() => page.locator('[data-tyre-card]').count()).toBeGreaterThan(before)
     }
 }
 
-/** A tyre chosen, on through the extras — nothing is chosen for the customer — to the step with the basket's button. */
+/**
+ * A tyre chosen — and on a set per axle, the other axle's first tyre that goes with it (D-532) —, on through the extras
+ * (nothing is chosen for the customer) to the step with the basket's button.
+ */
 export async function throughExtras(page: Page, card: Locator, rdks: 'Mit RDKS-Sensoren' | 'Ohne RDKS-Sensoren' = 'Ohne RDKS-Sensoren'): Promise<void> {
     await card.locator('.tc__pick').click()
+    await expect(card).toHaveClass(/tc--on/)
+
+    for (const axle of await page.locator('[data-axle-row]').all()) {
+        if ((await axle.locator('.tc--on').count()) === 0) {
+            await axle.locator('[data-tyre-card]:not([data-blocked]) .tc__pick').first().click()
+            await expect(axle.locator('.tc--on')).toHaveCount(1)
+        }
+    }
+
     await page.getByRole('button', { name: 'Weiter: Extras' }).click()
     // The weights' colour, as a person chooses it: on the preview both of the client's colours cost extra (#15).
     await page.locator('.kf-swatch').first().click()

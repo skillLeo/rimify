@@ -182,7 +182,8 @@ it('hands each tyre its own model’s photographs in their order, and nothing to
         ]);
     }
 
-    $photos = (array) flowProps($this, $set)['photos'];
+    // The tyre step's rows carry the photos of the tyres they show (D-532).
+    $photos = (array) flowProps($this, $set)['achsen']['photos'];
 
     expect(collect($photos[$pictured->id])->pluck('name')->all())->toBe(['vorne', 'hinten'])
         ->and($photos[$pictured->id][0]['alt'])->toBe('Mit Bild, vorne')

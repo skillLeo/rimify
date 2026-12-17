@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Services\Content;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
+use LogicException;
 
 /**
  * The shop's standard texts an admin may word (the client's lists: Storefront 2.1 items 12 and 17; D-528): each under a key, with the
@@ -15,6 +17,12 @@ use InvalidArgumentException;
  *
  * The RIMIFY-Check's four answers come first: a title that names the car, and one sentence. Their colour is the answer's own, never
  * a text's — a refusal can never wear an approval's green (CLAUDE.md §2).
+ *
+ * Then every page's standard texts (Storefront 2.1, item 17; B4, D-538): the fixed headings, sentences, buttons and hints the shop
+ * prints, their defaults one file per page in `resources/texts/shop/` — the same files the pages read, so the admin and the shop
+ * can never disagree about a default —, their kind, length and placeholders in `resources/texts/shop.meta.json`. A text with
+ * values keeps its placeholders: the value is the shop's, the words around it the admin's. What stays fixed — the verdicts, what a
+ * Gutachten allows, the legal wording — is listed with its reason in `resources/texts/locked.json`.
  *
  * @phpstan-type TextDef array{page: string, label: string, default: string, placeholders: list<string>, required: list<string>, max: int}
  */
@@ -39,14 +47,109 @@ final class ShopTexts
         'check.offen.satz' => ['page' => 'RIMIFY-Check', 'label' => 'Noch nicht bestätigt · Satz', 'default' => '', 'placeholders' => [self::CAR], 'required' => [], 'max' => self::SENTENCE_MAX],
         'check.nicht.titel' => ['page' => 'RIMIFY-Check', 'label' => 'Nicht freigegeben · Titel', 'default' => 'Nicht freigegeben für {fahrzeug}', 'placeholders' => [self::CAR], 'required' => [self::CAR], 'max' => self::TITLE_MAX],
         'check.nicht.satz' => ['page' => 'RIMIFY-Check', 'label' => 'Nicht freigegeben · Satz', 'default' => '', 'placeholders' => [self::CAR], 'required' => [], 'max' => self::SENTENCE_MAX],
+        // Some tyre sizes carry Auflagen of their own: one neutral line in the rim's box, „siehe unten“ a link to them (D-536).
+        'check.reifen.hinweis' => ['page' => 'RIMIFY-Check', 'label' => 'Auflagen bei einigen Reifengrößen · Hinweis', 'default' => 'Für einige Reifengrößen gelten Auflagen – siehe unten.', 'placeholders' => [], 'required' => [], 'max' => self::SENTENCE_MAX],
     ];
+
+    /**
+     * The pages' groups in the order Inhalte › Texte shows them: the page's name and where to look at it (null: no page to open
+     * without an order, a review or a document of one's own).
+     *
+     * @var array<string, array{0: string, 1: string|null}>
+     */
+    public const PAGES = [
+        'check' => ['RIMIFY-Check', '/felgen'],
+        'kopf' => ['Kopfzeile, Menü und Suche', '/'],
+        'startseite' => ['Startseite', '/'],
+        'fahrzeug' => ['Fahrzeugauswahl', '/felgen-suchen'],
+        'liste' => ['Felgen-Liste', '/felgen'],
+        'produkt' => ['Produktseite', '/felgen'],
+        'komplettrad' => ['Komplettrad', '/felgen'],
+        'warenkorb' => ['Warenkorb', '/warenkorb'],
+        'kasse' => ['Kasse', '/kasse'],
+        'bestellung' => ['Bestellung', null],
+        'konto' => ['Kundenkonto', '/konto'],
+        'check-seite' => ['RIMIFY-Check (eigene Seite)', '/rimify-check'],
+        'vergleich' => ['Vergleich', '/vergleich'],
+        'rechner' => ['Felgenrechner', '/felgenrechner'],
+        'kontakt' => ['Kontakt', '/kontakt'],
+        'faq' => ['Häufige Fragen', '/faq'],
+        'ratgeber' => ['Ratgeber und Blog', '/blog'],
+        'bewertung' => ['Bewertung', null],
+        'gutachten-beispiel' => ['Gutachten-Beispiel', null],
+        'rechtliches' => ['Rechtliche Seiten', '/rechtliches'],
+        'fehler' => ['Fehlerseiten', '/diese-seite-gibt-es-nicht'],
+        'fuss' => ['Fußzeile', '/'],
+        'allgemein' => ['Allgemeine Bausteine', null],
+    ];
+
+    /**
+     * The admin's own wordings, kept between requests: forgotten on every save, and at the latest after five minutes — the same
+     * as the menus (Chrome), should a wording ever reach the table by another road than this class.
+     */
+    public const CACHE = 'shop-texts.own';
+
+    private const CACHE_TTL = 300;
+
+    /** @var array<string, TextDef>|null */
+    private static ?array $catalogue = null;
 
     /** @var array<string, string>|null */
     private ?array $stored = null;
 
     public static function knows(string $key): bool
     {
-        return isset(self::CATALOGUE[$key]);
+        return isset(self::catalogue()[$key]);
+    }
+
+    /**
+     * Every text the admin may word: the RIMIFY-Check's, then the pages' in the order they stand.
+     *
+     * @return array<string, TextDef>
+     */
+    public static function catalogue(): array
+    {
+        return self::$catalogue ??= [...self::CATALOGUE, ...self::pageTexts()];
+    }
+
+    /** The group a key belongs to: the part before its first dot, as in PAGES. */
+    public static function groupOf(string $key): string
+    {
+        return strstr($key, '.', true) ?: $key;
+    }
+
+    /**
+     * What stays as it is, page by page, and why: the verdicts, what a Gutachten allows, the legal wording, and the sentences the
+     * shop builds around a link or its values (`resources/texts/locked.json`). `whole` marks a component that stays as it is with
+     * all its texts; its `text` then says in words which one it is.
+     *
+     * @return array<string, list<array{text: string, reason: string, file: string, whole?: bool}>>
+     */
+    public static function locked(): array
+    {
+        /** @var array<string, list<array{text: string, reason: string, file: string, whole?: bool}>> $locked */
+        $locked = json_decode((string) file_get_contents(resource_path('texts/locked.json')), true, 512, JSON_THROW_ON_ERROR);
+
+        return $locked;
+    }
+
+    /**
+     * The pages' wordings an admin changed, for every page of the shop (the shared prop `shopTexts`): nothing while nobody changed
+     * a word, so an untouched shop prints exactly its defaults.
+     *
+     * @return array<string, string>
+     */
+    public function shared(): array
+    {
+        $own = [];
+
+        foreach ($this->stored() as $key => $value) {
+            if (! str_starts_with($key, 'check.') && trim($value) !== '' && isset(self::catalogue()[$key])) {
+                $own[$key] = $value;
+            }
+        }
+
+        return $own;
     }
 
     /** The text as the shop says it: the admin's wording, or the default where there is none. Placeholders stay for the page to fill. */
@@ -64,7 +167,7 @@ final class ShopTexts
     {
         $texts = [];
 
-        foreach (array_keys(self::CATALOGUE) as $key) {
+        foreach (array_keys(self::catalogue()) as $key) {
             if (str_starts_with($key, $prefix)) {
                 $texts[substr($key, strlen($prefix))] = $this->get($key);
             }
@@ -94,6 +197,8 @@ final class ShopTexts
             Setting::set(self::PREFIX.$key, $value);
         }
 
+        // The shop reads the wordings from the cache: forgotten here, the next page prints the new words.
+        Cache::forget(self::CACHE);
         $this->stored = null;
     }
 
@@ -119,9 +224,11 @@ final class ShopTexts
 
         foreach ($found[0] as $placeholder) {
             if (! in_array($placeholder, $def['placeholders'], true)) {
-                return $def['placeholders'] === []
-                    ? 'Dieser Text kennt keine Platzhalter in geschweiften Klammern.'
-                    : 'Erlaubt ist nur '.implode(', ', $def['placeholders']).' – „'.$placeholder.'“ kennt der Shop nicht.';
+                return match (count($def['placeholders'])) {
+                    0 => 'Dieser Text kennt keine Platzhalter in geschweiften Klammern.',
+                    1 => 'Erlaubt ist nur '.$def['placeholders'][0].' – „'.$placeholder.'“ kennt der Shop nicht.',
+                    default => 'Erlaubt sind nur '.implode(', ', array_slice($def['placeholders'], 0, -1)).' und '.$def['placeholders'][count($def['placeholders']) - 1].' – „'.$placeholder.'“ kennt der Shop nicht.',
+                };
             }
         }
 
@@ -131,7 +238,9 @@ final class ShopTexts
 
         foreach ($def['required'] as $placeholder) {
             if (! str_contains($value, $placeholder)) {
-                return 'Der Titel muss '.$placeholder.' enthalten: der RIMIFY-Check nennt immer das Fahrzeug, für das er gilt.';
+                return str_starts_with($key, 'check.')
+                    ? 'Der Titel muss '.$placeholder.' enthalten: der RIMIFY-Check nennt immer das Fahrzeug, für das er gilt.'
+                    : 'Der Text muss '.$placeholder.' enthalten – dort setzt der Shop den Wert ein.';
             }
         }
 
@@ -141,7 +250,7 @@ final class ShopTexts
     /** @return TextDef */
     public static function definition(string $key): array
     {
-        return self::CATALOGUE[$key] ?? throw new InvalidArgumentException('Unbekannter Text: '.$key);
+        return self::catalogue()[$key] ?? throw new InvalidArgumentException('Unbekannter Text: '.$key);
     }
 
     /** @return array<string, string> */
@@ -151,14 +260,49 @@ final class ShopTexts
             return $this->stored;
         }
 
-        $stored = [];
+        /** @var array<string, string> $stored */
+        $stored = Cache::remember(self::CACHE, self::CACHE_TTL, static function (): array {
+            $stored = [];
 
-        foreach (Setting::query()->where('key', 'like', self::PREFIX.'%')->get() as $row) {
-            if (is_string($row->value)) {
-                $stored[substr((string) $row->key, strlen(self::PREFIX))] = $row->value;
+            foreach (Setting::query()->where('key', 'like', self::PREFIX.'%')->get() as $row) {
+                if (is_string($row->value)) {
+                    $stored[substr((string) $row->key, strlen(self::PREFIX))] = $row->value;
+                }
+            }
+
+            return $stored;
+        });
+
+        return $this->stored = $stored;
+    }
+
+    /**
+     * The pages' texts: each default from its page's file, with its kind, length and placeholders, in the order they stand.
+     *
+     * @return array<string, TextDef>
+     */
+    private static function pageTexts(): array
+    {
+        /** @var array{pages: array<string, string>, texts: array<string, array{page: string, kind: string, max: int, order: int, placeholders?: list<string>}>} $meta */
+        $meta = json_decode((string) file_get_contents(resource_path('texts/shop.meta.json')), true, 512, JSON_THROW_ON_ERROR);
+        $texts = [];
+        $order = [];
+
+        foreach (glob(resource_path('texts/shop/*.json')) ?: [] as $file) {
+            /** @var array<string, string> $defaults */
+            $defaults = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+
+            foreach ($defaults as $key => $default) {
+                $about = $meta['texts'][$key] ?? throw new LogicException('Text ohne Angaben in shop.meta.json: '.$key);
+                $page = self::PAGES[self::groupOf($key)][0] ?? throw new LogicException('Text ohne Seite: '.$key);
+                $placeholders = $about['placeholders'] ?? [];
+                $texts[$key] = ['page' => $page, 'label' => $about['kind'], 'default' => $default, 'placeholders' => $placeholders, 'required' => $placeholders, 'max' => $about['max']];
+                $order[$key] = [array_search(self::groupOf($key), array_keys(self::PAGES), true), $about['order']];
             }
         }
 
-        return $this->stored = $stored;
+        uksort($texts, static fn (string $a, string $b): int => $order[$a] <=> $order[$b]);
+
+        return $texts;
     }
 }

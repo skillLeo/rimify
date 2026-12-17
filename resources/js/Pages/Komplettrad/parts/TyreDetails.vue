@@ -13,6 +13,10 @@ import TyreLabel from '../../../Components/Ui/TyreLabel.vue'
 import TyreSilhouette from '../../../Components/Ui/TyreSilhouette.vue'
 import type { TyreCardView } from '../komplettradFlow'
 
+import { useShopText } from '../../../composables/useShopText'
+import TEXTS_KOMPLETTRAD from '../../../../texts/shop/komplettrad.json'
+
+const tx = useShopText(TEXTS_KOMPLETTRAD)
 const props = defineProps<{ card: TyreCardView | null; chosen: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ choose: [] }>()
@@ -69,11 +73,11 @@ const labels = computed(() => (props.card?.sides ?? []).filter((side) => side.eu
                         </dd>
                     </div>
                     <div>
-                        <dt>Preis</dt>
+                        <dt>{{ tx('komplettrad.preis') }}</dt>
                         <dd><span class="td__size" translate="no">{{ card.set }}</span><span class="td__meaning">{{ card.unit }} · {{ card.each }}</span></dd>
                     </div>
                     <div>
-                        <dt>Verfügbarkeit</dt>
+                        <dt>{{ tx('komplettrad.verfuegbarkeit') }}</dt>
                         <dd>{{ card.isDemo ? 'Beispielsortiment' : 'Verfügbar' }}</dd>
                     </div>
                 </dl>
@@ -82,8 +86,8 @@ const labels = computed(() => (props.card?.sides ?? []).filter((side) => side.eu
             </div>
         </div>
         <template #actions>
-            <button class="btn btn--secondary" type="button" @click="open = false">Schließen</button>
-            <button v-if="!chosen" class="btn btn--primary" type="button" @click="emit('choose'); open = false">Auswählen</button>
+            <button class="btn btn--secondary" type="button" @click="open = false">{{ tx('komplettrad.schliessen') }}</button>
+            <button v-if="!chosen" class="btn btn--primary" type="button" @click="emit('choose'); open = false">{{ tx('komplettrad.auswaehlen') }}</button>
         </template>
     </Dialog>
 </template>

@@ -1,0 +1,145 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-3a3b2f89="" class="section-dense">
+  <div data-v-3a3b2f89="" class="wrap">
+    <div data-v-3a3b2f89="" class="cart__head">
+      <h1 data-v-3a3b2f89="" class="t-h1">Warenkorb</h1>
+      <p data-v-3a3b2f89="" class="cart__count"><span data-v-3a3b2f89="" class="tabular">4</span> Artikel
+        <!--v-if-->
+</p>
+</div><!-- What the checkout sent the customer back with: read it before the figures. -->
+    <!--v-if-->
+    <div data-v-3a3b2f89="" class="cart">
+      <div data-v-3a3b2f89="" class="cart__lines">
+        <ul data-v-3a3b2f89="" class="bl" aria-label="Artikel im Warenkorb">
+          <!-- A set per axle's second line belongs to its first: no rule between them (D-335). -->
+          <li data-v-3a3b2f89="" class="bl__line">
+            <div data-v-3a3b2f89="" class="bl__thumb"><span data-v-98dfb4ae="" data-v-3a3b2f89="" class="pphoto"><span data-v-98dfb4ae="" class="pphoto__art"><span data-v-f5e8f75d="" data-v-98dfb4ae="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="96" height="96" role="presentation" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="lip-o8y2xp" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(-45 .5 .5)">
+    <stop offset="0" stop-color="#D8DBE0"></stop>
+    <stop offset="1" stop-color="#9BA1AA"></stop>
+  </linearGradient>
+  <radialGradient id="face-o8y2xp" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#F1F3F6" stop-opacity=".55"></stop>
+    <stop offset=".45" stop-color="#C3C8CF"></stop>
+    <stop offset="1" stop-color="#C3C8CF" stop-opacity=".92"></stop>
+  </radialGradient>
+  <radialGradient id="cap-o8y2xp" cx="36%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#F1F3F6"></stop>
+    <stop offset="1" stop-color="#9BA1AA"></stop>
+  </radialGradient>
+  <filter id="soft-o8y2xp" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="10"></feGaussianBlur>
+  </filter>
+</defs>
+<ellipse cx="200" cy="378" rx="150" ry="14" fill="#0E1116" opacity=".16" filter="url(#soft-o8y2xp)"></ellipse>
+
+<circle cx="200" cy="200" r="150" fill="url(#lip-o8y2xp)"></circle>
+<circle cx="200" cy="200" r="138" fill="#000" opacity=".35"></circle>
+<circle cx="200" cy="200" r="132" fill="url(#face-o8y2xp)"></circle>
+<g transform="rotate(0 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(72 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(144 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(216 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(288 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<circle cx="200" cy="148" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M208.457 151.078 A9 9 0 0 1 191.543 151.078" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="249.455" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M257.912 187.009 A9 9 0 0 1 240.998 187.009" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="230.565" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M239.022 245.147 A9 9 0 0 1 222.108 245.147" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="169.435" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M177.892 245.147 A9 9 0 0 1 160.978 245.147" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="150.545" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M159.002 187.009 A9 9 0 0 1 142.088 187.009" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path>
+<circle cx="200" cy="200" r="34" fill="url(#cap-o8y2xp)"></circle>
+<circle cx="200" cy="200" r="34" fill="none" stroke="#F1F3F6" stroke-width="1" opacity=".5"></circle>
+<text x="200" y="208" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFF" opacity=".85">R</text>
+<path d="M63.745 150.407 A145 145 0 0 1 311.076 106.796" stroke="#FFF" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"></path>
+</svg></span></span>
+              <!--v-if--></span>
+</div>
+            <div data-v-3a3b2f89="" class="bl__main">
+              <p data-v-3a3b2f89="" class="bl__brand">MOTEC
+                <!--v-if-->
+</p>
+              <p data-v-3a3b2f89="" class="bl__title"><a data-v-3a3b2f89="" href="/felgen/motec-mcr4-ultimate" class="bl__link">MCR4 Ultimate</a></p>
+              <p data-v-3a3b2f89="" class="bl__sub">Light Grey D5</p>
+              <p data-v-3a3b2f89="" class="data bl__size">8,5J × 19 · ET 45</p><!-- The tyre of a Komplettrad, read from the catalogue on every render. -->
+              <!--v-if-->
+              <!-- Mischbereifung (#20), or one of the Gutachten's combinations (D-335): one axle of a set the
+                                     document pairs — two per axle, fixed; removing it removes both axles. -->
+              <!-- Two versions of the rim alone: which axle, and the other one, said on both lines. -->
+              <!--v-if-->
+              <!-- Only what stops the order is marked (D-526): a line that sells carries no label from the Gutachten. -->
+              <p data-v-3a3b2f89="" class="bl__flags"><span data-v-3a3b2f89="" class="tag tag--unknown">Beispielsortiment</span>
+                <!--v-if-->
+                <!--v-if-->
+</p><!-- Marked, not dropped: say what changed and offer both ways out. -->
+              <!--v-if-->
+              <!-- What the server refused about a Komplettrad, in its own words (R-15). -->
+              <!--v-if-->
+              <!-- The Komplettrad, itemised: every component with its quantity and unit price. -->
+              <!--v-if-->
+</div>
+            <div data-v-3a3b2f89="" class="bl__qty"><span data-v-3a3b2f89="" class="visually-hidden" id="qty-wheel:11">Anzahl</span><!-- A set per axle is 2 + 2 (D-335): its amount is said, never stepped. -->
+              <!-- One line: a space between the two spans, so the amount reads „2 Stück“, never „2Stück“. -->
+              <div data-v-3a3b2f89="" class="bl__stepper" role="group" aria-labelledby="qty-wheel:11"><button data-v-3a3b2f89="" class="bl__step" type="button" aria-label="Anzahl verringern"><span data-v-f5e8f75d="" data-v-3a3b2f89="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 12h14"></path></svg></span></button><span data-v-3a3b2f89="" class="bl__n tabular" aria-live="polite">4</span><button data-v-3a3b2f89="" class="bl__step" type="button" aria-label="Anzahl erhöhen"><span data-v-f5e8f75d="" data-v-3a3b2f89="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg></span></button></div>
+              <!-- A set per axle is removed, or loses its tyres, as one: its actions stand once, beside the
+                                     sentence under its second line that says what they do (D-335). -->
+              <div data-v-3a3b2f89="" class="bl__actions"><button data-v-3a3b2f89="" class="btn btn--quiet bl__remove" type="button"><span data-v-f5e8f75d="" data-v-3a3b2f89="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 6.5h15"></path><path d="M9.5 6.5V4h5v2.5"></path><path d="M6.5 6.5 7.5 20h9l1-13.5"></path><path d="M10.5 10v6M13.5 10v6"></path></svg></span> Entfernen</button><!-- Package integrity: the rims stay, the tyre goes, the price changes visibly. -->
+                <!--v-if-->
+</div>
+</div>
+            <div data-v-3a3b2f89="" class="bl__price">
+              <p data-v-3a3b2f89="" class="bl__total tabular">796,00 €</p>
+              <p data-v-3a3b2f89="" class="bl__unit"><span data-v-3a3b2f89="" class="tabular">4 × 199,00 €</span></p><!-- A component has no price yet: the figure above is the known part, and says so. -->
+              <!--v-if-->
+</div>
+</li>
+</ul>
+        <p data-v-3a3b2f89="" class="price-legal cart__legal">Alle Preise inkl. MwSt., zzgl. Versandkosten.</p>
+</div>
+      <aside data-v-3a3b2f89="" class="card cart__summary" aria-labelledby="cart-sum">
+        <h2 data-v-3a3b2f89="" id="cart-sum" class="t-h3">Deine Bestellung</h2>
+        <dl data-v-3a3b2f89="" class="sum">
+          <!--v-if-->
+          <div data-v-3a3b2f89="" class="sum__row">
+            <dt data-v-3a3b2f89="">Zwischensumme</dt>
+            <dd data-v-3a3b2f89="" class="tabular">796,00 €</dd>
+</div>
+          <div data-v-3a3b2f89="" class="sum__row">
+            <dt data-v-3a3b2f89="">Versand
+              <!--v-if-->
+</dt>
+            <dd data-v-3a3b2f89="" class="sum__word sum__open">wird noch festgelegt</dd>
+</div>
+          <!--v-if-->
+          <div data-v-3a3b2f89="" class="sum__row sum__row--total">
+            <dt data-v-3a3b2f89="">Summe ohne Versand</dt>
+            <dd data-v-3a3b2f89="" class="tabular">796,00 €</dd>
+</div>
+        </dl>
+        <p data-v-3a3b2f89="" class="price-legal">inkl. 127,09 € MwSt. · Versandkosten werden noch festgelegt</p>
+        <!--v-if-->
+        <!-- The demo range may be walked through to the Kasse; the order is refused there. -->
+        <p data-v-3a3b2f89="" class="cart__demo">Dein Warenkorb enthält Felgen aus unserem Beispielsortiment. Du kannst dir die Kasse ansehen, bestellen kannst du sie noch nicht.</p>
+        <!-- The shop not set up yet (a mounting price, shipping, …): said here, not first at the Kasse's third
+                         step after the address and the options were typed (HQ-27). The Kasse stays open to look at. -->
+        <!--v-if-->
+        <!-- Fails closed: a line that cannot be sold stops the checkout, and says why. --><a data-v-3a3b2f89="" href="/kasse" class="btn btn--primary btn--block btn--lg cart__go">Zur Kasse</a>
+</aside>
+</div>
+</div>
+</section>"
+`;
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 2`] = `
+"<section data-v-3a3b2f89="" class="section-dense">
+  <div data-v-3a3b2f89="" class="wrap">
+    <div data-v-3a3b2f89="" class="cart__head">
+      <h1 data-v-3a3b2f89="" class="t-h1">Warenkorb</h1>
+      <!--v-if-->
+</div><!-- What the checkout sent the customer back with: read it before the figures. -->
+    <!--v-if-->
+    <!-- Empty: name the situation and the one step that fills it. -->
+    <div data-v-3a3b2f89="" class="state"><span data-v-f5e8f75d="" data-v-3a3b2f89="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 4h2.4l2.2 11h10.2l2.2-8H6.4"></path><circle cx="9.5" cy="19" r="1.5"></circle><circle cx="17.5" cy="19" r="1.5"></circle></svg></span>
+      <p data-v-3a3b2f89="" class="state__title">Dein Warenkorb ist noch leer.</p>
+      <p data-v-3a3b2f89="" class="t-body">Wähle dein Fahrzeug – wir zeigen dir anschließend nur Felgen, die dafür freigegeben sind.</p><a data-v-3a3b2f89="" href="/felgen-suchen" class="btn btn--primary">Fahrzeug wählen</a>
+</div>
+</div>
+</section>"
+`;

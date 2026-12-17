@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { blankLine, send, carLine, carSummary, createEntryStore, distinctCars, duplicateKeys, misfit, refusedOf, toEditLine, typedFront, typedRear, type CarView, type EntryView } from './entryStore'
+import { blankLine, send, carLine, carSummary, combinationCount, createEntryStore, distinctCars, duplicateKeys, removeCarLine, misfit, refusedOf, toEditLine, typedFront, typedRear, type CarView, type EntryView } from './entryStore'
 
 const car = (over: Partial<CarView>): CarView => ({
     id: 1,
@@ -134,6 +134,16 @@ describe('the to-do list', () => {
         expect(once[0]).toMatchObject({ id: 1, lines: 3, unread: 1, done: false })
     })
 
+    // B3 (Admin 2.1, item 3; D-537): removing a car from a draft says how many combinations it leaves.
+    it('counts the combinations a car stands in, and names them in the question before it leaves the paper', () => {
+        const cars = [car({ id: 1, vehicleId: 7, combinationId: 1 }), car({ id: 2, vehicleId: 7, combinationId: 2 }), car({ id: 5, vehicleId: 7, combinationId: 2 }), car({ id: 3, vehicleId: 8, combinationId: 1, label: 'BMW 4er' })]
+
+        expect(combinationCount(cars, 7)).toBe(2)
+        expect(combinationCount(cars, 8)).toBe(1)
+        expect(removeCarLine(cars, cars[0]!)).toBe('BMW 3er wird aus dieser Erfassung entfernt – aus allen 2 Kombinationen, in denen es steht, mit seinen eingetragenen Reifen.')
+        expect(removeCarLine(cars, cars[3]!)).toBe('BMW 4er wird aus dieser Erfassung entfernt, mit seinen eingetragenen Reifen.')
+    })
+
     it('goes on to the next car with nothing entered, round the end of the list, and stops when none is left', () => {
         const store = createEntryStore({ documentId: 1, entry: entry([car({ id: 1, done: true }), car({ id: 2, done: false }), car({ id: 3, done: true }), car({ id: 4, done: false })]), step: 3, car: 2, editable: true })
 
@@ -169,6 +179,18 @@ describe('saves and moving on', () => {
     function json(body: unknown, status = 200): Response {
         return new Response(JSON.stringify(body), { status })
     }
+
+    it('sends nothing from a Fassung opened to read, and says why (D-533)', async () => {
+        const fetching = vi.fn()
+
+        vi.stubGlobal('fetch', fetching)
+
+        const store = createEntryStore({ documentId: 9, entry: entry([car({})]), step: 3, car: 1, editable: false })
+
+        await expect(store.save('PUT', '/fahrzeuge/1', { lines: [] })).rejects.toThrow('Diese Fassung ist hier nur zum Lesen geöffnet.')
+        expect(fetching).not.toHaveBeenCalled()
+        expect(store.unsaved()).toBe(false)
+    })
 
     it('sends one save at a time, so a late answer can never bring back an older list', async () => {
         const answers: ((r: Response) => void)[] = []

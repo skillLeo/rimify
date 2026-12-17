@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { StartseiteProps } from '../../types/pages'
 import type { VehicleProp } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 const current: { props: Record<string, unknown> } = { props: {} }
 
@@ -192,5 +193,12 @@ describe('Startseite (phone) — the turning wheel (P6)', () => {
         expect(wrapper.find('#h7').exists()).toBe(true)
         expect(wrapper.find('#h7 komplettrad-wheel-stub').exists()).toBe(true)
         expect(wrapper.find('#h7 tyre-label-stub').exists()).toBe(false)
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountPage().html())).toMatchSnapshot()
     })
 })

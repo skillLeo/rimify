@@ -34,6 +34,10 @@ import { contactHref } from '../../lib/contact'
 import type { CheckProps } from '../../types/pages'
 import type { VerdictStatus } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_CHECK_SEITE from '../../../texts/shop/check-seite.json'
+
+const tx = useShopText(TEXTS_CHECK_SEITE)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<CheckProps>()
@@ -393,11 +397,11 @@ const STATES: { status: VerdictStatus; text: string }[] = [
 </script>
 
 <template>
-    <Head title="RIMIFY-Check" />
+    <Head :title="tx('check-seite.rimify-check')" />
 
     <section class="section-dense">
         <div class="container chk">
-            <h1 class="t-h1">Darf diese Felge an mein Auto?</h1>
+            <h1 class="t-h1">{{ tx('check-seite.darf-diese-felge-an-mein') }}</h1>
             <p class="t-lead chk__lead">
                 Wähle dein Auto und die Felge. Du bekommst eine Antwort für genau diese Kombination – mit dem Gutachten, seinen
                 Auflagen und der Seite, auf der das steht.
@@ -407,7 +411,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
             <div class="chk__pick" :class="{ 'chk__pick--choosing': choosingVehicle }">
                 <!-- 1 · The car. -->
                 <section class="chk__step" aria-labelledby="chk-car-h">
-                    <h2 id="chk-car-h" ref="carHeading" class="chk__step-h" tabindex="-1">Dein Auto</h2>
+                    <h2 id="chk-car-h" ref="carHeading" class="chk__step-h" tabindex="-1">{{ tx('check-seite.dein-auto') }}</h2>
 
                     <div v-if="!choosingVehicle && vehicle" class="chk__car">
                         <div class="chk__car-text">
@@ -415,7 +419,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                             <p class="data">{{ vehicle.approval ?? `${vehicle.keyNumbers} · ${vehicle.buildWindow}` }}</p>
                         </div>
                         <button ref="changeButton" class="btn btn--quiet" type="button" @click="changeCar">
-                            Ändern<span class="visually-hidden"> (Fahrzeug)</span>
+                            Ändern<span class="visually-hidden">{{ ' ' + tx('check-seite.fahrzeug') }}</span>
                         </button>
                     </div>
 
@@ -433,7 +437,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                         />
                         <!-- A change of mind keeps the car already chosen (CHECK-14). -->
                         <p v-if="vehicle" class="chk__cancel">
-                            <button class="link" type="button" @click="cancelChange">Abbrechen – {{ vehicle.short }} behalten</button>
+                            <button class="link" type="button" @click="cancelChange">{{ tx('check-seite.abbrechen-fahrzeug-behalten', { fahrzeug: vehicle.short }) }}</button>
                         </p>
                     </template>
                 </section>
@@ -441,38 +445,38 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                 <!-- 2 · The wheel: Hersteller, Felge, Ausführung, Größe. Each option marked `selected` on the server too, so
                      the first frame of a shared link already shows its choice (CHECK-04). -->
                 <section class="chk__step" aria-labelledby="chk-wheel-h">
-                    <h2 id="chk-wheel-h" class="chk__step-h">Deine Felge</h2>
+                    <h2 id="chk-wheel-h" class="chk__step-h">{{ tx('check-seite.deine-felge') }}</h2>
 
                     <!-- No wheel in the shop at all (an emptied test environment): said once, instead of four empty fields. -->
                     <p v-if="wheelBrands.length === 0" class="chk__none">
                         Noch ist keine Felge im Sortiment. Sobald die ersten freigegeben sind, prüfst du sie hier.
-                        <Link :href="contactHref({ subject: 'Ich suche eine Felge', from: '/rimify-check' })">Schreib uns, welche du suchst</Link>.
+                        <Link :href="contactHref({ subject: 'Ich suche eine Felge', from: '/rimify-check' })">{{ tx('check-seite.schreib-uns-welche-du-suchst') }}</Link>.
                     </p>
 
                     <div v-else :key="fieldsKey" class="chk__fields">
                         <div class="form-field">
-                            <label class="form-field__label" for="chk-brand">Hersteller</label>
+                            <label class="form-field__label" for="chk-brand">{{ tx('check-seite.hersteller') }}</label>
                             <select id="chk-brand" class="input" :value="chosen.brand ?? ''" @change="onBrand">
-                                <option value="" disabled :selected="!chosen.brand">Hersteller wählen</option>
+                                <option value="" disabled :selected="!chosen.brand">{{ tx('check-seite.hersteller-waehlen') }}</option>
                                 <option v-for="brand in wheelBrands" :key="brand.slug" :value="brand.slug" :selected="brand.slug === chosen.brand">{{ brand.name }}</option>
                             </select>
                         </div>
                         <div class="form-field">
-                            <label class="form-field__label" for="chk-wheel">Felge</label>
+                            <label class="form-field__label" for="chk-wheel">{{ tx('check-seite.felge') }}</label>
                             <select id="chk-wheel" class="input" :value="chosen.wheel ?? ''" :disabled="wheelModels.length === 0" @change="onWheel">
                                 <option value="" disabled :selected="!chosen.wheel">{{ chosen.brand ? 'Felge wählen' : 'Zuerst den Hersteller' }}</option>
                                 <option v-for="model in wheelModels" :key="model.slug" :value="model.slug" :selected="model.slug === chosen.wheel">{{ model.name }}</option>
                             </select>
                         </div>
                         <div class="form-field">
-                            <label class="form-field__label" for="chk-finish">Ausführung</label>
+                            <label class="form-field__label" for="chk-finish">{{ tx('check-seite.ausfuehrung') }}</label>
                             <select id="chk-finish" class="input" :value="chosen.finish ?? ''" :disabled="(wheelFinishes ?? []).length === 0" @change="onFinishChoice">
                                 <option value="" disabled :selected="!chosen.finish">{{ chosen.wheel ? 'Ausführung wählen' : 'Zuerst die Felge' }}</option>
                                 <option v-for="finish in wheelFinishes ?? []" :key="finish.id" :value="finish.id" :selected="finish.id === chosen.finish">{{ finish.name }}</option>
                             </select>
                         </div>
                         <div class="form-field">
-                            <label class="form-field__label" for="chk-size">Größe</label>
+                            <label class="form-field__label" for="chk-size">{{ tx('check-seite.groesse') }}</label>
                             <select id="chk-size" class="input" :value="chosen.size ?? ''" :disabled="wheelSizes.length === 0" @change="onSize">
                                 <option value="" disabled :selected="!chosen.size">{{ chosen.wheel ? 'Größe wählen' : 'Zuerst die Felge' }}</option>
                                 <option v-for="size in wheelSizes" :key="size.id" :value="size.id" :selected="size.id === chosen.size">{{ size.label }}</option>
@@ -483,7 +487,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                     <!-- A size that could not be loaded: said, the choices back on what is answered (CHECK-09). -->
                     <p v-if="offline" class="notice notice--bad chk__lost" role="alert">
                         <Icon name="warning" :size="20" />
-                        <span>Keine Verbindung – deine Auswahl konnte nicht geladen werden. Versuch es gleich noch einmal.</span>
+                        <span>{{ tx('check-seite.keine-verbindung-deine-auswahl') }}</span>
                     </p>
 
                     <!-- A shared link that outlived its wheel or its size: said, with the way on. -->
@@ -507,12 +511,12 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                 :aria-busy="pending ? 'true' : undefined"
             >
                 <!-- Named for the outline; on screen the verdict's own headline leads. -->
-                <h2 id="chk-answer-h" class="visually-hidden">Die Antwort</h2>
+                <h2 id="chk-answer-h" class="visually-hidden">{{ tx('check-seite.die-antwort') }}</h2>
                 <p class="chk__pair">
                     <span translate="no">{{ answer.product.brandName }} {{ answer.product.modelName }}</span> ·
                     <span translate="no">{{ answer.product.finishName }}</span> ·
                     <span class="tabular chk__size" translate="no">{{ config.sizeLabel }}</span>
-                    <span class="chk__for"> für {{ vehicle.label }}</span>
+                    <span class="chk__for">{{ ' ' + tx('check-seite.fuer-fahrzeug', { fahrzeug: vehicle.label }) }}</span>
                 </p>
 
                 <div class="chk__answer-grid">
@@ -536,8 +540,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                                 <p class="price-note">{{ shownNote }}</p>
                             </div>
 
-                            <Link v-if="isSet && setOffer.ready && !tyresWait && config.inStock" :href="komplettradHref" class="btn btn--primary btn--block btn--lg chk__next">
-                                Weiter zum Komplettrad
+                            <Link v-if="isSet && setOffer.ready && !tyresWait && config.inStock" :href="komplettradHref" class="btn btn--primary btn--block btn--lg chk__next">{{ ' ' + tx('check-seite.weiter-zum-komplettrad') }}
                                 <Icon name="arrow-right" :size="20" />
                             </Link>
                             <button
@@ -561,16 +564,16 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                             <div>
                                 <p class="chk__nosale-text">{{ noSale }}</p>
                                 <p class="chk__nosale-go">
-                                    <Link v-if="config.setKey" :href="`${productHref}&satz=${config.setKey}&modus=komplettrad`" class="btn btn--primary btn--sm" data-go-set>Zum Satz</Link>
-                                    <Link href="/felgen" class="btn btn--secondary btn--sm">Passende Felgen für {{ vehicle.short }}</Link>
-                                    <Link :href="askHref" class="link">Bei uns nachfragen</Link>
+                                    <Link v-if="config.setKey" :href="`${productHref}&satz=${config.setKey}&modus=komplettrad`" class="btn btn--primary btn--sm" data-go-set>{{ tx('check-seite.zum-satz') }}</Link>
+                                    <Link href="/felgen" class="btn btn--secondary btn--sm">{{ tx('check-seite.passende-felgen-fuer-fahrzeug', { fahrzeug: vehicle.short }) }}</Link>
+                                    <Link :href="askHref" class="link">{{ tx('check-seite.bei-uns-nachfragen') }}</Link>
                                 </p>
                             </div>
                         </div>
 
                         <p class="chk__more">
-                            <Link :href="productHref" class="link">Alles zur Felge auf der Produktseite</Link>
-                            <button class="link chk__copy" type="button" @click="copyLink">Link zu dieser Antwort kopieren</button>
+                            <Link :href="productHref" class="link">{{ tx('check-seite.alles-zur-felge-auf-der') }}</Link>
+                            <button class="link chk__copy" type="button" @click="copyLink">{{ tx('check-seite.link-zu-dieser-antwort-kopieren') }}</button>
                         </p>
                     </div>
                 </div>
@@ -586,7 +589,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
 
             <p v-else-if="chosen.size && !vehicle" class="notice chk__ask">
                 <Icon name="info" :size="20" />
-                <span>Wähle oben dein Auto – dann prüfen wir genau diese Felge dafür.</span>
+                <span>{{ tx('check-seite.waehle-oben-dein-auto') }}</span>
             </p>
         </div>
     </section>
@@ -594,7 +597,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
     <!-- What the answer can be. A list, because the four states are compared, not browsed. -->
     <section class="section band">
         <div class="container">
-            <h2 class="t-h2">Vier mögliche Ergebnisse</h2>
+            <h2 class="t-h2">{{ tx('check-seite.vier-moegliche-ergebnisse') }}</h2>
             <!-- The badges the shop shows everywhere, in the same words (DIRECTION §1). -->
             <dl class="chk__states">
                 <div v-for="state in STATES" :key="state.status" class="chk__state">

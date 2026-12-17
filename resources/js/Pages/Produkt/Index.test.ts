@@ -4,6 +4,7 @@ import { defineComponent, h, nextTick, reactive } from 'vue'
 import { NNBSP } from '../../format'
 import type { ImageManifest } from '../../Components/Ui/Picture.vue'
 import type { AmountPrice, ConfigVerdict, KomplettradOfferProp, ProduktConfig, ProduktProps } from '../../types/pages'
+import { stableHtml } from '../../texts/stableHtml'
 
 /*
  * The product page's own states (ACCURACY.md D4, finding #48/#59): a demo model shows
@@ -1101,8 +1102,10 @@ describe('Produkt page', () => {
 
     it('leads on where only front and rear in different sizes stand, never a dead button or „four alike“ above them @kunde-20', async () => {
         // The E90's 19 Zoll on ABE 55255: front and rear sizes differ, the table V19 prints the pairs.
-        const set = { key: '7-8', frontTyreId: 7, rearTyreId: 8, brandName: 'Bridgestone', name: 'Potenza', seasonLabel: 'Sommerreifen', frontLabel: '225/35 R19 88Y', rearLabel: '255/30 R19 92Y', perWheelFront: '950,00 €', perWheelRear: '990,00 €', forFourCents: 388_000, forFour: '3.880,00 €', isDemo: false }
-        const mischbereifung = (sets: typeof set[]) => ({
+        // Each combination with the tyres its axles offer and its cheapest set, worked out on the server (D-532).
+        const stocked = { tyres: { front: 1, rear: 1 }, from: { forFourCents: 388_000, forFour: '3.880,00 €' } }
+        const bare = { tyres: { front: 1, rear: 0 }, from: null }
+        const mischbereifung = (shelf: typeof stocked | typeof bare) => ({
             refusal: null,
             refusalCode: null,
             perAxle: 2,
@@ -1110,15 +1113,15 @@ describe('Produkt page', () => {
             sourcePage: 12,
             priceOpen: false,
             pairs: [
-                { key: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', minSentence: 'Vorne mindestens 88Y, hinten 92Y.', sets },
+                { key: '1', slug: '225-35R19_255-30R19', number: 1, front: '225/35 R19', rear: '255/30 R19', minSentence: 'Vorne mindestens 88Y, hinten 92Y.', ...shelf },
             ],
         })
         const staggered = 'Vorne und hinten sind für dein Fahrzeug unterschiedliche Reifengrößen freigegeben – vier gleiche Reifen gibt es dafür nicht.'
-        const page = (sets: typeof set[]) => mountPage({
+        const page = (shelf: typeof stocked | typeof bare) => mountPage({
             hasVehicle: true,
-            configs: [config({ komplettrad: komplettrad({ refusal: staggered, refusalCode: 'STAGGERED_LAYOUT', tyres: [] }), mischbereifung: mischbereifung(sets) })],
+            configs: [config({ komplettrad: komplettrad({ refusal: staggered, refusalCode: 'STAGGERED_LAYOUT', tyres: [] }), mischbereifung: mischbereifung(shelf) })],
         })
-        const wrapper = page([set])
+        const wrapper = page(stocked)
 
         await chooseSet(wrapper)
 
@@ -1128,7 +1131,7 @@ describe('Produkt page', () => {
         expect(wrapper.text()).not.toContain('vier gleiche Reifen gibt es dafür nicht')
 
         // Pairs with no tyre on the shelf: what is missing, with the way on — still not „four alike“.
-        const empty = page([])
+        const empty = page(bare)
 
         await chooseSet(empty)
 
@@ -1325,5 +1328,12 @@ describe('A1: one dropdown of dimensions and combinations, behind the D6 switch 
 
         expect(last?.[0]).toBe('Nicht für dein Fahrzeug')
         expect(last?.[1]).toEqual([{ text: '20 Zoll · Breite 9J · ET 30 · Lochkreis 5 × 112 – nicht freigegeben', disabled: true }])
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountPage().html())).toMatchSnapshot()
     })
 })

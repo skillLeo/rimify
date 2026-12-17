@@ -18,6 +18,10 @@ import AppLayout from '../../Layouts/AppLayout.vue'
 import VehicleSelector from '../../Components/Vehicle/VehicleSelector.vue'
 import type { SelectorProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_LISTE from '../../../texts/shop/liste.json'
+
+const tx = useShopText(TEXTS_LISTE)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<SelectorProps & { returnTo?: string | null }>()
@@ -35,11 +39,11 @@ const baseQuery = computed((): Record<string, string> => {
 </script>
 
 <template>
-    <Head title="Fahrzeug wählen" />
+    <Head :title="tx('liste.fahrzeug-waehlen')" />
 
     <section class="section">
         <div class="wrap">
-            <h1 class="t-h1">Fahrzeug wählen</h1>
+            <h1 class="t-h1">{{ tx('liste.fahrzeug-waehlen') }}</h1>
             <p class="t-lead sel__lead">
                 Danach siehst du nur Felgen, deren Gutachten dein Auto nennt. Zwei Wege – direkt über die
                 Schlüsselnummern aus deinen Fahrzeugpapieren oder über Marke und Modell.

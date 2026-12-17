@@ -6,13 +6,14 @@
  * typed is on its way waits for it, and a link or Back only goes on once the server holds it; a reload asks first.
  */
 
-import { router, usePage } from '@inertiajs/vue3'
+import { Link, router, usePage } from '@inertiajs/vue3'
 import { computed, onBeforeUnmount, onMounted, provide, watch } from 'vue'
+import Icon from '../../../Components/Admin/AdminIcon.vue'
 import AdminPage, { type AdminPageAction } from '../../../Components/Admin/AdminPage.vue'
 import StepBar from '../../../Components/Ui/StepBar.vue'
 import AdminLayout from '../../../Layouts/AdminLayout.vue'
 import { claimPopstateGuard } from '../../../composables/admin/popstateGuard'
-import type { AdminGutachtenShowProps } from '../../../types/admin/gutachten'
+import type { AdminGutachtenShowProps, GutachtenAnsicht } from '../../../types/admin/gutachten'
 import { ENTRY, STEPS, createEntryStore, type EntryView } from './Erfassung/entryStore'
 import StepCars from './Erfassung/StepCars.vue'
 import StepPaper from './Erfassung/StepPaper.vue'
@@ -30,10 +31,13 @@ const props = defineProps<AdminGutachtenShowProps & {
     zeile: number | null
     /** The step the paper's data says is next, from 1. */
     weiter: number
+    /** „Ansehen“ (D-533): this Fassung to read only, and the others to switch to; absent while editing. */
+    ansicht?: GutachtenAnsicht | null
 }>()
 
 const page = usePage()
-const STORE_KEY = `rimify-erfassung-${props.document.id}`
+// The view keeps its own place, so reading a Fassung never moves where its editing left off.
+const STORE_KEY = `rimify-${props.ansicht ? 'ansicht' : 'erfassung'}-${props.document.id}`
 
 const store = createEntryStore({
     documentId: props.document.id,
@@ -64,7 +68,16 @@ const saving = computed(() => {
     }
 })
 
-const context = computed(() => `${props.document.statusLabel} · Schritt ${state.step + 1} von ${STEPS.length} · ${saving.value}`)
+const context = computed(() => `${props.document.statusLabel} · Schritt ${state.step + 1} von ${STEPS.length}${props.ansicht ? '' : ` · ${saving.value}`}`)
+
+/* Another Fassung of the same paper: its view, or a draft's own five steps. */
+function openFassung(event: Event): void {
+    const chosen = props.ansicht?.fassungen.find((f) => String(f.id) === (event.target as HTMLSelectElement).value)
+
+    if (chosen && chosen.id !== props.document.id) {
+        router.visit(chosen.href)
+    }
+}
 
 const more = computed<AdminPageAction[]>(() => (props.document.pdfUrl ? [{ label: 'PDF öffnen', href: props.document.pdfUrl, external: true, icon: 'documents' }] : []))
 
@@ -198,7 +211,21 @@ const releaseError = computed(() => ((page.props.errors ?? {}) as Record<string,
 </script>
 
 <template>
-    <AdminPage :title="document.label" :context="context" :more="more" :read-only="!can.edit">
+    <AdminPage :title="document.label" :context="context" :more="more" :read-only="!can.edit && !ansicht">
+        <div v-if="ansicht" class="ef-view" data-ansicht>
+            <p class="ef-view__banner">
+                <Icon name="eye" :size="20" />
+                <span>{{ ansicht.banner }}</span>
+            </p>
+            <div class="ef-view__tools">
+                <label class="ef-view__label" for="ef-fassung">Fassung</label>
+                <select id="ef-fassung" class="input ef-view__select" :value="document.id" @change="openFassung">
+                    <option v-for="f in ansicht.fassungen" :key="f.id" :value="f.id">{{ f.label }}</option>
+                </select>
+                <Link class="btn btn--secondary" :href="ansicht.back">Zur Gutachten-Seite</Link>
+            </div>
+        </div>
+
         <StepBar class="ef-page__steps" :steps="STEPS" :current="state.step" :reached="store.furthest()" label="Schritte zum Gutachten" @go="store.go" />
 
         <p class="visually-hidden" aria-live="polite">Schritt {{ state.step + 1 }} von {{ STEPS.length }}: {{ STEPS[state.step] }}</p>
@@ -215,6 +242,45 @@ const releaseError = computed(() => ((page.props.errors ?? {}) as Record<string,
 <style scoped>
 .ef-page__steps {
     margin-bottom: var(--sp-24);
+}
+
+/* „Ansehen“ (D-533): which Fassung this is and that it is only read, above the steps; the others one choice away. */
+.ef-view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-12) var(--sp-24);
+    margin-bottom: var(--sp-24);
+    padding: var(--sp-12) var(--sp-16);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-control);
+    background: var(--c-band);
+}
+
+.ef-view__banner {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-8);
+    margin: 0;
+    font-weight: 600;
+}
+
+.ef-view__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-8) var(--sp-12);
+}
+
+.ef-view__label {
+    font-size: var(--fs-small);
+    color: var(--c-ink-2);
+}
+
+.ef-view__select {
+    width: auto;
+    max-width: 100%;
 }
 </style>
 

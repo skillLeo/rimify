@@ -5,26 +5,30 @@ import Dialog from '../Ui/Dialog.vue'
 import Kbd from '../Ui/Kbd.vue'
 import { useShell } from '../../composables/useShell'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 const shell = useShell()
 </script>
 
 <template>
-    <Dialog v-model:open="shell.helpOpen.value" title="Tastenkürzel" description="Die Kürzel gelten überall, außer wenn du gerade in ein Feld schreibst.">
+    <Dialog v-model:open="shell.helpOpen.value" :title="tx('kopf.tastenkuerzel')" :description="tx('kopf.die-kuerzel-gelten-ueberall-ausser')">
         <dl class="shortcuts">
             <dt><Kbd :keys="['/']" /></dt>
-            <dd>Suche fokussieren</dd>
+            <dd>{{ tx('kopf.suche-fokussieren') }}</dd>
             <dt><Kbd :keys="['K']" modifier /></dt>
-            <dd>Suche und Befehle öffnen</dd>
+            <dd>{{ tx('kopf.suche-und-befehle-oeffnen') }}</dd>
             <dt><Kbd :keys="['?']" /></dt>
-            <dd>Diese Liste</dd>
+            <dd>{{ tx('kopf.diese-liste') }}</dd>
             <dt><Kbd :keys="['Esc']" /></dt>
-            <dd>Dialog oder Menü schließen</dd>
+            <dd>{{ tx('kopf.dialog-oder-menue-schliessen') }}</dd>
             <dt><Kbd :keys="['↑', '↓']" /></dt>
-            <dd>In Listen bewegen</dd>
+            <dd>{{ tx('kopf.in-listen-bewegen') }}</dd>
             <dt><Kbd :keys="['↵']" /></dt>
-            <dd>Auswahl öffnen</dd>
+            <dd>{{ tx('kopf.auswahl-oeffnen') }}</dd>
             <dt><Kbd :keys="['F8']" /></dt>
-            <dd>Letzte Meldung</dd>
+            <dd>{{ tx('kopf.letzte-meldung') }}</dd>
         </dl>
     </Dialog>
 </template>

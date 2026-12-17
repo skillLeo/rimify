@@ -8,6 +8,10 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KONTO from '../../../texts/shop/konto.json'
+
+const tx = useShopText(TEXTS_KONTO)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 withDefaults(
@@ -43,15 +47,15 @@ function send(method: 'post' | 'delete', url: string): void {
 </script>
 
 <template>
-    <Head title="Mein Konto" />
+    <Head :title="tx('konto.mein-konto')" />
 
     <section class="section--tight">
         <div class="container">
             <div class="konto">
-                <h1 class="h1">Mein Konto</h1>
-                <p class="konto__lead">Angemeldet als {{ email }}</p>
+                <h1 class="h1">{{ tx('konto.mein-konto') }}</h1>
+                <p class="konto__lead">{{ tx('konto.angemeldet-als-email', { email }) }}</p>
 
-                <h2 class="h3 konto__title">Deine Bestellungen</h2>
+                <h2 class="h3 konto__title">{{ tx('konto.deine-bestellungen') }}</h2>
                 <ul v-if="orders.length" class="konto__orders">
                     <li v-for="order in orders" :key="order.number">
                         <Link :href="order.href" class="konto__order">
@@ -61,22 +65,21 @@ function send(method: 'post' | 'delete', url: string): void {
                         </Link>
                     </li>
                 </ul>
-                <p v-else class="konto__lead">Mit dieser E-Mail-Adresse hast du noch nichts bestellt. <Link href="/felgen-suchen">Fahrzeug wählen</Link> und passende Felgen finden.</p>
+                <p v-else class="konto__lead">{{ tx('konto.mit-dieser-e-mail-adresse-hast-du') }} <Link href="/felgen-suchen">{{ tx('konto.fahrzeug-waehlen') }}</Link> und passende Felgen finden.</p>
 
                 <div class="konto__actions">
-                    <button class="btn btn--secondary" type="button" :disabled="busy" :aria-busy="busy ? 'true' : undefined" @click="send('post', '/konto/abmelden')">Abmelden</button>
-                    <button v-if="!confirmDelete" class="btn btn--quiet" type="button" @click="confirmDelete = true">Konto löschen …</button>
+                    <button class="btn btn--secondary" type="button" :disabled="busy" :aria-busy="busy ? 'true' : undefined" @click="send('post', '/konto/abmelden')">{{ tx('konto.abmelden') }}</button>
+                    <button v-if="!confirmDelete" class="btn btn--quiet" type="button" @click="confirmDelete = true">{{ tx('konto.konto-loeschen') }}</button>
                 </div>
 
                 <div v-if="confirmDelete" class="konto__delete" role="alert">
                     <p v-if="ownInvoices !== false">
-                        Wenn du dein Konto löschst, bewahren wir Bestellungen und Rechnungen auf, solange wir gesetzlich dazu
-                        verpflichtet sind. Deine Rechnungen findest du im Anhang deiner Bestellbestätigungen.
+                        {{ tx('konto.wenn-du-dein-konto-loeschst') }}
                     </p>
-                    <p v-else>Wenn du dein Konto löschst, bewahren wir deine Bestellungen auf, solange wir gesetzlich dazu verpflichtet sind.</p>
+                    <p v-else>{{ tx('konto.wenn-du-dein-konto-loeschst-2') }}</p>
                     <div class="konto__actions">
-                        <button class="btn btn--primary" type="button" :disabled="busy" :aria-busy="busy ? 'true' : undefined" @click="send('delete', '/konto')">Konto endgültig löschen</button>
-                        <button class="btn btn--secondary" type="button" @click="confirmDelete = false">Behalten</button>
+                        <button class="btn btn--primary" type="button" :disabled="busy" :aria-busy="busy ? 'true' : undefined" @click="send('delete', '/konto')">{{ tx('konto.konto-endgueltig-loeschen') }}</button>
+                        <button class="btn btn--secondary" type="button" @click="confirmDelete = false">{{ tx('konto.behalten') }}</button>
                     </div>
                 </div>
             </div>

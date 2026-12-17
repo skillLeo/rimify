@@ -1,0 +1,132 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-bb45b831="" class="section">
+  <div data-v-bb45b831="" class="wrap res">
+    <h1 data-v-bb45b831="" class="t-h1">Diese Felge ist für das Fahrzeug freigegeben.</h1><!-- The badge follows the sentence; it never sits above the H1 as an eyebrow. -->
+    <p data-v-bb45b831="" class="res__verdict"><span data-v-bb45b831="" class="tag tag--ok">Freigegeben</span></p>
+    <p data-v-bb45b831="" class="t-body res__body">Das Gutachten deckt die geprüfte Kombination ab. Gutachten-Nummer und Eintragungspflicht stehen auf der Produktseite der Felge.</p><!-- The answer as it was issued, every sentence of it: nothing is folded on a page meant to be printed. -->
+    <div data-v-bb45b831="" class="res__detail">
+      <dl data-v-bb45b831="" class="res__facts">
+        <div data-v-bb45b831="">
+          <dt data-v-bb45b831="">Fahrzeug</dt>
+          <dd data-v-bb45b831="">Audi RS 4 Avant Quattro (B9), 03/2018–11/2019</dd>
+</div>
+        <div data-v-bb45b831="">
+          <dt data-v-bb45b831="">Felge</dt>
+          <dd data-v-bb45b831="">Borbet DB8GT2 8,5J × 19 ET 35 – Freigegeben</dd>
+</div>
+        <!--v-if-->
+        <div data-v-bb45b831="">
+          <dt data-v-bb45b831="">Gutachten</dt>
+          <dd data-v-bb45b831="">ABE 55255, Fassung 1 (Kraftfahrt-Bundesamt), Seite 4
+            <!-- An example document carries its mark wherever it is shown (D-239). -->
+            <!--v-if-->
+            <!-- Every PDF the answer was shown with, the paper's own first (D-494): links on screen, named in print. -->
+            <!--v-if-->
+</dd>
+</div>
+        <!--v-if-->
+        <!-- What the answer assumed that our vehicle data does not hold: printed with where it came from,
+                         so the workshop or the Prüfer can catch a wrong one (G-02). -->
+      </dl>
+      <!--v-if-->
+      <!-- Refused or unconfirmed tyres: the reason, its document and the whole sum (R-17). Granted ones are printed
+                     without the minimum they meet since D-524 — only a check frozen with the customer's own figures says so. -->
+      <!--v-if-->
+      <!--v-if-->
+      <p data-v-bb45b831="" class="res__note">Zulässige Reifengrößen: 265/35 R19</p>
+      <!--v-if-->
+</div>
+    <div data-v-bb45b831="" class="res__actions"><a data-v-bb45b831="" href="/felgen" data-inertia="link" class="btn btn--primary">Passende Felgen anzeigen</a><button data-v-bb45b831="" class="btn btn--secondary" type="button">Drucken</button><a data-v-bb45b831="" href="/rimify-check" data-inertia="link" class="btn btn--secondary"> Neue Prüfung starten </a></div><!-- Labels as labels, the values in full ink: the micro size is for legal text and captions (DIRECTION §3). -->
+    <dl data-v-bb45b831="" class="res__meta">
+      <div data-v-bb45b831="">
+        <dt data-v-bb45b831="" class="label">Ergebnis-Nummer</dt>
+        <dd data-v-bb45b831="" class="data">abc123</dd>
+</div>
+      <div data-v-bb45b831="">
+        <dt data-v-bb45b831="" class="label">Geprüft am</dt>
+        <dd data-v-bb45b831="" class="data">TT.MM., 10:00 Uhr</dd>
+</div>
+      <!--v-if-->
+    </dl>
+</div>
+</section>"
+`;
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 2`] = `
+"<section data-v-bb45b831="" class="section">
+  <div data-v-bb45b831="" class="wrap res">
+    <h1 data-v-bb45b831="" class="t-h1">Diese Felge ist mit Auflagen freigegeben.</h1><!-- The badge follows the sentence; it never sits above the H1 as an eyebrow. -->
+    <p data-v-bb45b831="" class="res__verdict"><span data-v-bb45b831="" class="tag tag--warn">Freigegeben mit Auflagen</span></p>
+    <p data-v-bb45b831="" class="t-body res__body">Das Gutachten lässt die Kombination nur unter Bedingungen zu. Jede Auflage steht im Wortlaut auf der Produktseite der Felge – lies sie vor dem Kauf.</p><!-- The answer as it was issued, every sentence of it: nothing is folded on a page meant to be printed. -->
+    <div data-v-bb45b831="" class="res__detail">
+      <dl data-v-bb45b831="" class="res__facts">
+        <div data-v-bb45b831="">
+          <dt data-v-bb45b831="">Fahrzeug</dt>
+          <dd data-v-bb45b831="">Audi RS 4 Avant Quattro (B9), 03/2018–11/2019</dd>
+</div>
+        <div data-v-bb45b831="">
+          <dt data-v-bb45b831="">Felge</dt>
+          <dd data-v-bb45b831="">Borbet DB8GT2 8,5J × 19 ET 35 – Freigegeben</dd>
+</div>
+        <!--v-if-->
+        <div data-v-bb45b831="">
+          <dt data-v-bb45b831="">Gutachten</dt>
+          <dd data-v-bb45b831="">ABE 55255, Fassung 1 (Kraftfahrt-Bundesamt), Seite 4
+            <!-- An example document carries its mark wherever it is shown (D-239). -->
+            <!--v-if-->
+            <!-- Every PDF the answer was shown with, the paper's own first (D-494): links on screen, named in print. -->
+            <!--v-if-->
+</dd>
+</div>
+        <!--v-if-->
+        <!-- What the answer assumed that our vehicle data does not hold: printed with where it came from,
+                         so the workshop or the Prüfer can catch a wrong one (G-02). -->
+      </dl>
+      <!--v-if-->
+      <!-- Refused or unconfirmed tyres: the reason, its document and the whole sum (R-17). Granted ones are printed
+                     without the minimum they meet since D-524 — only a check frozen with the customer's own figures says so. -->
+      <!--v-if-->
+      <!--v-if-->
+      <p data-v-bb45b831="" class="res__note">Zulässige Reifengrößen: 265/35 R19</p>
+      <!--v-if-->
+</div>
+    <div data-v-bb45b831="" class="res__actions"><a data-v-bb45b831="" href="/felgen" data-inertia="link" class="btn btn--primary">Passende Felgen anzeigen</a><button data-v-bb45b831="" class="btn btn--secondary" type="button">Drucken</button><a data-v-bb45b831="" href="/rimify-check" data-inertia="link" class="btn btn--secondary"> Neue Prüfung starten </a></div><!-- Labels as labels, the values in full ink: the micro size is for legal text and captions (DIRECTION §3). -->
+    <dl data-v-bb45b831="" class="res__meta">
+      <div data-v-bb45b831="">
+        <dt data-v-bb45b831="" class="label">Ergebnis-Nummer</dt>
+        <dd data-v-bb45b831="" class="data">abc123</dd>
+</div>
+      <div data-v-bb45b831="">
+        <dt data-v-bb45b831="" class="label">Geprüft am</dt>
+        <dd data-v-bb45b831="" class="data">TT.MM., 10:00 Uhr</dd>
+</div>
+      <!--v-if-->
+    </dl>
+</div>
+</section>"
+`;
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 3`] = `
+"<section data-v-bb45b831="" class="section">
+  <div data-v-bb45b831="" class="wrap res">
+    <h1 data-v-bb45b831="" class="t-h1">Dieses Ergebnis können wir nicht anzeigen.</h1><!-- The badge follows the sentence; it never sits above the H1 as an eyebrow. -->
+    <!--v-if-->
+    <p data-v-bb45b831="" class="t-body res__body">Ein Ergebnis-Link gilt zwölf Monate, danach löschen wir das Ergebnis mit deinen Angaben. Prüf, ob der Link vollständig ist, oder starte eine neue Prüfung – sie zeigt dir den aktuellen Stand.</p><!-- The answer as it was issued, every sentence of it: nothing is folded on a page meant to be printed. -->
+    <!--v-if-->
+    <div data-v-bb45b831="" class="res__actions"><a data-v-bb45b831="" href="/rimify-check" data-inertia="link" class="btn btn--primary">Neue Prüfung starten</a>
+      <!--v-if-->
+      <!--v-if-->
+</div><!-- Labels as labels, the values in full ink: the micro size is for legal text and captions (DIRECTION §3). -->
+    <dl data-v-bb45b831="" class="res__meta">
+      <div data-v-bb45b831="">
+        <dt data-v-bb45b831="" class="label">Ergebnis-Nummer</dt>
+        <dd data-v-bb45b831="" class="data">abc123</dd>
+</div>
+      <!--v-if-->
+      <!--v-if-->
+    </dl>
+</div>
+</section>"
+`;

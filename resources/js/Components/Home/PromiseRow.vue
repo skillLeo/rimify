@@ -8,6 +8,10 @@
 import Icon from '../Ui/Icon.vue'
 import { isIconName, type IconName } from '../../icons'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 defineProps<{ promises: { title: string; text: string; icon: string }[] }>()
 
 /* The icon name is content; a name the set does not know falls back to the plain check. */
@@ -18,7 +22,7 @@ function iconOf(name: string): IconName {
 
 <template>
     <section id="h3" class="promises" data-section="H3" aria-labelledby="h3-heading">
-        <h2 id="h3-heading" class="visually-hidden">Was wir zusagen</h2>
+        <h2 id="h3-heading" class="visually-hidden">{{ tx('startseite.was-wir-zusagen') }}</h2>
         <div class="container">
             <ul class="grid promises__list">
                 <li v-for="promise in promises" :key="promise.title" class="promise">

@@ -14,6 +14,10 @@ import { useOcr } from '../../composables/useOcr'
 import { useShared } from '../../composables/useShared'
 import { cleanHsn, cleanTsn, isHsn, isTsn, parseKeyNumbers } from '../../lib/fahrzeugschein'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 /*
  * A photo already taken — the phone panel's camera button takes it before this sheet opens — is read at once, never
  * asked for a second time (Human QA 28.10.2026, HQ-11). The desktop's tab passes none and offers its own picker.
@@ -141,28 +145,28 @@ function onTsn(event: Event): void {
                 @click="pick"
             >
                 <Icon name="camera" :size="20" />
-                Fahrzeugschein scannen
+                {{ tx('startseite.fahrzeugschein-scannen') }}
             </button>
 
             <p :id="`${id}-how`" class="small quiet scan__how">{{ how }}</p>
 
             <p class="small quiet scan__privacy">
-                Die Erkennung läuft auf deinem Gerät. Das Foto wird nicht hochgeladen.
+                {{ tx('startseite.die-erkennung-laeuft-auf-deinem') }}
             </p>
 
-            <p v-if="phase === 'busy'" class="small muted scan__status" role="status">Erkennung läuft …</p>
+            <p v-if="phase === 'busy'" class="small muted scan__status" role="status">{{ tx('startseite.erkennung-laeuft') }}</p>
 
             <p v-if="phase === 'failed'" class="notice scan__failed" role="alert">
-                Wir konnten HSN und TSN nicht lesen. Trag sie bitte von Hand ein.
+                {{ tx('startseite.wir-konnten-hsn-und-tsn') }}
             </p>
         </template>
 
         <div v-else class="scan__confirm">
-            <p class="label">Stimmt das?</p>
+            <p class="label">{{ tx('startseite.stimmt-das') }}</p>
 
             <div class="scan__keys">
                 <div class="form-field">
-                    <label class="form-field__label" :for="`${id}-hsn`">HSN (Feld 2.1)</label>
+                    <label class="form-field__label" :for="`${id}-hsn`">{{ tx('startseite.hsn-feld-2-1') }}</label>
                     <input
                         :id="`${id}-hsn`"
                         ref="hsnField"
@@ -177,7 +181,7 @@ function onTsn(event: Event): void {
                     />
                 </div>
                 <div class="form-field">
-                    <label class="form-field__label" :for="`${id}-tsn`">TSN (Feld 2.2)</label>
+                    <label class="form-field__label" :for="`${id}-tsn`">{{ tx('startseite.tsn-feld-2-2') }}</label>
                     <input
                         :id="`${id}-tsn`"
                         class="input input--code"
@@ -199,9 +203,9 @@ function onTsn(event: Event): void {
                     :disabled="!isHsn(hsn) || !isTsn(tsn)"
                     @click="confirm"
                 >
-                    Übernehmen
+                    {{ tx('startseite.uebernehmen') }}
                 </button>
-                <button class="link small" type="button" @click="reset">Noch einmal scannen</button>
+                <button class="link small" type="button" @click="reset">{{ tx('startseite.noch-einmal-scannen') }}</button>
             </div>
         </div>
     </div>

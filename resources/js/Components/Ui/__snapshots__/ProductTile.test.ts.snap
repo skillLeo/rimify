@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<article data-v-e8de97ea="" class="tile" data-fallback="true">
+  <div data-v-e8de97ea="" class="tile__media">
+    <!-- Until the cut-out exists the drawing stands alone; a caption would make the
+                 missing photograph the tile's message. --><svg data-v-4b8e92e6="" data-v-e8de97ea="" viewBox="0 0 200 200" class="outline" style="width: 60%; height: 60%;" aria-hidden="true" focusable="false">
+      <g data-v-4b8e92e6="" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+        <circle data-v-4b8e92e6="" cx="100" cy="100" r="94"></circle>
+        <circle data-v-4b8e92e6="" cx="100" cy="100" r="82"></circle>
+        <circle data-v-4b8e92e6="" cx="100" cy="100" r="20"></circle>
+        <circle data-v-4b8e92e6="" cx="100" cy="100" r="8"></circle>
+        <path data-v-4b8e92e6="" d="M 92 -16 L 86 -78 M 108 -16 L 114 -78 M 86 -78 L 114 -78" transform="translate(100 100) rotate(0) translate(-100 -100) translate(0 100)"></path>
+        <path data-v-4b8e92e6="" d="M 92 -16 L 86 -78 M 108 -16 L 114 -78 M 86 -78 L 114 -78" transform="translate(100 100) rotate(72) translate(-100 -100) translate(0 100)"></path>
+        <path data-v-4b8e92e6="" d="M 92 -16 L 86 -78 M 108 -16 L 114 -78 M 86 -78 L 114 -78" transform="translate(100 100) rotate(144) translate(-100 -100) translate(0 100)"></path>
+        <path data-v-4b8e92e6="" d="M 92 -16 L 86 -78 M 108 -16 L 114 -78 M 86 -78 L 114 -78" transform="translate(100 100) rotate(216) translate(-100 -100) translate(0 100)"></path>
+        <path data-v-4b8e92e6="" d="M 92 -16 L 86 -78 M 108 -16 L 114 -78 M 86 -78 L 114 -78" transform="translate(100 100) rotate(288) translate(-100 -100) translate(0 100)"></path>
+        <circle data-v-4b8e92e6="" cx="100" cy="66" r="4.5"></circle>
+        <circle data-v-4b8e92e6="" cx="132.33592155403522" cy="89.4934221912518" r="4.5"></circle>
+        <circle data-v-4b8e92e6="" cx="119.98469857794409" cy="127.5065778087482" r="4.5"></circle>
+        <circle data-v-4b8e92e6="" cx="80.01530142205591" cy="127.5065778087482" r="4.5"></circle>
+        <circle data-v-4b8e92e6="" cx="67.66407844596478" cy="89.49342219125178" r="4.5"></circle>
+      </g>
+    </svg><!-- After the v-if/v-else pair, never between: there it would take the v-else. -->
+    <!--v-if-->
+    <!--v-if-->
+</div>
+  <!-- Names and sizes are never translated: a page translator turns a brand into a word and
+             "19 Zoll" into "19 Customs". The sentence for assistive technology stays German, so it
+             opts back in. --><span data-v-e8de97ea="" class="tile__brand" translate="no">Demo</span>
+  <h3 data-v-e8de97ea="" class="tile__title"><span data-v-e8de97ea="" class="tile__name" translate="no">Zehnspeiche Z-01</span></h3>
+  <!-- Stars typed in the admin, under the name with the shop's sentence beside them (#19, D-345) — never without it,
+             never a buyer's review. One line in the source, so the spaces between the parts stay. -->
+  <!--v-if--><span data-v-e8de97ea="" class="tile__meta"><span data-v-e8de97ea="" class="tile__finish" translate="no">Platinum Silber</span><span data-v-e8de97ea="" class="tile__sep" aria-hidden="true"> · </span><span data-v-e8de97ea="" class="tile__sizes num" translate="no">18 · 19 · 20 Zoll<!--v-if--></span></span>
+  <!--v-if-->
+  <!-- The set is the only thing on sale here: its price, never one rim's. -->
+  <p data-v-e8de97ea="" class="tile__price">ab <span data-v-1e5d12ad="" class="value" translate="no">172,25 €</span> <small data-v-e8de97ea="">pro Felge</small></p><span data-v-e8de97ea="" class="tile__legal">inkl. MwSt., zzgl. Versandkosten</span>
+  <!--v-if-->
+  <!-- Never one blended list: what depends on the size is said per size on the product page. -->
+  <!--v-if-->
+  <!--v-if-->
+  <!--v-if-->
+  <!--v-if-->
+  <div data-v-e8de97ea="" class="tile__actions"><a data-v-e8de97ea="" href="/felgen/demo-zehnspeiche-z-01?ausfuehrung=2" class="tile__cta btn btn--primary btn--sm" aria-label="Demo Zehnspeiche Z-01 Platinum Silber: Details ansehen" prefetch="">Details ansehen</a>
+    <!--v-if-->
+</div>
+</article>"
+`;

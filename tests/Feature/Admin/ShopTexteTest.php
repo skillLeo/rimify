@@ -31,11 +31,11 @@ function textsAdmin(string $role = 'super-admin'): AdminUser
     return AdminUser::query()->where('email', $role.'@rimify.test')->firstOrFail();
 }
 
-it('lists the RIMIFY-Check’s eight texts with their defaults, to a reader of Inhalte, and to nobody else', function (): void {
+it('lists the RIMIFY-Check’s nine texts with their defaults, to a reader of Inhalte, and to nobody else', function (): void {
     test()->actingAs(textsAdmin(), 'admin')->get('/admin/texte')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
         ->component('Admin/Texte/Index')
         ->where('groups.0.page', 'RIMIFY-Check')
-        ->has('groups.0.texts', 8)
+        ->has('groups.0.texts', 9)
         ->where('groups.0.texts.0.key', 'check.freigegeben.titel')
         ->where('groups.0.texts.0.default', 'Freigegeben für {fahrzeug}')
         ->where('groups.0.texts.0.own', null)
@@ -54,6 +54,7 @@ it('says what it said before while nobody changed a word', function (): void {
         'offen.satz' => '',
         'nicht.titel' => 'Nicht freigegeben für {fahrzeug}',
         'nicht.satz' => '',
+        'reifen.hinweis' => 'Für einige Reifengrößen gelten Auflagen – siehe unten.',
     ]);
 });
 

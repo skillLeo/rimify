@@ -31,6 +31,10 @@ import { useCompare, type CompareEntry } from '../../stores/compare'
 import type { CompareItem, ConfigVerdict, VergleichProps } from '../../types/pages'
 import { compareKeyOf } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_VERGLEICH from '../../../texts/shop/vergleich.json'
+
+const tx = useShopText(TEXTS_VERGLEICH)
 const props = withDefaults(defineProps<VergleichProps & { phone?: boolean }>(), { phone: false })
 
 const shared = useShared()
@@ -348,25 +352,24 @@ onBeforeUnmount(() => {
             <div class="compare-head__copy">
                 <h1 id="vergleich-title" ref="heading" class="h1" tabindex="-1">
                     {{ title }}
-                    <span v-if="demo" class="badge demo-note">Demodaten</span>
+                    <span v-if="demo" class="badge demo-note">{{ tx('vergleich.demodaten') }}</span>
                 </h1>
                 <div v-if="count > 0" class="compare-head__meta">
-                    <span class="small num muted">{{ count }} von {{ cap }} Felgen</span>
-                    <Link href="/felgen" class="link small" prefetch>Weitere Felgen hinzufügen</Link>
+                    <span class="small num muted">{{ tx('vergleich.anzahl-von-hoechstzahl-felgen', { anzahl: count, hoechstzahl: cap }) }}</span>
+                    <Link href="/felgen" class="link small" prefetch>{{ tx('vergleich.weitere-felgen-hinzufuegen') }}</Link>
                 </div>
-                <p v-if="demo" class="micro quiet">Beispielsortiment – Preise und Bestände sind Beispielwerte.</p>
+                <p v-if="demo" class="micro quiet">{{ tx('vergleich.beispielsortiment-preise-und-bestaende') }}</p>
             </div>
 
             <label v-if="count > 0" class="check compare-head__toggle">
                 <input v-model="diff" type="checkbox" aria-controls="vergleich-tabelle" />
-                Unterschiede hervorheben
-            </label>
+                {{ tx('vergleich.unterschiede-hervorheben') + ' ' }}</label>
         </header>
 
         <!-- Empty: the situation named, and the way forward. -->
         <div v-if="count === 0" class="empty">
-            <p class="empty__title">Noch keine Felgen im Vergleich.</p>
-            <p class="empty__text">Setz auf einer Felge das Häkchen „Vergleichen“ – bis zu vier Felgen nebeneinander.</p>
+            <p class="empty__title">{{ tx('vergleich.noch-keine-felgen-im-vergleich') }}</p>
+            <p class="empty__text">{{ tx('vergleich.setz-auf-einer-felge-das') }}</p>
             <Link href="/felgen" class="btn btn--secondary" prefetch>{{ listingLabel }}</Link>
         </div>
 
@@ -385,8 +388,8 @@ onBeforeUnmount(() => {
             <div v-if="count === 1" class="notice compare-notice" :class="{ 'compare-table': missing === 0 }">
                 <Icon name="info" :size="20" />
                 <p>
-                    Füge eine zweite Felge hinzu, um zu vergleichen.
-                    <Link href="/felgen" class="link" prefetch>Felgen ansehen</Link>
+                    {{ tx('vergleich.fuege-eine-zweite-felge-hinzu') }}
+                    <Link href="/felgen" class="link" prefetch>{{ tx('vergleich.felgen-ansehen') }}</Link>
                 </p>
             </div>
 
@@ -412,8 +415,8 @@ onBeforeUnmount(() => {
                         <span class="small quiet" translate="no">{{ item.brandName }}</span>
                         <span class="h4" translate="no">{{ item.modelName }}</span>
                         <span class="small muted" translate="no">{{ item.finishName }}</span>
-                        <span v-if="item.fitment?.setPrice" class="body num compare__price" data-only-set><ValueText :text="item.fitment.setPrice" whole /> für 4 Felgen, nur als Kompletträder</span>
-                        <span v-else class="body num compare__price">ab <ValueText :text="perWheel(item)" whole /> pro Felge</span>
+                        <span v-if="item.fitment?.setPrice" class="body num compare__price" data-only-set><ValueText :text="item.fitment.setPrice" whole /> {{ tx('vergleich.fuer-4-felgen-nur-als') }}</span>
+                        <span v-else class="body num compare__price">ab <ValueText :text="perWheel(item)" whole /> {{ tx('vergleich.pro-felge') }}</span>
                         <span class="micro quiet">{{ terms.note }}</span>
                         <VerdictBadge v-if="vehicle && item.verdict" :status="item.verdict.status" :notes-only="item.verdict.notesOnly === true" class="compare__badge" />
                         <button class="icon-btn compare__remove" type="button" :aria-label="`${item.brandName} ${item.modelName} aus dem Vergleich entfernen`" @click="remove(item, i)">
@@ -424,7 +427,7 @@ onBeforeUnmount(() => {
 
                 <!-- The stick row: sticky under the header, it names the columns. -->
                 <div class="compare__row compare__stick" role="row">
-                    <div class="compare__label" role="columnheader"><span class="label">Felge</span></div>
+                    <div class="compare__label" role="columnheader"><span class="label">{{ tx('vergleich.felge') }}</span></div>
                     <div v-for="item in items" :id="columnId(item)" :key="compareKeyOf(item)" class="compare__cell" role="columnheader">
                         <span class="compare__img">
                             <Picture v-if="item.image" :image="item.image" alt="" sizes="48px" />
@@ -478,18 +481,18 @@ onBeforeUnmount(() => {
                     <div v-for="item in items" :key="compareKeyOf(item)" class="compare__cell" role="cell">
                         <template v-if="item.buy.kind === 'basket'">
                             <form class="compare__buy" @submit.prevent="addToBasket(item.buy.configId)">
-                                <button class="btn btn--primary btn--block" type="submit" :aria-busy="adding === item.buy.configId ? 'true' : undefined">In den Warenkorb</button>
+                                <button class="btn btn--primary btn--block" type="submit" :aria-busy="adding === item.buy.configId ? 'true' : undefined">{{ tx('vergleich.in-den-warenkorb') }}</button>
                             </form>
                             <!-- The size label is several figures joined by separators: each one
                                  is marked and held together, the line still breaks between them. -->
-                            <span class="small muted"><ValueText :text="item.buy.sizeLabel" /> · für {{ vehicle?.short }}</span>
+                            <span class="small muted"><ValueText :text="item.buy.sizeLabel" /> {{ tx('vergleich.fuer-fahrzeug', { fahrzeug: vehicle?.short }) }}</span>
                         </template>
                         <template v-else-if="item.buy.kind === 'choose'">
                             <Link :href="item.buy.href" class="btn btn--secondary btn--block">{{ item.buy.set ? 'Satz ansehen' : 'Größe wählen' }}</Link>
                         </template>
                         <template v-else>
                             <span class="small muted">Nicht freigegeben für {{ vehicle?.short }}</span>
-                            <Link :href="`/felgen/${item.slug}?ausfuehrung=${item.finishId}`" class="link">Details ansehen</Link>
+                            <Link :href="`/felgen/${item.slug}?ausfuehrung=${item.finishId}`" class="link">{{ tx('vergleich.details-ansehen') }}</Link>
                         </template>
                     </div>
                 </div>

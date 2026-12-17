@@ -11,6 +11,10 @@ import AppLayout from '../../Layouts/AppLayout.vue'
 import Icon from '../../Components/Ui/Icon.vue'
 import { useShared } from '../../composables/useShared'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_RATGEBER from '../../../texts/shop/ratgeber.json'
+
+const tx = useShopText(TEXTS_RATGEBER)
 defineOptions({ layout: AppLayout })
 
 defineProps<{
@@ -25,7 +29,7 @@ const canonical = computed(() => (typeof shared.value.canonical === 'string' ? s
 
 <template>
     <Head>
-        <title>Blog</title>
+        <title>{{ tx('ratgeber.blog') }}</title>
         <meta name="description" :content="DESCRIPTION">
         <meta property="og:type" content="website" head-key="og:type">
         <meta property="og:site_name" content="RIMIFY" head-key="og:site_name">
@@ -37,7 +41,7 @@ const canonical = computed(() => (typeof shared.value.canonical === 'string' ? s
 
     <section class="container blog" aria-labelledby="blog-title">
         <header class="blog__head">
-            <h1 id="blog-title" class="h1 blog__title">Blog</h1>
+            <h1 id="blog-title" class="h1 blog__title">{{ tx('ratgeber.blog') }}</h1>
             <p class="body-l blog__lead">Artikel rund um Felge, Reifen und Gutachten.</p>
         </header>
 
@@ -49,11 +53,11 @@ const canonical = computed(() => (typeof shared.value.canonical === 'string' ? s
                 <p v-if="article.teaser" class="blog__teaser">{{ article.teaser }}</p>
                 <p class="small muted num blog__meta">
                     <Icon name="clock" :size="16" />
-                    {{ article.minutes }} Min. Lesezeit<template v-if="article.date"> · {{ article.date }}</template>
+                    {{ tx('ratgeber.minuten-min-lesezeit', { minuten: article.minutes }) }}<template v-if="article.date"> · {{ article.date }}</template>
                 </p>
             </li>
         </ol>
-        <p v-else class="muted">Noch ist kein Artikel veröffentlicht.</p>
+        <p v-else class="muted">{{ tx('ratgeber.noch-ist-kein-artikel-veroeffentlicht') }}</p>
     </section>
 </template>
 

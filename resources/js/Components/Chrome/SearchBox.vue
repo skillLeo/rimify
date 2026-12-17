@@ -13,6 +13,10 @@ import Icon from '../Ui/Icon.vue'
 import { readRecent, remember, useSearch, type SearchItem } from '../../composables/useSearch'
 import { useShell } from '../../composables/useShell'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 const shell = useShell()
 const search = useSearch()
 
@@ -163,7 +167,7 @@ function useSuggestion(): void {
                 aria-controls="sbox-list"
                 :aria-expanded="listVisible"
                 :aria-activedescendant="activeId"
-                placeholder="Felge, Marke oder Größe"
+                :placeholder="tx('kopf.felge-marke-oder-groesse')"
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
@@ -201,7 +205,7 @@ function useSuggestion(): void {
             </template>
 
             <template v-if="showRecent">
-                <p class="menu__label" role="presentation">Zuletzt gesucht</p>
+                <p class="menu__label" role="presentation">{{ tx('kopf.zuletzt-gesucht') }}</p>
                 <button v-for="term in recent" :key="term" class="menu__item" type="button" tabindex="-1" @click="query = term">
                     <Icon name="clock" :size="20" />
                     {{ term }}
@@ -209,13 +213,13 @@ function useSuggestion(): void {
             </template>
 
             <p v-if="empty" class="sbox__empty">
-                Nichts gefunden für „{{ query.trim() }}“.
+                {{ tx('kopf.nichts-gefunden-fuer-suchbegriff', { suchbegriff: query.trim() }) }}
                 <button v-if="search.result.value?.suggestion" class="link" type="button" @click="useSuggestion">
-                    Meintest du „{{ search.result.value?.suggestion }}“?
+                    {{ tx('kopf.meintest-du-vorschlag-2', { vorschlag: search.result.value?.suggestion }) }}
                 </button>
-                <template v-else>Versuch es mit einer Marke oder einer Größe, zum Beispiel „19 Zoll“ oder „8,5J“.</template>
+                <template v-else>{{ tx('kopf.versuch-es-mit-einer-marke') }}</template>
             </p>
-            <p v-if="search.failed.value" class="sbox__empty">Die Suche ist gerade nicht erreichbar.</p>
+            <p v-if="search.failed.value" class="sbox__empty">{{ tx('kopf.die-suche-ist-gerade-nicht-2') }}</p>
         </div>
     </form>
 </template>

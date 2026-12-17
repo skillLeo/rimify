@@ -10,6 +10,7 @@ use App\Http\Requests\Storefront\KomplettradRequest;
 use App\Models\WheelConfig;
 use App\Services\Admin\Catalogue\TyreModels;
 use App\Services\Commerce\KomplettradPricer;
+use App\Services\Content\ShopTexts;
 use App\Services\Storefront\Basket;
 use App\Support\LinePrice;
 use App\Support\Money;
@@ -34,6 +35,7 @@ class KomplettradController extends Controller
         private readonly TyreModels $models,
         private readonly KomplettradPricer $pricer,
         private readonly Basket $basket,
+        private readonly ShopTexts $texts,
     ) {}
 
     public function show(KomplettradRequest $request): Response|RedirectResponse
@@ -97,7 +99,10 @@ class KomplettradController extends Controller
             'config' => $row,
             'options' => $options,
             'inBasket' => $held,
-            'photos' => (object) $this->models->photosOf(self::tyreIds($row)),
+            // The tyre step's rows (D-532): built, filtered and paged on the server from the address — alone on a partial reload.
+            'achsen' => fn (): array => $this->tyreStep($request, $config, $rear),
+            // The admin's words for the RIMIFY-Check in the tyre step (Inhalte › Texte, D-528): the product page's own.
+            'checkTexts' => fn (): array => $this->texts->group('check.'),
             // Null while nobody has named a fee (D-032): the page says so, never a guessed figure.
             'mounting' => $mounting === null ? null : [
                 'each' => Money::fromMinor($mounting, is_string($currency) ? $currency : 'EUR')->format(),
@@ -110,28 +115,21 @@ class KomplettradController extends Controller
     }
 
     /**
-     * Every tyre the row offers.
+     * The tyre step's rows with the photographs of the tyres on them, by their models — a tyre without one shows the neutral outline.
      *
-     * @param  array<string, mixed>  $row
-     * @return list<int>
+     * @return array<string, mixed>
      */
-    private static function tyreIds(array $row): array
+    private function tyreStep(KomplettradRequest $request, WheelConfig $config, ?WheelConfig $rear): array
     {
+        $step = $this->felgen->tyreStep($request, $config, $rear, $request->tyreStep());
         $ids = [];
-        $offer = is_array($row['komplettrad'] ?? null) ? $row['komplettrad'] : [];
-        $mixed = is_array($row['mischbereifung'] ?? null) ? $row['mischbereifung'] : [];
 
-        foreach ($offer['tyres'] ?? [] as $tyre) {
-            $ids[] = (int) $tyre['id'];
-        }
-
-        foreach ([...($offer['combinations'] ?? []), ...($mixed['pairs'] ?? [])] as $pair) {
-            foreach ($pair['sets'] ?? [] as $set) {
-                $ids[] = (int) $set['frontTyreId'];
-                $ids[] = (int) $set['rearTyreId'];
+        foreach ($step['rows'] as $row) {
+            foreach ([...$row['tyres'], ...($row['chosen'] === null ? [] : [$row['chosen']])] as $tyre) {
+                $ids[] = (int) $tyre['id'];
             }
         }
 
-        return array_values(array_unique($ids));
+        return [...$step, 'photos' => (object) $this->models->photosOf(array_values(array_unique($ids)))];
     }
 }

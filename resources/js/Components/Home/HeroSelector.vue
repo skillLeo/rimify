@@ -23,6 +23,10 @@ import { formatNumber } from '../../lib/num'
 import type { HomeSelector } from '../../types/pages'
 import type { SharedProps } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = defineProps<{
     selector: HomeSelector
 }>()
@@ -76,14 +80,14 @@ function remove(): void {
 <template>
     <!-- With a vehicle: the panel names it and leads on. No selector fields. -->
     <div v-if="vehicle" class="sel sel--vehicle">
-        <p class="label">Dein Fahrzeug</p>
+        <p class="label">{{ tx('startseite.dein-fahrzeug') }}</p>
         <p class="h3 sel__vehicle">{{ vehicle.label }}</p>
         <!-- Feld K first where it is what tells the car apart; the unknown build window then says nothing. -->
         <p class="small num muted">{{ vehicle.approval ?? `${vehicle.keyNumbers} · ${vehicle.buildWindow}` }}</p>
 
         <p class="small num muted sel__count" aria-live="polite">
             <Skeleton v-if="count.loading.value" width="60%" height="var(--lh-small)" />
-            <template v-else-if="count.failed.value">Die Anzahl lässt sich gerade nicht laden.</template>
+            <template v-else-if="count.failed.value">{{ tx('startseite.die-anzahl-laesst-sich-gerade') }}</template>
             <template v-else-if="counted && counted.count > 0">
                 <strong class="sel__n">{{ formatNumber(counted.count) }}</strong> {{ counted.count === 1 ? 'Felge' : 'Felgen' }} mit Gutachten für {{ vehicle.label }}
             </template>
@@ -96,12 +100,12 @@ function remove(): void {
         </Link>
 
         <div class="sel__vehicle-links">
-            <Link href="/felgen-suchen" class="link">Fahrzeug ändern</Link>
-            <button class="link" type="button" @click="remove">Fahrzeug entfernen</button>
+            <Link href="/felgen-suchen" class="link">{{ tx('startseite.fahrzeug-aendern') }}</Link>
+            <button class="link" type="button" @click="remove">{{ tx('startseite.fahrzeug-entfernen') }}</button>
         </div>
 
         <div v-if="garage.length" class="sel__garage">
-            <p class="label">Zuletzt gewählt:</p>
+            <p class="label">{{ tx('startseite.zuletzt-gewaehlt') }}</p>
             <div class="chip-row">
                 <button v-for="g in garage" :key="g.id" class="chip" type="button" :disabled="pending" :aria-label="g.range ? `${g.label} · ${g.range}` : g.label" @click="choose(g.id)">
                     {{ g.short }}<span v-if="g.range" class="sel__chip-range num"> · {{ g.range }}</span>
@@ -127,7 +131,7 @@ function remove(): void {
         />
 
         <div v-if="garage.length" class="sel__garage">
-            <p class="label">Zuletzt gewählt:</p>
+            <p class="label">{{ tx('startseite.zuletzt-gewaehlt') }}</p>
             <div class="chip-row">
                 <button v-for="g in garage" :key="g.id" class="chip" type="button" :disabled="pending" :aria-label="g.range ? `${g.label} · ${g.range}` : g.label" @click="choose(g.id)">
                     {{ g.short }}<span v-if="g.range" class="sel__chip-range num"> · {{ g.range }}</span>

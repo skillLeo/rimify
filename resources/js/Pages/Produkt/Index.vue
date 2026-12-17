@@ -54,6 +54,10 @@ import { useVehicleChangeHref } from '../../lib/vehicleChange'
 import type { ProduktConfig, ProduktProps } from '../../types/pages'
 import { setSummary } from '../Komplettrad/komplettradFlow'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_PRODUKT from '../../../texts/shop/produkt.json'
+
+const tx = useShopText(TEXTS_PRODUKT)
 defineOptions({ layout: AppLayout })
 
 /** The load rating per wheel travels with each configuration; null where none is verified. */
@@ -673,9 +677,9 @@ claimBottomEdge(() => stickyShown.value)
     <section class="section-dense pdp-page">
         <div class="wrap">
             <nav class="pdp__crumbs t-small" aria-label="Brotkrumen">
-                <Link href="/">Startseite</Link>
+                <Link href="/">{{ tx('produkt.startseite') }}</Link>
                 <span aria-hidden="true">/</span>
-                <Link href="/felgen">Felgen</Link>
+                <Link href="/felgen">{{ tx('produkt.felgen') }}</Link>
                 <span aria-hidden="true">/</span>
                 <span aria-current="page" translate="no">{{ product.brandName }} {{ product.modelName }}</span>
             </nav>
@@ -771,7 +775,7 @@ claimBottomEdge(() => stickyShown.value)
                          words: a page translator would turn them into English. -->
                     <h1 class="t-h1" translate="no">{{ product.brandName }} {{ product.modelName }}</h1>
                     <!-- One line under the name (D-493): „Felge DB8GT2-8518“ — only where the name does not hold it already (D-298). -->
-                    <p v-if="designationApart" class="data pdp__type">Felge <ValueText :text="product.typeDesignation ?? ''" whole /></p>
+                    <p v-if="designationApart" class="data pdp__type">{{ tx('produkt.felge') }} <ValueText :text="product.typeDesignation ?? ''" whole /></p>
                     <!-- Stars typed in the admin (#19, D-344, D-345), only ever beside the shop's sentence about them: no
                          link, for there are no reviews here to lead to, and never called a checked purchase.
                          Otherwise the buyers' stars, computed from their reviews alone (D-103), leading to them; until
@@ -788,7 +792,7 @@ claimBottomEdge(() => stickyShown.value)
 
                     <div class="pdp__block">
                         <!-- The colour's name stands on its button; the label says what the buttons are (D-493). -->
-                        <span class="label">Farbe</span>
+                        <span class="label">{{ tx('produkt.farbe') }}</span>
                         <div class="pdp__swatches">
                             <button
                                 v-for="item in finishes"
@@ -807,7 +811,7 @@ claimBottomEdge(() => stickyShown.value)
                             </button>
                         </div>
                         <!-- Never a swap in silence: what the person chose, and what stands there instead. -->
-                        <p v-if="config.colourLacks.value && selected" class="t-small pdp__colour-note" role="status">In <span translate="no">{{ finish?.name }}</span> führen wir <ValueText :text="config.colourLacks.value.fullLabel" /> nicht. Du siehst stattdessen <ValueText :text="selected.fullLabel" />.</p>
+                        <p v-if="config.colourLacks.value && selected" class="t-small pdp__colour-note" role="status">In <span translate="no">{{ finish?.name }}</span> führen wir <ValueText :text="config.colourLacks.value.fullLabel" /> {{ tx('produkt.nicht-du-siehst-stattdessen') }} <ValueText :text="selected.fullLabel" />.</p>
                     </div>
 
                     <!-- A1 (D-509), behind the D6 switch: one dropdown for every dimension or combination; off, the chips and tiles below. -->
@@ -818,12 +822,12 @@ claimBottomEdge(() => stickyShown.value)
                             <Icon name="car" :size="20" />
                             <span>Wähle dein Fahrzeug, dann zeigen wir nur die Ausführungen, die dafür freigegeben sind.</span>
                         </p>
-                        <p v-if="selected && !chosenSet" class="t-small quiet pdp__chosen">Gewählt: <ValueText :text="selected.fullLabel" /></p>
+                        <p v-if="selected && !chosenSet" class="t-small quiet pdp__chosen">{{ tx('produkt.gewaehlt') }} <ValueText :text="selected.fullLabel" /></p>
                     </div>
                     <template v-else>
                         <!-- `#groessen`: where the compare page's "Größe wählen" lands. -->
                         <div id="groessen" class="pdp__block">
-                            <span class="label">Durchmesser (<span translate="no">Zoll</span>)</span>
+                            <span class="label">Durchmesser (<span translate="no">{{ tx('produkt.zoll') }}</span>)</span>
                             <div class="chip-row pdp__chips">
                                 <button
                                     v-for="size in config.sizes.value"
@@ -853,7 +857,7 @@ claimBottomEdge(() => stickyShown.value)
 
                         <!-- Two versions a paper names for the car, front and rear (the client's fourth change): one thing to buy, two and two, each at its own price. -->
                         <div v-if="config.setsHere.value.length" class="pdp__block pdp__sets" data-wheel-sets>
-                            <span id="pdp-sets-label" class="label">Satz, vorne und hinten verschieden</span>
+                            <span id="pdp-sets-label" class="label">{{ tx('produkt.satz-vorne-und-hinten-verschieden') }}</span>
                             <div class="pdp__versions" role="group" aria-labelledby="pdp-sets-label">
                                 <button
                                     v-for="item in config.setsHere.value"
@@ -866,7 +870,7 @@ claimBottomEdge(() => stickyShown.value)
                                 >
                                     <span class="pdp__version-spec" translate="no"><span v-for="axle in item.axles" :key="axle" class="pdp__version-axle">{{ axle }}</span><span class="pdp__version-bolt">{{ item.bolt }}</span></span>
                                     <span class="pdp__version-price" translate="no">{{ item.price }}</span>
-                                    <span v-if="!item.inStock" class="tag tag--unknown pdp__version-tag">Auf Anfrage</span>
+                                    <span v-if="!item.inStock" class="tag tag--unknown pdp__version-tag">{{ tx('produkt.auf-anfrage') }}</span>
                                     <span class="pdp__version-check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                                 </button>
                             </div>
@@ -874,13 +878,13 @@ claimBottomEdge(() => stickyShown.value)
                         </div>
                         <!-- „Nur Felgen“ sells no set (D-529): where the car's papers name one for this colour, the way to it. -->
                         <p v-else-if="setsElsewhere && !axleOnlyHere" class="t-small quiet pdp__note" data-sets-hint>
-                            Vorne und hinten verschiedene Größen gibt es als <button class="link" type="button" @click="mode = 'komplettrad'">Kompletträder</button>.
+                            {{ tx('produkt.vorne-und-hinten-verschiedene-groessen') }} <button class="link" type="button" @click="mode = 'komplettrad'">{{ tx('produkt.komplettraeder') }}</button>.
                         </p>
 
                         <!-- One chip per version of the rim (the Gutachten rework §8, finding 138): width, ET, bolt pattern and
                          price chosen together, so nothing can combine into a wheel that does not exist. -->
                         <div v-if="config.variants.value.length" class="pdp__block pdp__variants">
-                            <span id="pdp-variants-label" class="label">Ausführung</span>
+                            <span id="pdp-variants-label" class="label">{{ tx('produkt.ausfuehrung') }}</span>
                             <div v-if="config.versions.value.length" class="pdp__versions" role="group" aria-labelledby="pdp-variants-label">
                                 <button
                                     v-for="version in config.versions.value"
@@ -894,7 +898,7 @@ claimBottomEdge(() => stickyShown.value)
                                 >
                                     <span class="pdp__version-spec" translate="no">{{ version.label }}</span>
                                     <span class="pdp__version-price" translate="no">{{ version.config.price }}</span>
-                                    <span v-if="!version.config.inStock" class="tag tag--unknown pdp__version-tag">Auf Anfrage</span>
+                                    <span v-if="!version.config.inStock" class="tag tag--unknown pdp__version-tag">{{ tx('produkt.auf-anfrage') }}</span>
                                     <span v-if="version.unconfirmed" class="tag tag--unknown pdp__version-tag">Noch nicht bestätigt</span>
                                     <span class="pdp__version-check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                                 </button>
@@ -929,13 +933,13 @@ claimBottomEdge(() => stickyShown.value)
                                 </span>
                             </div>
 
-                            <p v-if="selected && !chosenSet" class="t-small quiet pdp__chosen">Gewählt: <ValueText :text="selected.fullLabel" /></p>
+                            <p v-if="selected && !chosenSet" class="t-small quiet pdp__chosen">{{ tx('produkt.gewaehlt') }} <ValueText :text="selected.fullLabel" /></p>
                         </div>
                     </template>
 
                     <div v-if="chosenSet" class="t-small quiet pdp__chosen pdp__chosen--set" data-set-chosen>
-                        <p>Vorne: <ValueText :text="chosenSet.frontFull" /></p>
-                        <p>Hinten: <ValueText :text="chosenSet.rearFull" /></p>
+                        <p>{{ tx('produkt.vorne') }} <ValueText :text="chosenSet.frontFull" /></p>
+                        <p>{{ tx('produkt.hinten') }} <ValueText :text="chosenSet.rearFull" /></p>
                     </div>
 
                     <!-- Nur Felgen or Komplettrad (#18): switching keeps the finish, the size, the amount and the tyre. -->
@@ -951,13 +955,13 @@ claimBottomEdge(() => stickyShown.value)
                             <div>
                                 <p class="price price--lg pdp__total" translate="no">{{ shownPrice }}</p>
                                 <p class="price-note pdp__each">{{ shownNote }}</p>
-                                <p v-if="isSet && selected?.komplettrad?.priceOpen" class="price-note">Ohne Montage und Auswuchten – der Preis dafür steht noch nicht fest.</p>
+                                <p v-if="isSet && selected?.komplettrad?.priceOpen" class="price-note">{{ tx('produkt.ohne-montage-und-auswuchten') }}</p>
                             </div>
                             <AmountStepper
                                 v-if="!isSet && selected && amountPrice && !chosenSet"
                                 v-model="amount"
                                 class="pdp__amount"
-                                label="Anzahl"
+                                :label="tx('produkt.anzahl')"
                                 :min="1"
                                 :max="maxAmount"
                                 :disabled="!canBuy"
@@ -968,12 +972,11 @@ claimBottomEdge(() => stickyShown.value)
                         <span class="tag pdp__stock" :class="stockTone">{{ stockLabel }}</span>
                         <p v-if="unavailableHint" id="pdp-unavailable" class="t-small pdp__unavailable">{{ unavailableHint }}</p>
                         <p v-if="demo" class="t-small pdp__demo">
-                            Beispielsortiment: Diese Felge kannst du dir ansehen und in den Warenkorb
-                            legen, bestellen kannst du sie noch nicht.
+                            {{ tx('produkt.beispielsortiment-diese-felge-kannst-du') }}
                         </p>
                         <!-- The acceptance set (rimify:demo --abnahme): demo data, ordered with the test payment only. -->
                         <p v-else-if="acceptance" class="t-small pdp__demo">
-                            Demodaten zum Ausprobieren: Bestellen geht hier nur mit der Testzahlung, verschickt wird nichts.
+                            {{ tx('produkt.demodaten-zum-ausprobieren-bestellen-geh') }}
                         </p>
                     </div>
 
@@ -985,11 +988,11 @@ claimBottomEdge(() => stickyShown.value)
                             class="btn btn--primary btn--block btn--lg pdp__enquiry"
                             :aria-describedby="unavailableHint ? 'pdp-unavailable' : undefined"
                         >
-                            Anfrage
+                            {{ ' ' + tx('produkt.anfrage') + ' ' }}
                         </Link>
                         <!-- The Komplettrad's way on: its steps, from this size. -->
                         <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary btn--block btn--lg pdp__next">
-                            Weiter zum Komplettrad
+                            {{ ' ' + tx('produkt.weiter-zum-komplettrad') }}
                             <Icon name="arrow-right" :size="20" />
                         </Link>
                         <!-- Busy, never disabled, while it sends: a disabled button drops the focus to the page (#16). -->
@@ -1006,7 +1009,7 @@ claimBottomEdge(() => stickyShown.value)
                         </button>
                         <p v-if="axleOnlyHere" class="notice pdp__axle-only" data-axle-only>
                             <Icon name="info" :size="20" />
-                            <span>{{ axleOnlyLine }}<template v-if="setsElsewhere"> Vorne und hinten verschieden gibt es diese Felge als <button class="link" type="button" @click="mode = 'komplettrad'">Kompletträder</button>.</template></span>
+                            <span>{{ axleOnlyLine }}<template v-if="setsElsewhere">{{ ' ' + tx('produkt.vorne-und-hinten-verschieden-gibt') }} <button class="link" type="button" @click="mode = 'komplettrad'">{{ tx('produkt.komplettraeder') }}</button>.</template></span>
                         </p>
                         <p v-if="addError" class="notice notice--bad pdp__add-error" role="alert">
                             <Icon name="warning" :size="20" />
@@ -1028,7 +1031,7 @@ claimBottomEdge(() => stickyShown.value)
                 :ask-href="askAboutTyres"
                 :links-only="plainGreenForSet"
             >
-                <Link v-if="!hasVehicle" :href="carHref" class="btn btn--secondary btn--sm pdp__fit-cta">Fahrzeug wählen</Link>
+                <Link v-if="!hasVehicle" :href="carHref" class="btn btn--secondary btn--sm pdp__fit-cta">{{ tx('produkt.fahrzeug-waehlen') }}</Link>
             </RimifyCheckBox>
 
             <!-- What the Gutachten asks of the car, in full: the box above says the rim's own and links here. -->
@@ -1042,22 +1045,22 @@ claimBottomEdge(() => stickyShown.value)
 
             <!-- Felgendetails: the measured values, mono and right-aligned, for the size chosen above. -->
             <section v-if="selected" class="pdp__specs" aria-labelledby="pdp-specs">
-                <h2 id="pdp-specs" class="t-h2">Felgendetails</h2>
+                <h2 id="pdp-specs" class="t-h2">{{ tx('produkt.felgendetails') }}</h2>
                 <template v-for="view in specViews" :key="view.config.id">
                     <h3 v-if="view.title" class="t-h3 pdp__specs-axle" :data-spec-axle="view.title">{{ view.title }}</h3>
                     <!-- Four figures joined by separators: each is marked and unbreakable on its own,
                          so the line still wraps between them on a phone. -->
-                    <p class="t-small quiet pdp__specs-for">Für <ValueText :text="view.config.fullLabel" /></p>
+                    <p class="t-small quiet pdp__specs-for">{{ tx('produkt.fuer') }} <ValueText :text="view.config.fullLabel" /></p>
 
                     <!-- Every `dd` is a measured value with its unit, a token or a number. The `dt`
                          beside it is the German term and stays translatable. -->
                     <dl class="spec">
                         <div class="spec__row">
-                            <dt>Größe</dt>
+                            <dt>{{ tx('produkt.groesse') }}</dt>
                             <dd class="t-mono" translate="no">{{ view.config.sizeLabel }}</dd>
                         </div>
                         <div class="spec__row">
-                            <dt>Lochkreis</dt>
+                            <dt>{{ tx('produkt.lochkreis') }}</dt>
                             <dd class="t-mono" translate="no">{{ view.config.boltPattern }}</dd>
                         </div>
                         <!-- The bore the document states for the chosen car comes first: it is the
@@ -1074,27 +1077,27 @@ claimBottomEdge(() => stickyShown.value)
                             <dd class="t-mono" translate="no">{{ view.config.centreBore }}</dd>
                         </div>
                         <div class="spec__row">
-                            <dt>Einpresstiefe (ET)</dt>
+                            <dt>{{ tx('produkt.einpresstiefe-et') }}</dt>
                             <dd class="t-mono" translate="no">{{ withUnit(view.config.etMm, 'mm') }}</dd>
                         </div>
                         <div v-if="view.config.hump" class="spec__row">
-                            <dt>Hump</dt>
+                            <dt>{{ tx('produkt.hump') }}</dt>
                             <dd class="t-mono" translate="no">{{ view.config.hump }}</dd>
                         </div>
                         <div v-if="finish" class="spec__row">
-                            <dt>Farbe</dt>
+                            <dt>{{ tx('produkt.farbe') }}</dt>
                             <dd class="t-mono" translate="no">{{ finish.name }}</dd>
                         </div>
                         <div v-if="product.spokes > 0" class="spec__row">
-                            <dt>Speichen</dt>
+                            <dt>{{ tx('produkt.speichen') }}</dt>
                             <dd class="t-mono" translate="no">{{ product.spokes }}</dd>
                         </div>
                         <div v-if="view.weight" class="spec__row">
-                            <dt>Gewicht pro Felge</dt>
+                            <dt>{{ tx('produkt.gewicht-pro-felge') }}</dt>
                             <dd class="t-mono" translate="no">{{ view.weight }}</dd>
                         </div>
                         <div v-if="view.maxLoad" class="spec__row">
-                            <dt>Traglast</dt>
+                            <dt>{{ tx('produkt.traglast') }}</dt>
                             <dd class="t-mono" translate="no">{{ view.maxLoad }}</dd>
                         </div>
                         <div v-if="view.config.kbaNumber" class="spec__row">
@@ -1102,7 +1105,7 @@ claimBottomEdge(() => stickyShown.value)
                             <dd class="t-mono" translate="no">{{ view.config.kbaNumber }}</dd>
                         </div>
                         <div class="spec__row">
-                            <dt>Artikelnummer</dt>
+                            <dt>{{ tx('produkt.artikelnummer') }}</dt>
                             <dd class="t-mono" translate="no">{{ view.config.sku }}</dd>
                         </div>
                     </dl>
@@ -1124,7 +1127,7 @@ claimBottomEdge(() => stickyShown.value)
                 shows reviews to say whether and how it checks them — the sentence under the heading does.
             -->
             <section v-if="reviews.length > 0" id="bewertungen" class="pdp__reviews" aria-labelledby="pdp-reviews">
-                <h2 id="pdp-reviews" class="t-h2">Bewertungen</h2>
+                <h2 id="pdp-reviews" class="t-h2">{{ tx('produkt.bewertungen') }}</h2>
                 <p v-if="product.ratingLabel" class="stars pdp__reviews-sum">
                     <span class="stars__glyph" aria-hidden="true">★</span>
                     <span class="tabular"><ValueText :text="product.ratingLabel" /></span>
@@ -1140,10 +1143,10 @@ claimBottomEdge(() => stickyShown.value)
                             <span class="pdp__review-stars" role="img" :aria-label="starsLabel(review.rating)">
                                 <Icon v-for="n in 5" :key="n" name="star" :size="16" :class="n <= review.rating ? 'pdp__star-on' : 'pdp__star-off'" />
                             </span>
-                            <span class="t-small quiet">Geprüfter Kauf<template v-if="review.at"> · {{ review.at }}</template></span>
+                            <span class="t-small quiet">{{ tx('produkt.gepruefter-kauf') }}<template v-if="review.at"> · {{ review.at }}</template></span>
                         </p>
                         <p v-if="review.body" class="t-body pdp__review-body">{{ review.body }}</p>
-                        <p v-if="review.reply" class="t-small pdp__review-reply"><strong>Antwort von RIMIFY:</strong> {{ review.reply }}</p>
+                        <p v-if="review.reply" class="t-small pdp__review-reply"><strong>{{ tx('produkt.antwort-von-rimify') }}</strong> {{ review.reply }}</p>
                     </li>
                 </ul>
             </section>
@@ -1154,32 +1157,32 @@ claimBottomEdge(() => stickyShown.value)
                 information — entered per brand in Katalog › Marken, never filled in by the shop.
             -->
             <section class="pdp__gpsr" aria-labelledby="pdp-gpsr">
-                <h2 id="pdp-gpsr" class="t-h3">Hersteller und Produktsicherheit</h2>
+                <h2 id="pdp-gpsr" class="t-h3">{{ tx('produkt.hersteller-und-produktsicherheit') }}</h2>
                 <dl v-if="product.manufacturer" class="pdp__gpsr-list">
                     <div class="pdp__gpsr-row">
-                        <dt>Hersteller</dt>
+                        <dt>{{ tx('produkt.hersteller') }}</dt>
                         <dd class="pdp__gpsr-value">{{ product.manufacturer.name }}<br>{{ product.manufacturer.address }}<br><a v-if="webAddress(product.manufacturer.contact)" class="link" :href="webAddress(product.manufacturer.contact) ?? undefined" rel="noopener" target="_blank">{{ product.manufacturer.contact }}</a><span v-else translate="no">{{ product.manufacturer.contact }}</span></dd>
                     </div>
                     <div v-if="product.manufacturer.euResponsible" class="pdp__gpsr-row">
-                        <dt>Verantwortliche Person in der EU</dt>
+                        <dt>{{ tx('produkt.verantwortliche-person-in-der-eu') }}</dt>
                         <dd class="pdp__gpsr-value">
                             {{ product.manufacturer.euResponsible.name }}<template v-if="product.manufacturer.euResponsible.address"><br>{{ product.manufacturer.euResponsible.address }}</template><template v-if="product.manufacturer.euResponsible.contact"><br>{{ product.manufacturer.euResponsible.contact }}</template>
                         </dd>
                     </div>
                     <div class="pdp__gpsr-row">
-                        <dt>Produkt</dt>
+                        <dt>{{ tx('produkt.produkt') }}</dt>
                         <dd class="pdp__gpsr-value">
-                            {{ product.brandName }} {{ product.modelName }}<template v-if="designationApart"> · Radtypenbezeichnung {{ product.typeDesignation }}</template><template v-if="selected"> · Artikelnummer {{ selected.sku }}</template>
+                            {{ product.brandName }} {{ product.modelName }}<template v-if="designationApart">{{ ' ' + tx('produkt.radtypenbezeichnung-radtyp', { radtyp: product.typeDesignation }) }}</template><template v-if="selected">{{ ' ' + tx('produkt.artikelnummer-artikelnummer', { artikelnummer: selected.sku }) }}</template>
                         </dd>
                     </div>
                     <div v-if="product.manufacturer.safetyNote" class="pdp__gpsr-row">
-                        <dt>Sicherheitshinweise</dt>
+                        <dt>{{ tx('produkt.sicherheitshinweise') }}</dt>
                         <dd class="pdp__gpsr-value">{{ product.manufacturer.safetyNote }}</dd>
                     </div>
                 </dl>
                 <p v-else class="t-small quiet">
                     Die Angaben des Herstellers zu dieser Felge liegen uns noch nicht vor. Fragen dazu beantworten wir dir
-                    gern – <Link :href="askAboutMaker">schreib uns</Link>.
+                    gern – <Link :href="askAboutMaker">{{ tx('produkt.schreib-uns') }}</Link>.
                 </p>
             </section>
         </div>
@@ -1194,8 +1197,8 @@ claimBottomEdge(() => stickyShown.value)
             <!-- The PAngV line beside every price, the bar's too (the operator's brief of 14.10.2026 §8). -->
             <p class="price-legal pdp__sticky-legal">{{ terms.note }}</p>
         </div>
-        <Link v-if="enquiryHref" :href="enquiryHref" class="btn btn--primary pdp__sticky-btn">Anfrage</Link>
-        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary pdp__sticky-btn">Weiter zum Komplettrad</Link>
+        <Link v-if="enquiryHref" :href="enquiryHref" class="btn btn--primary pdp__sticky-btn">{{ tx('produkt.anfrage') }}</Link>
+        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary pdp__sticky-btn">{{ tx('produkt.weiter-zum-komplettrad') }}</Link>
         <button
             v-else
             class="btn btn--primary pdp__sticky-btn"

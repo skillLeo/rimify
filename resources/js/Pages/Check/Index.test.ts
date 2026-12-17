@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 import type { CheckAnswer, CheckProps, ConfigVerdict, ProduktConfig } from '../../types/pages'
 import type { VehicleProp } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 /*
  * The client's #28: „Darf diese Felge an mein Auto?“ — the car, the wheel and its size each a visit, so the address
@@ -495,5 +496,12 @@ describe('RIMIFY-Check', () => {
         expect(writeText).toHaveBeenCalledWith(window.location.href)
         // The link carries the car, the wheel and the size — not what the visitor typed from their papers (CHECK-17).
         expect(show).toHaveBeenCalledWith({ text: 'Link kopiert – er führt zu diesem Auto mit dieser Felge.' })
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountCheck().html())).toMatchSnapshot()
     })
 })

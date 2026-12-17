@@ -392,12 +392,16 @@ final readonly class FitmentVerdict
 
     /**
      * The same colour over the vehicle-general Auflagen alone, for the rim's own RIMIFY-Check (the client's lists: Storefront 2.1
-     * items 10 and 12, D-528): the box lists those and nothing a tyre combination or one size brings. Where none of them makes the
-     * answer conditional, the whole answer's colour — it is conditional for the tyres' sake, and says so.
+     * items 10 and 12, D-528): the box lists those and nothing a tyre combination or one size brings — and a tyre combination's or
+     * one size's code never colours it (the operator's answer of 17.12.2026, D-536): those stand with their size in „Was das
+     * Gutachten verlangt“, and the box says in one neutral line that some sizes carry Auflagen. Where none of the car's own codes
+     * makes the answer conditional: green — or the cautious yellow where the wheel itself still needs an Abnahme or Eintragung that
+     * no code of its own speaks for (wheelRequiresEntry). Presentation only: the status and its words stay what they are.
      */
     public function wheelHintColour(): HintColour
     {
-        return self::colourOf($this->conditionGroups()->combination) ?? $this->hintColour();
+        return self::colourOf($this->conditionGroups()->combination)
+            ?? ($this->wheelRequiresEntry() ? HintColour::Yellow : HintColour::Green);
     }
 
     /**

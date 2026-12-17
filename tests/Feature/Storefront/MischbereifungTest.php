@@ -78,6 +78,17 @@ function mixedSetup(): array
     return [$fx, $front, $rear, $unlisted];
 }
 
+/**
+ * The Komplettrad's tyre step at this address, a row per axle (the client's lists: Storefront 2.1 item 4, D-532): what the page
+ * holds for the combination named, the tyres given in the address chosen — or not, where the rules refuse them.
+ *
+ * @return array<string, mixed>
+ */
+function mixedStep(mixed $test, KomplettradFixture $fx, string $query): array
+{
+    return $test->withCookies($fx->cookies())->get('/komplettraeder?groesse='.$fx->config->id.'&bereifung=verschieden'.$query)->assertOk()->viewData('page')['props']['achsen'];
+}
+
 /** @param  array<string, mixed>  $attributes */
 function mixedTyreOf(TyreSize $size, array $attributes = []): TyreVariant
 {
@@ -108,24 +119,38 @@ it('offers the listed pair on the product page, sells it as two axle lines and f
         ->and($mixed['pairs'][0]['front'])->toBe($front->labelDe())
         ->and($mixed['pairs'][0]['rear'])->toBe($rear->labelDe())
         ->and($mixed['pairs'][0]['minSentence'])->toBeNull()
-        ->and($mixed['pairs'][0]['sets'])->toHaveCount(1)
-        ->and($mixed['pairs'][0]['sets'][0]['frontTyreId'])->toBe($frontTyre->id)
-        ->and($mixed['pairs'][0]['sets'][0]['rearTyreId'])->toBe($rearTyre->id);
+        ->and($mixed['pairs'][0]['tyres'])->toBe(['front' => 1, 'rear' => 1])
+        ->and($mixed['pairs'][0]['from'])->not->toBeNull();
+
+    // The tyre step: a row per axle, never every front with every rear (D-532) — the front tyre in front, the rear behind,
+    // both chosen from the address.
+    $step = mixedStep($this, $fx, '&kombination='.$mixed['pairs'][0]['slug'].'&reifen_vorne='.$frontTyre->id.'&reifen_hinten='.$rearTyre->id);
+    $rows = collect($step['rows'])->keyBy('axle');
+
+    expect($step['mode'])->toBe('mixed')
+        ->and($step['pair'])->toBe($mixed['pairs'][0]['slug'])
+        ->and($step['gone'])->toBeFalse()
+        ->and($rows->keys()->all())->toBe(['vorne', 'hinten'])
+        ->and(collect($rows['vorne']['tyres'])->pluck('id')->all())->toBe([$frontTyre->id])
+        ->and(collect($rows['hinten']['tyres'])->pluck('id')->all())->toBe([$rearTyre->id])
+        ->and($rows['vorne']['chosen']['id'])->toBe($frontTyre->id)
+        ->and($rows['hinten']['chosen']['id'])->toBe($rearTyre->id)
+        ->and($rows['vorne']['chosen']['match'])->toBe($rows['hinten']['chosen']['match']);
 
     // Priced in every active Wuchtgewichte colour, so the card shows what the basket charges for the colour picked (PDP-07).
-    $prices = collect($mixed['pairs'][0]['sets'][0]['prices']);
+    $prices = collect($rows['vorne']['chosen']['prices']);
 
     expect($prices->pluck('colourId')->sort()->values()->all())->toBe(BalanceWeightColour::query()->active()->orderBy('id')->pluck('id')->all())
-        ->and($prices->firstWhere('colourId', $colour?->id)['forFour'])->toBe($mixed['pairs'][0]['sets'][0]['forFour']);
+        ->and($prices->firstWhere('colourId', $colour?->id)['wheels'])->toBe($rows['vorne']['chosen']['wheels']);
 
-    // Each axle's two tyres on their own, added up on the server for the Komplettrad's lines (the client's lists: Storefront 2.1
-    // item 6, D-527) — to the cent, and the two together the set's tyres.
-    $one = $mixed['pairs'][0]['sets'][0];
+    // Each axle's two tyres on their own (the client's lists: Storefront 2.1 item 6, D-527) — to the cent, and the two together
+    // what the set's cheapest offer starts from on the product page.
     $euro = static fn (int $cents): string => Money::fromMinor($cents, 'EUR')->format();
 
-    expect($one['frontTyreSet'])->toBe($euro(2 * (int) $frontTyre->price_cents))
-        ->and($one['rearTyreSet'])->toBe($euro(36_000))
-        ->and($one['tyreSetCents'])->toBe(2 * (int) $frontTyre->price_cents + 36_000);
+    expect($rows['vorne']['chosen']['tyres'])->toBe($euro(2 * (int) $frontTyre->price_cents))
+        ->and($rows['hinten']['chosen']['tyres'])->toBe($euro(36_000))
+        ->and($rows['vorne']['chosen']['tyresCents'] + $rows['hinten']['chosen']['tyresCents'])->toBe(2 * (int) $frontTyre->price_cents + 36_000)
+        ->and($rows['vorne']['chosen']['wheelsCents'] + $rows['hinten']['chosen']['wheelsCents'])->toBe($mixed['pairs'][0]['from']['forFourCents']);
 
     // The basket: two of each, as one entry rendered as the front axle's line and the rear's.
     $this->withCookies($fx->cookies())->from('/felgen')->post('/warenkorb', [
@@ -198,11 +223,25 @@ it('offers and sells two profile types of one maker under V19, and refuses two m
     expect($otherMaker->brand_id)->not->toBe($frontTyre->brand_id);
 
     $page = $this->withCookies($fx->cookies())->get('/felgen/'.$fx->config->wheelModel?->slug)->assertOk()->viewData('page');
-    $sets = collect(collect($page['props']['configs'])->firstWhere('id', $fx->config->id)['mischbereifung']['pairs'][0]['sets']);
+    $pair = collect($page['props']['configs'])->firstWhere('id', $fx->config->id)['mischbereifung']['pairs'][0];
 
-    // The maker's two lines are a set, named axle by axle; the other maker's tyre is not paired.
-    expect($sets->map(static fn (array $s): array => [$s['frontTyreId'], $s['rearTyreId']])->all())->toBe([[$frontTyre->id, $touring->id]])
-        ->and([$sets[0]['name'], $sets[0]['rearName']])->toBe(['Sport Contact', 'Touring Contact']);
+    // The rear row holds both rear tyres; the key says which goes with the front one (D-532): the maker's other line does,
+    // the other maker's tyre does not — the page greys it out, and an address that names it loses it.
+    $rows = collect(mixedStep($this, $fx, '&kombination='.$pair['slug'].'&reifen_vorne='.$frontTyre->id)['rows'])->keyBy('axle');
+    $rear = collect($rows['hinten']['tyres'])->keyBy('id');
+    $key = $rows['vorne']['chosen']['match'];
+
+    expect($pair['tyres'])->toBe(['front' => 1, 'rear' => 2])
+        ->and($rear->keys()->sort()->values()->all())->toBe(collect([$touring->id, $otherMaker->id])->sort()->values()->all())
+        ->and($key)->not->toBeNull()
+        ->and($rear[$touring->id]['match'])->toBe($key)
+        ->and($rear[$otherMaker->id]['match'])->not->toBe($key);
+
+    $named = mixedStep($this, $fx, '&kombination='.$pair['slug'].'&reifen_vorne='.$frontTyre->id.'&reifen_hinten='.$otherMaker->id);
+
+    expect(collect($named['rows'])->firstWhere('axle', 'hinten')['chosen'])->toBeNull()
+        ->and($named['gone'])->toBeTrue()
+        ->and(collect(mixedStep($this, $fx, '&kombination='.$pair['slug'].'&reifen_vorne='.$frontTyre->id.'&reifen_hinten='.$touring->id)['rows'])->firstWhere('axle', 'hinten')['chosen']['id'])->toBe($touring->id);
 
     $add = fn (int $rearId) => $this->withCookies($fx->cookies())->from('/felgen')->post('/warenkorb', [
         'kind' => 'WHEEL', 'wheelConfigId' => $fx->config->id, 'tyreVariantId' => $frontTyre->id, 'rearTyreVariantId' => $rearId, 'quantity' => 2,
@@ -253,6 +292,42 @@ it('refuses a listed pair whose rear tyre is below the rear size\'s printed mini
     $post($weakRear->id)->assertSessionHasErrors('tyreVariantId');
     expect(session(Basket::SESSION_KEY, []))->toBe([]);
 
+    // The tyre step offers the rear tyre that reaches the minimum only, and an address naming the other one does not choose it.
+    $slug = collect($this->withCookies($fx->cookies())->get('/felgen/'.$fx->config->wheelModel?->slug)->viewData('page')['props']['configs'])->firstWhere('id', $fx->config->id)['mischbereifung']['pairs'][0]['slug'];
+    $step = mixedStep($this, $fx, '&kombination='.$slug.'&reifen_vorne='.$frontTyre->id.'&reifen_hinten='.$weakRear->id);
+    $rearRow = collect($step['rows'])->firstWhere('axle', 'hinten');
+
+    expect(collect($rearRow['tyres'])->pluck('id')->all())->toBe([$rearTyre->id])
+        ->and($rearRow['chosen'])->toBeNull()
+        ->and($step['gone'])->toBeTrue();
+
     $post($rearTyre->id)->assertSessionHasNoErrors();
     expect(session(Basket::SESSION_KEY, []))->not->toBe([]);
+});
+
+// The brief for B1 (D-532): a hundred tyres on each axle — what made the old list of every front with every rear unreadable —
+// is two rows of twelve, built in under three seconds, never ten thousand sets.
+it('builds the tyre step for a hundred tyres per axle in under three seconds, twelve to a row @d-532', function (): void {
+    [$fx, $front, $rear] = mixedSetup();
+    $brand = mixedTyreOf($front)->brand_id;
+
+    for ($i = 1; $i < 100; $i++) {
+        mixedTyreOf($front, ['brand_id' => $brand, 'name' => "Vorne {$i}", 'price_cents' => 10_000 + $i]);
+    }
+
+    for ($i = 0; $i < 100; $i++) {
+        mixedTyreOf($rear, ['brand_id' => $brand, 'name' => "Hinten {$i}", 'price_cents' => 12_000 + $i]);
+    }
+
+    CatalogueVersion::changed();
+    $slug = collect($this->withCookies($fx->cookies())->get('/felgen/'.$fx->config->wheelModel?->slug)->viewData('page')['props']['configs'])->firstWhere('id', $fx->config->id)['mischbereifung']['pairs'][0]['slug'];
+
+    $started = hrtime(true);
+    $step = mixedStep($this, $fx, '&kombination='.$slug);
+    $ms = (hrtime(true) - $started) / 1e6;
+    $rows = collect($step['rows'])->keyBy('axle');
+
+    expect([$rows['vorne']['offered'], $rows['hinten']['offered']])->toBe([100, 100])
+        ->and([count($rows['vorne']['tyres']), count($rows['hinten']['tyres'])])->toBe([12, 12])
+        ->and($ms)->toBeLessThan(3_000);
 });

@@ -9,7 +9,7 @@ breath. It is written from `tests/Support/on-record-ledger.php` and the scan by 
 `tests/Unit/OnRecordTest.php` fails when a sentence of this shape appears that is not on the list, when an entry is
 no longer written anywhere, and when this file is not the list as it stands.
 
-**69 sentences: 1 open, 17 backed by a recorded field, 47 about the shop itself, 4 not sentences.**
+**70 sentences: 1 open, 17 backed by a recorded field, 48 about the shop itself, 4 not sentences.**
 
 What the scan cannot see: a claim worded with neither a word for the document nor a word of denial („So steht es im
 Gutachten“, „Wörtlich aus dem Gutachten“). Those were read by eye; the two that matter are in finding 118.
@@ -31,14 +31,14 @@ Gutachten“, „Wörtlich aus dem Gutachten“). Those were read by eye; the tw
 | „Das Gutachten gilt nur für bestimmte Karosserieformen oder Antriebe.“ | customer / operator | `Domain/Fitment/Verdict/VerdictReason.php` | the same recorded restriction; what is unknown is the car's own body or drive, and the sentence says so |
 | „Für die Höchstgeschwindigkeit deines Fahrzeugs lässt das Gutachten keinen passenden Reifen zu.“ | customer / operator | `Domain/Fitment/Verdict/VerdictReason.php` | a „–“ recorded in the document's own speed table, on a frozen answer: since D-459 every document reads ETRTO's, which names a permitted symbol at every speed |
 | „Als Komplettrad gibt es diese Felge für dein Fahrzeug nur in den Reifenkombinationen, die das Gutachten nennt – je zwei Räder für die Vorder- und die Hinterachse.“ | customer / operator | `Domain/Fitment/Tyres/KomplettradRefusal.php` | the document's own list of combinations as entered (document_tyre_combinations, D-256): closed, the Komplettrad is one of them (D-335) |
-| „Mit Hinweisen aus dem Gutachten – nichts davon musst du tun.“ | customer / operator | `Components/Fitment/RimifyCheckBox.vue`, `Components/Product/FitmentPanel.vue`, `Pages/Komplettrad/parts/ChosenCheck.vue` | every recorded condition of the answer is a note (FitmentVerdict::notesOnly) |
+| „Mit Hinweisen aus dem Gutachten – nichts davon musst du tun.“ | customer / operator | `Components/Fitment/RimifyCheckBox.vue`, `Components/Product/FitmentPanel.vue` | every recorded condition of the answer is a note (FitmentVerdict::notesOnly) |
 | „Das Gutachten deckt die geprüfte Kombination ab und nennt dazu nur Hinweise – nichts, was du tun musst.“ | customer / operator | `Pages/CheckErgebnis/Index.vue` | every recorded condition of the answer is a note (FitmentVerdict::notesOnly) |
 | „Zulässig unter den Auflagen des Gutachtens, etwa nur mit bestimmten Radschrauben.“ | customer / operator | `Pages/Check/Index.vue` | the legend of CONDITIONAL: the recorded conditions; the example is one |
 | „Das Gutachten lässt die Kombination nur unter Bedingungen zu.“ | customer / operator | `Pages/CheckErgebnis/Index.vue` | a CONDITIONAL answer: the recorded conditions |
 | „Das Gutachten deckt diese Größe für dein Fahrzeug nicht ab.“ | customer / operator | `Pages/Check/Index.vue` | a NOT_PERMITTED answer: a recorded row restricts the car, or the document is asserted complete (approval_documents.completeness, D-227); an unnamed car in a document nobody asserted complete is „Noch nicht bestätigt“ |
 | „Das Gutachten lässt diese Kombination für das Fahrzeug nicht zu.“ | customer / operator | `Pages/CheckErgebnis/Index.vue` | a NOT_PERMITTED answer: a recorded row restricts the car, or the document is asserted complete (approval_documents.completeness, D-227); an unnamed car in a document nobody asserted complete is „Noch nicht bestätigt“ |
-| „Das Gutachten hat nur {$document->page_count} Seiten.“ | admin | `Http/Requests/Admin/DocumentConditionRequest.php`, `Http/Requests/Admin/DocumentExtraRequest.php`, `Http/Requests/Admin/Erfassung/EntryLinesRequest.php`, `Http/Requests/Admin/VehicleFromDocumentRequest.php` | approval_documents.page_count, read from the uploaded PDF |
-| „Wähl eine Karosserie aus der Liste oder „Nennt das Gutachten nicht“.“ | admin | `Http/Requests/Admin/VehicleFromDocumentRequest.php`, `Pages/Admin/Gutachten/VehicleFromDocument.vue` | this choice is the recorded absence: the person entering the document says it names none |
+| „Das Gutachten hat nur {$document->page_count} Seiten.“ | admin | `Http/Requests/Admin/DocumentConditionRequest.php`, `Http/Requests/Admin/DocumentExtraRequest.php`, `Http/Requests/Admin/Erfassung/EntryLinesRequest.php`, `Http/Requests/Admin/VehicleCorrectionRequest.php`, `Http/Requests/Admin/VehicleFromDocumentRequest.php` | approval_documents.page_count, read from the uploaded PDF |
+| „Wähl eine Karosserie aus der Liste oder „Nennt das Gutachten nicht“.“ | admin | `Http/Requests/Admin/VehicleCorrectionRequest.php`, `Http/Requests/Admin/VehicleFromDocumentRequest.php`, `Pages/Admin/Gutachten/VehicleFromDocument.vue` | this choice is the recorded absence: the person entering the document says it names none |
 | „Steht nicht im Dokument“ | admin | `Pages/Admin/Gutachten/RecordFields.vue` | this choice is the recorded absence |
 | „Eine Felge, die davor gefertigt wurde, deckt das Dokument nicht – der Shop sagt das dazu.“ | admin | `Pages/Admin/Gutachten/RecordFields.vue` | the field being filled in: valid_from_production |
 
@@ -49,7 +49,7 @@ Gutachten“, „Wörtlich aus dem Gutachten“). Those were read by eye; the tw
 | „Wir zeigen dir nur Felgen, deren Gutachten dein Fahrzeug ausdrücklich nennt – mit den zulässigen Reifengrößen und allen Auflagen.“ | customer / operator | `Components/Home/HomeHero.vue` | what the listing shows: wheels with a released row for the car |
 | „RIMIFY zeigt dir nur Felgen, deren Gutachten dein Fahrzeug ausdrücklich nennt – mit den zulässigen Reifengrößen und allen Auflagen.“ | customer / operator | `Pages/Startseite/meta.ts` | the same promise, as the page description |
 | „Nur Felgen, deren Gutachten dein Fahrzeug nennt – mit Reifengrößen und Auflagen.“ | customer / operator | `Pages/Startseite/Mobile.vue` | the same promise, on the phone |
-| „Danach siehst du nur Felgen, deren Gutachten dein Auto nennt.“ | customer / operator | `Pages/FelgenSuchen/Index.vue` | the same promise, in the vehicle picker |
+| „Danach siehst du nur Felgen, deren Gutachten dein Auto nennt.“ | customer / operator | `Pages/FelgenSuchen/Index.vue`, `resources/texts/locked.json` | the same promise, in the vehicle picker |
 | „Rechenwerte ersetzen kein Gutachten.“ | customer / operator | `lib/rechner.ts` | a disclaimer on the calculator: its figures are not an approval |
 | „„Nachtrag“ meint hier den Stand der EG-Typgenehmigung deines Fahrzeugs, nicht den des Gutachtens.“ | customer / operator | `Components/Product/FitmentDetail.vue` | explains which of two things the word „Nachtrag“ names |
 | „Ein Dokument kann sich nicht selbst ablösen.“ | customer / operator | `Models/ApprovalDocument.php` | a rule of the record |
@@ -58,6 +58,7 @@ Gutachten“, „Wörtlich aus dem Gutachten“). Those were read by eye; the tw
 | „Platzhalter – kein echtes Gutachten“ | customer / operator | `Services/Demo/PlaceholderPdf.php` | the issuer name of a demo document: says what our row is |
 | „Noch ist kein Gutachten freigegeben; bis dahin zeigt der Shop zu keinem Fahrzeug eine Felge.“ | customer / operator | `Services/GoLive/GoLiveChecks.php` | the state of the record, on the go-live check |
 | „Diese Größen kann der Shop keinem Auto zeigen: Kein freigegebenes Gutachten nennt sie.“ | customer / operator | `Services/Admin/Dashboard/RoleFigures.php`, `Services/GoLive/GoLiveChecks.php` | counts wheels and versions without a row in a released document |
+| „${origin} Du kannst die Angaben korrigieren oder das Fahrzeug entfernen, solange kein freigegebenes Gutachten und keine Bestellung darauf beruht.“ | admin | `Pages/Admin/Fahrzeuge/Show.vue` | a rule of the record: a car a person added is corrected or removed only while nothing rests on it (VehicleCorrection::lock, D-537) |
 | „Kein Entwicklungsfahrzeug in einem freigegebenen Gutachten“ | customer / operator | `Services/GoLive/GoLiveChecks.php` | the name of a go-live check on our rows |
 | „Noch nennt kein freigegebenes Gutachten ein Fahrzeug.“ | customer / operator | `Services/GoLive/GoLiveChecks.php` | the state of the record, on the go-live check |
 | „Keine der {$pairs} in freigegebenen Gutachten steht auf „Felge freigegeben · Reifengröße noch nicht bestätigt“.“ | customer / operator | `Services/GoLive/GoLiveChecks.php` | counted from the engine's answers on our rows (D-217) |

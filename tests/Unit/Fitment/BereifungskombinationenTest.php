@@ -14,6 +14,7 @@ use App\Domain\Fitment\Tyres\TyrePairingTable;
 use App\Domain\Fitment\Verdict\Condition;
 use App\Domain\Fitment\Verdict\ConditionKind;
 use App\Domain\Fitment\Verdict\FitmentVerdict;
+use Tests\Support\Fitment\AxleChoices;
 use Tests\Support\Fitment\FitmentFixtures;
 use Tests\Support\Fitment\InMemoryFitmentRepository;
 use Tests\Support\Fitment\InMemoryTyreCatalogue;
@@ -108,7 +109,7 @@ it('offers the list\'s combinations as the Komplettrad and four of a kind never 
         ->and($engine->permits($verdict, $t245, 4))->toBe(KomplettradRefusal::AsCombination)
         ->and($engine->permits($verdict, $t255, 4))->toBe(KomplettradRefusal::AsCombination)
         // Nr. 1 — 235/45 on both axles — is the combination itself, two of the tyre on each axle (D-335).
-        ->and(array_map(static fn ($set): array => [$set['front']->id, $set['rear']->id], $offer->pairs[0]->sets))->toBe([[11, 11]])
+        ->and(AxleChoices::sets($offer->pairs[0]))->toBe([[11, 11]])
         ->and($engine->permitsMixed($verdict, $t235, $t235))->toBeNull()
         // Without a list the same row sells all three as four of a kind: the list is what makes it the combinations.
         ->and(array_map(static fn (TyreRecord $t): int => $t->id, $engine->offerFor(kombiVerdict(null))->tyres))->toEqualCanonicalizing([11, 12, 13]);
@@ -152,7 +153,7 @@ it('offers a list of one size per combination as those combinations, 2 + 2 — n
     $offer = $engine->mixedOfferFor($verdict);
 
     expect([$offer->hasTable, $offer->listed])->toBe([true, true])
-        ->and(array_map(static fn ($pair): array => [$pair->pairing->number, array_map(static fn ($set): array => [$set['front']->id, $set['rear']->id], $pair->sets)], $offer->pairs))->toBe([
+        ->and(array_map(static fn ($pair): array => [$pair->pairing->number, AxleChoices::sets($pair)], $offer->pairs))->toBe([
             [1, [[11, 11]]],
             [2, [[13, 13]]],
         ])

@@ -532,14 +532,23 @@ describe('a Komplettrad on a set', function (): void {
         $page = $this->withCookies(wsCookies($car))->get('/felgen/'.$wheel['model']->slug)->assertOk()->viewData('page');
         $set = collect($page['props']['wheelSets'])->firstWhere('frontId', $wheel['front']->id);
         $offer = $set['komplettrad'];
-        $card = $offer['combinations'][0]['sets'][0];
+        $combination = $offer['combinations'][0];
 
         expect($offer['refusal'])->toBeNull()
             ->and($offer['combinations'])->toHaveCount(1)
-            ->and($card['frontTyreId'])->toBe($front->id)
-            ->and($card['rearTyreId'])->toBe($rear->id)
+            ->and($combination['tyres'])->toBe(['front' => 1, 'rear' => 1])
             // Rim, tyre, mounting and the free colour per wheel: 2 × (229 + 150 + 25) + 2 × (269 + 180 + 25).
-            ->and($card['forFourCents'])->toBe(2 * (22_900 + 15_000 + 2_500) + 2 * (26_900 + 18_000 + 2_500));
+            ->and($combination['from']['forFourCents'])->toBe(2 * (22_900 + 15_000 + 2_500) + 2 * (26_900 + 18_000 + 2_500));
+
+        // The tyre step, a row per axle (D-532): each axle's tyre on its own rim's price, the two the set's.
+        $step = $this->withCookies(wsCookies($car))->get('/komplettraeder?groesse='.$wheel['front']->id.'&hinten='.$wheel['rear']->id.'&kombination='.$combination['slug'])->assertOk()->viewData('page')['props']['achsen'];
+        $rows = collect($step['rows'])->keyBy('axle');
+
+        expect($step['mode'])->toBe('mixed')
+            ->and(collect($rows['vorne']['tyres'])->pluck('id')->all())->toBe([$front->id])
+            ->and(collect($rows['hinten']['tyres'])->pluck('id')->all())->toBe([$rear->id])
+            ->and($rows['vorne']['tyres'][0]['wheelsCents'])->toBe(2 * (22_900 + 15_000 + 2_500))
+            ->and($rows['hinten']['tyres'][0]['wheelsCents'])->toBe(2 * (26_900 + 18_000 + 2_500));
     });
 
     it('goes in as one line per axle, each rim with its own tyre, and answers wrong tyres with a sentence', function (): void {

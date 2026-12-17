@@ -749,42 +749,72 @@ export interface KomplettradOfferProp {
     sourcePage?: number | null
 }
 
-/** One tyre set of a mixed pair: one maker's one line, front and rear, priced per wheel and for the 2 + 2 on the server. */
-export interface MischbereifungSetProp {
-    key: string
-    frontTyreId: number
-    rearTyreId: number
+/**
+ * One tyre as a tile of the Komplettrad's tyre step (the client's lists: Storefront 2.1 item 4, D-532): `count` of it on its
+ * axle — two, or four alike —, priced on that axle's version of the rim by the server, in every active Wuchtgewichte colour.
+ */
+export interface StepTyreProp {
+    id: number
     brandName: string
     name: string
-    /** The rear tyre's maker and line — another where the document allows two (D-336). */
-    rearBrandName?: string
-    rearName?: string
-    season?: 'sommer' | 'winter' | 'ganzjahres'
+    season: 'sommer' | 'winter' | 'ganzjahres'
     seasonLabel: string
-    /** Each axle's tyre alone, and the 2 + 2 of them, added up on the server. */
-    frontTyrePrice?: string
-    rearTyrePrice?: string
-    /** Each axle's two tyres, added up on the server (D-527). */
-    frontTyreSet?: string
-    rearTyreSet?: string
-    tyreSetCents?: number
-    tyreSet?: string
-    frontFacts?: string
-    rearFacts?: string
     /** `235/45 R19 95Y` */
-    frontLabel: string
-    rearLabel: string
-    perWheelFront: string
-    perWheelRear: string
-    /** Two of each, from LinePrice on the server — the page never multiplies. */
-    forFourCents: number
-    forFour: string
-    /** The set priced with each active Wuchtgewichte colour (PDP-07): the card shows the colour picked above it. */
-    prices?: { colourId: number; perWheelFront: string; perWheelRear: string; forFourCents: number; forFour: string }[]
-    /** Each tyre's EU label, where it carries a verified one; `rearEu` null where one tyre stands on both axles. Additive. */
-    frontEu?: TyreLabelProp | null
-    rearEu?: TyreLabelProp | null
+    sizeLabel: string
+    facts: string
+    count: number
+    tyrePrice: string
+    /** `count` tyres alone. */
+    tyresCents: number
+    tyres: string
+    /** One wheel complete, with the free colour. */
+    perWheel: string
+    /** `count` wheels complete, with the free colour; `prices` per colour. */
+    wheelsCents: number
+    wheels: string
+    priceOpen: boolean
+    prices: { colourId: number; wheelsCents: number; wheels: string }[]
+    label: TyreLabelProp | null
     isDemo: boolean
+    /** Two tiles of a combination go together exactly where theirs are equal (MixedPair::matchKey); null goes with none, and on four alike. */
+    match: string | null
+    /** Four alike: the answer for the tyre's own size (D-523). A combination's answer is the pair's. */
+    answer: ConditionGroupsView | null
+}
+
+/** One row of the tyre step: an axle of the combination, or all four wheels alike — paged on the server (D-532). */
+export interface StepRowProp {
+    axle: 'alle' | 'vorne' | 'hinten'
+    title: string
+    /** The combination's size for this axle; on four alike the one size every tyre of the row has, or null. */
+    size: string | null
+    /** Four alike in one size: that size's answer, before a tyre is chosen (D-488). */
+    answer: ConditionGroupsView | null
+    count: number
+    /** The tyres the filters leave, and all the row offers. */
+    total: number
+    offered: number
+    /** The pages open: `tyres` holds up to `pages × pageSize`. */
+    pages: number
+    tyres: StepTyreProp[]
+    /** The tyre the address names, wherever it stands — null where none is, or the engine does not permit it. */
+    chosen: StepTyreProp | null
+}
+
+/** The Komplettrad's tyre step from the address (D-532): rows, filters and the page each row has open. */
+export interface TyreStepProp {
+    modes: { same: boolean; mixed: boolean }
+    mode: 'same' | 'mixed' | null
+    /** The combination shown, by its address name. */
+    pair: string | null
+    rows: StepRowProp[]
+    /** A tyre the address names that the server no longer offers on its axle. */
+    gone: boolean
+    filter: { seasons: string[]; brands: string[]; sort: 'preis-auf' | 'preis-ab' | 'marke' }
+    facets: { seasons: { value: string; label: string }[]; brands: string[] }
+    pageSize: number
+    /** Tyre id → its model's photographs. */
+    photos: Record<string, ImageManifest[]>
 }
 
 /** One front/rear pair the document's table permits for the car on this rim — or one of its combinations (D-335). */
@@ -803,7 +833,12 @@ export interface MischbereifungPairProp {
     noSet?: string | null
     /** The Auflagen for each axle under its name, the Eintragung the set needs (ConditionGroups). Additive. */
     answer?: ConditionGroupsView
-    sets: MischbereifungSetProp[]
+    /** The combination in the address of the tyre step (`225-35-19_255-30-19`, D-532). */
+    slug: string
+    /** How many tyres each axle offers. */
+    tyres: { front: number; rear: number }
+    /** The cheapest front and rear that go together, two of each complete, with the free colour; null where there is no set. */
+    from: { forFourCents: number; forFour: string } | null
 }
 
 /** Mischbereifung for one configuration (D-105): pairs, or the one sentence saying why there are none. */

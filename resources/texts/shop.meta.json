@@ -1,0 +1,3556 @@
+{
+    "pages": {
+        "kopf": "Kopfzeile, Menü und Suche",
+        "fuss": "Fußzeile",
+        "vergleich": "Vergleich",
+        "startseite": "Startseite",
+        "produkt": "Produktseite",
+        "rechner": "Felgenrechner",
+        "allgemein": "Allgemeine Bausteine",
+        "liste": "Felgen-Liste",
+        "fahrzeug": "Fahrzeugauswahl",
+        "bestellung": "Bestellung",
+        "bewertung": "Bewertung",
+        "ratgeber": "Ratgeber und Blog",
+        "check-seite": "RIMIFY-Check (eigene Seite)",
+        "faq": "Häufige Fragen",
+        "fehler": "Fehlerseiten",
+        "gutachten-beispiel": "Gutachten-Beispiel",
+        "kasse": "Kasse",
+        "komplettrad": "Komplettrad",
+        "kontakt": "Kontakt",
+        "konto": "Kundenkonto",
+        "rechtliches": "Rechtliche Seiten",
+        "warenkorb": "Warenkorb"
+    },
+    "texts": {
+        "allgemein.erledigt": {
+            "page": "Allgemeine Bausteine",
+            "kind": "Text",
+            "max": 40,
+            "order": 146
+        },
+        "bestellung.beispielbestellung": {
+            "page": "Bestellung",
+            "kind": "Überschrift",
+            "max": 49,
+            "order": 184
+        },
+        "bestellung.beispieldaten": {
+            "page": "Bestellung",
+            "kind": "Text",
+            "max": 41,
+            "order": 192
+        },
+        "bestellung.bestandteile": {
+            "page": "Bestellung",
+            "kind": "Tabellentitel",
+            "max": 40,
+            "order": 191
+        },
+        "bestellung.bestellnummer": {
+            "page": "Bestellung",
+            "kind": "Feldbeschriftung",
+            "max": 41,
+            "order": 181
+        },
+        "bestellung.bestellt-am": {
+            "page": "Bestellung",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 188
+        },
+        "bestellung.bestellung-verfolgen": {
+            "page": "Bestellung",
+            "kind": "Absatz",
+            "max": 52,
+            "order": 201
+        },
+        "bestellung.demodaten": {
+            "page": "Bestellung",
+            "kind": "Text",
+            "max": 40,
+            "order": 185
+        },
+        "bestellung.der-link-ist-unterwegs-mit": {
+            "page": "Bestellung",
+            "kind": "Absatz",
+            "max": 116,
+            "order": 200
+        },
+        "bestellung.die-sendungsnummer-steht-hier-sobald": {
+            "page": "Bestellung",
+            "kind": "Absatz",
+            "max": 121,
+            "order": 202
+        },
+        "bestellung.dieser-link-ist-abgelaufen": {
+            "page": "Bestellung",
+            "kind": "Überschrift",
+            "max": 62,
+            "order": 178
+        },
+        "bestellung.e-mail-adresse-der-bestellung": {
+            "page": "Bestellung",
+            "kind": "Feldbeschriftung",
+            "max": 67,
+            "order": 182
+        },
+        "bestellung.ein-link-zu-deiner-bestellung": {
+            "page": "Bestellung",
+            "kind": "Absatz",
+            "max": 214,
+            "order": 179
+        },
+        "bestellung.fahrzeug": {
+            "page": "Bestellung",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 190
+        },
+        "bestellung.fragen-zur-bestellung": {
+            "page": "Bestellung",
+            "kind": "Absatz",
+            "max": 54,
+            "order": 203
+        },
+        "bestellung.gesamt": {
+            "page": "Bestellung",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 196
+        },
+        "bestellung.konto-anlegen": {
+            "page": "Bestellung",
+            "kind": "Zwischenüberschrift",
+            "max": 43,
+            "order": 198
+        },
+        "bestellung.konto-anlegen-2": {
+            "page": "Bestellung",
+            "kind": "Knopf",
+            "max": 41,
+            "order": 199
+        },
+        "bestellung.lieferzeit": {
+            "page": "Bestellung",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 195
+        },
+        "bestellung.link-abgelaufen": {
+            "page": "Bestellung",
+            "kind": "Titel",
+            "max": 44,
+            "order": 177
+        },
+        "bestellung.neuen-link-schicken": {
+            "page": "Bestellung",
+            "kind": "Knopf",
+            "max": 51,
+            "order": 183
+        },
+        "bestellung.rechnung-nummer-herunterladen": {
+            "page": "Bestellung",
+            "kind": "Link",
+            "max": 70,
+            "order": 197,
+            "placeholders": [
+                "{nummer}"
+            ]
+        },
+        "bestellung.schreib-uns": {
+            "page": "Bestellung",
+            "kind": "Text",
+            "max": 40,
+            "order": 204
+        },
+        "bestellung.status": {
+            "page": "Bestellung",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 189
+        },
+        "bestellung.summe": {
+            "page": "Bestellung",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 193
+        },
+        "bestellung.wenn-bestellnummer-und-adresse-zusammeng": {
+            "page": "Bestellung",
+            "kind": "Absatz",
+            "max": 196,
+            "order": 180,
+            "placeholders": [
+                "{email}"
+            ]
+        },
+        "bestellung.zum-warenkorb": {
+            "page": "Bestellung",
+            "kind": "Link",
+            "max": 41,
+            "order": 187
+        },
+        "bestellung.zurueck-zur-kasse-und-noch": {
+            "page": "Bestellung",
+            "kind": "Link",
+            "max": 86,
+            "order": 186
+        },
+        "bestellung.zwischensumme": {
+            "page": "Bestellung",
+            "kind": "Begriff",
+            "max": 41,
+            "order": 194
+        },
+        "bewertung.bewertung-abschicken": {
+            "page": "Bewertung",
+            "kind": "Knopf",
+            "max": 52,
+            "order": 211
+        },
+        "bewertung.danke-diese-felge-hast-du": {
+            "page": "Bewertung",
+            "kind": "Absatz",
+            "max": 88,
+            "order": 207
+        },
+        "bewertung.danke-du-hast-alle-felgen": {
+            "page": "Bewertung",
+            "kind": "Absatz",
+            "max": 107,
+            "order": 212
+        },
+        "bewertung.deine-bewertung-erscheint-auf-der": {
+            "page": "Bewertung",
+            "kind": "Absatz",
+            "max": 192,
+            "order": 210
+        },
+        "bewertung.felgen-bewerten": {
+            "page": "Bewertung",
+            "kind": "Titel",
+            "max": 44,
+            "order": 205
+        },
+        "bewertung.sterne-fuer-artikel": {
+            "page": "Bewertung",
+            "kind": "Gruppenüberschrift",
+            "max": 52,
+            "order": 208,
+            "placeholders": [
+                "{artikel}"
+            ]
+        },
+        "bewertung.was-moechtest-du-anderen-dazu": {
+            "page": "Bewertung",
+            "kind": "Feldbeschriftung",
+            "max": 97,
+            "order": 209
+        },
+        "bewertung.wie-zufrieden-bist-du-mit": {
+            "page": "Bewertung",
+            "kind": "Überschrift",
+            "max": 84,
+            "order": 206
+        },
+        "bewertung.zu-den-felgen": {
+            "page": "Bewertung",
+            "kind": "Link",
+            "max": 41,
+            "order": 213
+        },
+        "check-seite.abbrechen-fahrzeug-behalten": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Knopf",
+            "max": 70,
+            "order": 221,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "check-seite.alles-zur-felge-auf-der": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 78,
+            "order": 236
+        },
+        "check-seite.ausfuehrung": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 227
+        },
+        "check-seite.bei-uns-nachfragen": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 49,
+            "order": 235
+        },
+        "check-seite.beispieldaten": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Text",
+            "max": 41,
+            "order": 243
+        },
+        "check-seite.darf-diese-felge-an-mein": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Überschrift",
+            "max": 68,
+            "order": 218
+        },
+        "check-seite.dein-auto": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 219
+        },
+        "check-seite.deine-angaben": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Begriff",
+            "max": 41,
+            "order": 245
+        },
+        "check-seite.deine-angaben-aus-den-fahrzeugpapieren": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Absatz",
+            "max": 139,
+            "order": 246
+        },
+        "check-seite.deine-felge": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 222
+        },
+        "check-seite.die-antwort": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 230
+        },
+        "check-seite.drucken": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 247
+        },
+        "check-seite.ergebnis": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Titel",
+            "max": 40,
+            "order": 240
+        },
+        "check-seite.ergebnis-nummer": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Begriff",
+            "max": 44,
+            "order": 249
+        },
+        "check-seite.fahrzeug": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Text",
+            "max": 40,
+            "order": 220
+        },
+        "check-seite.fahrzeug-2": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 241
+        },
+        "check-seite.felge": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 226
+        },
+        "check-seite.fuer-fahrzeug": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Text",
+            "max": 43,
+            "order": 231,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "check-seite.geprueft-am": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 250
+        },
+        "check-seite.groesse": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 228
+        },
+        "check-seite.hersteller": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 224
+        },
+        "check-seite.hersteller-waehlen": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Auswahlpunkt",
+            "max": 48,
+            "order": 225
+        },
+        "check-seite.keine-verbindung-deine-auswahl": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Text",
+            "max": 168,
+            "order": 229
+        },
+        "check-seite.link-gueltig-bis": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Begriff",
+            "max": 44,
+            "order": 251
+        },
+        "check-seite.link-zu-dieser-antwort-kopieren": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Knopf",
+            "max": 70,
+            "order": 237
+        },
+        "check-seite.neue-pruefung-starten": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 52,
+            "order": 248
+        },
+        "check-seite.passende-felgen-fuer-fahrzeug": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 68,
+            "order": 234,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "check-seite.pdf": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 40,
+            "order": 244
+        },
+        "check-seite.reifen": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 242
+        },
+        "check-seite.rimify-check": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Titel",
+            "max": 40,
+            "order": 217
+        },
+        "check-seite.schreib-uns-welche-du-suchst": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 67,
+            "order": 223
+        },
+        "check-seite.vier-moegliche-ergebnisse": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Zwischenüberschrift",
+            "max": 59,
+            "order": 239
+        },
+        "check-seite.waehle-oben-dein-auto": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Text",
+            "max": 121,
+            "order": 238
+        },
+        "check-seite.weiter-zum-komplettrad": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 56,
+            "order": 232
+        },
+        "check-seite.zum-satz": {
+            "page": "RIMIFY-Check (eigene Seite)",
+            "kind": "Link",
+            "max": 40,
+            "order": 233
+        },
+        "fahrzeug.alter-fahrzeugschein": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Knopf",
+            "max": 52,
+            "order": 165
+        },
+        "fahrzeug.bei-uns-nachfragen": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Link",
+            "max": 49,
+            "order": 163
+        },
+        "fahrzeug.benachrichtigen-sobald-verfuegbar": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Knopf",
+            "max": 73,
+            "order": 151
+        },
+        "fahrzeug.danke-bestaetige-bitte-den-link": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 144,
+            "order": 149
+        },
+        "fahrzeug.das-ist-meins": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Text",
+            "max": 41,
+            "order": 159
+        },
+        "fahrzeug.daten-unvollstaendig": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Text",
+            "max": 51,
+            "order": 168
+        },
+        "fahrzeug.datensatz-nr-nummer": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Text",
+            "max": 56,
+            "order": 158,
+            "placeholders": [
+                "{nummer}"
+            ]
+        },
+        "fahrzeug.deine-hsn-und-tsn-stehen": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 96,
+            "order": 164
+        },
+        "fahrzeug.die-suche-laesst-sich-gerade": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 184,
+            "order": 169
+        },
+        "fahrzeug.du-bekommst-zuerst-eine-bestaetigungsmai": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 152,
+            "order": 152
+        },
+        "fahrzeug.du-suchst-eine-felge-fuer": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 78,
+            "order": 147,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "fahrzeug.e-mail-adresse": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Feldbeschriftung",
+            "max": 43,
+            "order": 150
+        },
+        "fahrzeug.fahrzeug-suchen-marke-modell": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Feldbeschriftung",
+            "max": 115,
+            "order": 167
+        },
+        "fahrzeug.hier-ist-noch-kein-fahrzeug": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 83,
+            "order": 172
+        },
+        "fahrzeug.hsn": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 154
+        },
+        "fahrzeug.kein-treffer-pruefe-die-schreibweise": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 131,
+            "order": 171
+        },
+        "fahrzeug.mit-schluesselnummern": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Text",
+            "max": 52,
+            "order": 153
+        },
+        "fahrzeug.oder": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Text",
+            "max": 40,
+            "order": 166
+        },
+        "fahrzeug.schluesselnummern-pruefen": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Knopf",
+            "max": 57,
+            "order": 161
+        },
+        "fahrzeug.schreib-uns": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Link",
+            "max": 40,
+            "order": 148
+        },
+        "fahrzeug.schreib-uns-welches-auto-du": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Link",
+            "max": 76,
+            "order": 173
+        },
+        "fahrzeug.stattdessen-marke-waehlen": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Link",
+            "max": 59,
+            "order": 162
+        },
+        "fahrzeug.suche-laeuft": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 41,
+            "order": 170
+        },
+        "fahrzeug.tsn": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 155
+        },
+        "fahrzeug.vsn-vsn": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Text",
+            "max": 40,
+            "order": 157,
+            "placeholders": [
+                "{vsn}"
+            ]
+        },
+        "fahrzeug.zu-dieser-kombination-haben-wir": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 155,
+            "order": 160
+        },
+        "fahrzeug.zu-dieser-schluesselnummer-gibt-es": {
+            "page": "Fahrzeugauswahl",
+            "kind": "Absatz",
+            "max": 104,
+            "order": 156
+        },
+        "faq.eine-bestimmte-felge-pruefen": {
+            "page": "Häufige Fragen",
+            "kind": "Absatz",
+            "max": 64,
+            "order": 260
+        },
+        "faq.fragen-durchsuchen": {
+            "page": "Häufige Fragen",
+            "kind": "Feldbeschriftung",
+            "max": 49,
+            "order": 253
+        },
+        "faq.haeufige-fragen": {
+            "page": "Häufige Fragen",
+            "kind": "Titel",
+            "max": 43,
+            "order": 252
+        },
+        "faq.keine-antwort-zu-suchbegriff-gefunden": {
+            "page": "Häufige Fragen",
+            "kind": "Absatz",
+            "max": 88,
+            "order": 255,
+            "placeholders": [
+                "{suchbegriff}"
+            ]
+        },
+        "faq.nicht-gefunden-was-du-suchst": {
+            "page": "Häufige Fragen",
+            "kind": "Zwischenüberschrift",
+            "max": 68,
+            "order": 257
+        },
+        "faq.rimify-check-oeffnen": {
+            "page": "Häufige Fragen",
+            "kind": "Link",
+            "max": 51,
+            "order": 261
+        },
+        "faq.schreib-uns-wir-helfen": {
+            "page": "Häufige Fragen",
+            "kind": "Absatz",
+            "max": 86,
+            "order": 258
+        },
+        "faq.suche-loeschen": {
+            "page": "Häufige Fragen",
+            "kind": "Knopf",
+            "max": 41,
+            "order": 256
+        },
+        "faq.suchen": {
+            "page": "Häufige Fragen",
+            "kind": "Platzhalter im Feld",
+            "max": 40,
+            "order": 254
+        },
+        "faq.whatsapp": {
+            "page": "Häufige Fragen",
+            "kind": "Text",
+            "max": 40,
+            "order": 259
+        },
+        "fehler.403.hinweis": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 145,
+            "order": 275
+        },
+        "fehler.403.text": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 148,
+            "order": 274
+        },
+        "fehler.403.titel": {
+            "page": "Fehlerseiten",
+            "kind": "Überschrift",
+            "max": 73,
+            "order": 273
+        },
+        "fehler.404.text": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 227,
+            "order": 283
+        },
+        "fehler.404.titel": {
+            "page": "Fehlerseiten",
+            "kind": "Überschrift",
+            "max": 80,
+            "order": 282
+        },
+        "fehler.419.hinweis": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 288,
+            "order": 278
+        },
+        "fehler.419.text": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 225,
+            "order": 277
+        },
+        "fehler.419.titel": {
+            "page": "Fehlerseiten",
+            "kind": "Überschrift",
+            "max": 67,
+            "order": 276
+        },
+        "fehler.429.hinweis": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 104,
+            "order": 281
+        },
+        "fehler.429.text": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 158,
+            "order": 280
+        },
+        "fehler.429.titel": {
+            "page": "Fehlerseiten",
+            "kind": "Überschrift",
+            "max": 73,
+            "order": 279
+        },
+        "fehler.500.hinweis": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 273,
+            "order": 286
+        },
+        "fehler.500.text": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 158,
+            "order": 285
+        },
+        "fehler.500.titel": {
+            "page": "Fehlerseiten",
+            "kind": "Überschrift",
+            "max": 65,
+            "order": 284
+        },
+        "fehler.andere.hinweis": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 105,
+            "order": 289
+        },
+        "fehler.andere.text": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 262,
+            "order": 288
+        },
+        "fehler.andere.titel": {
+            "page": "Fehlerseiten",
+            "kind": "Überschrift",
+            "max": 92,
+            "order": 287
+        },
+        "fehler.dein-fahrzeug-bleibt-gewaehlt": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 67,
+            "order": 290
+        },
+        "fehler.link.hinweis": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 168,
+            "order": 272
+        },
+        "fehler.link.text": {
+            "page": "Fehlerseiten",
+            "kind": "Absatz",
+            "max": 230,
+            "order": 271
+        },
+        "fehler.link.titel": {
+            "page": "Fehlerseiten",
+            "kind": "Überschrift",
+            "max": 65,
+            "order": 270
+        },
+        "fehler.weg.anmelden": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 72,
+            "order": 267
+        },
+        "fehler.weg.fahrzeug": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 44,
+            "order": 263
+        },
+        "fehler.weg.faq": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 43,
+            "order": 265
+        },
+        "fehler.weg.felgen": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 59,
+            "order": 262
+        },
+        "fehler.weg.nachfragen": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 49,
+            "order": 269
+        },
+        "fehler.weg.neu-laden": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 54,
+            "order": 268
+        },
+        "fehler.weg.startseite": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 43,
+            "order": 264
+        },
+        "fehler.weg.warenkorb": {
+            "page": "Fehlerseiten",
+            "kind": "Knopf",
+            "max": 41,
+            "order": 266
+        },
+        "fuss.cookie-einstellungen": {
+            "page": "Fußzeile",
+            "kind": "Knopf",
+            "max": 52,
+            "order": 38
+        },
+        "fuss.rechtliches": {
+            "page": "Fußzeile",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 37
+        },
+        "fuss.rimify": {
+            "page": "Fußzeile",
+            "kind": "Text",
+            "max": 40,
+            "order": 32
+        },
+        "fuss.rimify-jahr": {
+            "page": "Fußzeile",
+            "kind": "Text",
+            "max": 44,
+            "order": 39,
+            "placeholders": [
+                "{jahr}"
+            ]
+        },
+        "fuss.service": {
+            "page": "Fußzeile",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 35
+        },
+        "fuss.shop": {
+            "page": "Fußzeile",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 34
+        },
+        "fuss.tastenkuerzel": {
+            "page": "Fußzeile",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 36
+        },
+        "fuss.whatsapp-whatsapp": {
+            "page": "Fußzeile",
+            "kind": "Link",
+            "max": 51,
+            "order": 33,
+            "placeholders": [
+                "{whatsapp}"
+            ]
+        },
+        "gutachten-beispiel.beispieldaten": {
+            "page": "Gutachten-Beispiel",
+            "kind": "Text",
+            "max": 41,
+            "order": 307
+        },
+        "gutachten-beispiel.das-dokument-oeffnen-pdf": {
+            "page": "Gutachten-Beispiel",
+            "kind": "Link",
+            "max": 59,
+            "order": 308
+        },
+        "gutachten-beispiel.die-datei-zu-diesem-dokument": {
+            "page": "Gutachten-Beispiel",
+            "kind": "Absatz",
+            "max": 110,
+            "order": 309
+        },
+        "kasse.adresse": {
+            "page": "Kasse",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 324
+        },
+        "kasse.adresse-2": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 40,
+            "order": 346
+        },
+        "kasse.an-diese-adresse-schicken-wir": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 112,
+            "order": 328
+        },
+        "kasse.andere-rechnungsadresse": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 57,
+            "order": 342
+        },
+        "kasse.beispielsortiment": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 48,
+            "order": 320
+        },
+        "kasse.bestellung-ansehen": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 49,
+            "order": 319
+        },
+        "kasse.brauchst-du-rdks-sensoren": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 62,
+            "order": 352
+        },
+        "kasse.buchstaben-eingeben-z-b-12a": {
+            "page": "Kasse",
+            "kind": "Knopf",
+            "max": 68,
+            "order": 334
+        },
+        "kasse.dein-warenkorb-ist-noch-leer": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 67,
+            "order": 312
+        },
+        "kasse.deine-bestellung": {
+            "page": "Kasse",
+            "kind": "Zwischenüberschrift",
+            "max": 46,
+            "order": 369
+        },
+        "kasse.deutschland": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 340
+        },
+        "kasse.die-zahlungsarten-liessen-sich-nicht": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 297,
+            "order": 367
+        },
+        "kasse.e-mail": {
+            "page": "Kasse",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 327
+        },
+        "kasse.eine-position-im-warenkorb-kann": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 112,
+            "order": 316
+        },
+        "kasse.fahrzeug-waehlen": {
+            "page": "Kasse",
+            "kind": "Link",
+            "max": 44,
+            "order": 315
+        },
+        "kasse.felgen-fuer-fahrzeug-ansehen": {
+            "page": "Kasse",
+            "kind": "Link",
+            "max": 67,
+            "order": 314,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "kasse.fuer-deinen-warenkorb-gibt-es": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 105,
+            "order": 361
+        },
+        "kasse.hausnummer": {
+            "page": "Kasse",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 333
+        },
+        "kasse.im-warenkorb-siehst-du-welche": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 97,
+            "order": 317
+        },
+        "kasse.ja-bitte-mit-rdks-sensoren": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 64,
+            "order": 355
+        },
+        "kasse.kasse": {
+            "page": "Kasse",
+            "kind": "Titel",
+            "max": 40,
+            "order": 310
+        },
+        "kasse.kontakt": {
+            "page": "Kasse",
+            "kind": "Gruppenüberschrift",
+            "max": 40,
+            "order": 326
+        },
+        "kasse.land": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 40,
+            "order": 339
+        },
+        "kasse.lieferadresse": {
+            "page": "Kasse",
+            "kind": "Gruppenüberschrift",
+            "max": 41,
+            "order": 330
+        },
+        "kasse.lieferzeit": {
+            "page": "Kasse",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 371
+        },
+        "kasse.lieferzeit-lieferzeit": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 57,
+            "order": 359,
+            "placeholders": [
+                "{lieferzeit}"
+            ]
+        },
+        "kasse.misst-dein-auto-den-reifendruck": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 369,
+            "order": 353
+        },
+        "kasse.nein-ich-brauche-keine": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 57,
+            "order": 357
+        },
+        "kasse.noch-einmal-laden": {
+            "page": "Kasse",
+            "kind": "Knopf",
+            "max": 48,
+            "order": 368
+        },
+        "kasse.oder": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 40,
+            "order": 365
+        },
+        "kasse.oeffnet-in-einem-neuen-tab": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 64,
+            "order": 354
+        },
+        "kasse.ohne-rdks-sensoren": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 49,
+            "order": 348
+        },
+        "kasse.optionen-versand": {
+            "page": "Kasse",
+            "kind": "Begriff",
+            "max": 49,
+            "order": 347
+        },
+        "kasse.optionen-versand-2": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 52,
+            "order": 349
+        },
+        "kasse.ort": {
+            "page": "Kasse",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 336
+        },
+        "kasse.orte-nach-geonames-cc-by": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 68,
+            "order": 338
+        },
+        "kasse.pflichtfeld": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 325
+        },
+        "kasse.plz": {
+            "page": "Kasse",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 335
+        },
+        "kasse.rdks-sensoren": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 44,
+            "order": 350
+        },
+        "kasse.rdks-sensoren-angabe": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 59,
+            "order": 321,
+            "placeholders": [
+                "{angabe}"
+            ]
+        },
+        "kasse.rechnungsadresse": {
+            "page": "Kasse",
+            "kind": "Gruppenüberschrift",
+            "max": 46,
+            "order": 341
+        },
+        "kasse.reifendruck-sensoren-rdks": {
+            "page": "Kasse",
+            "kind": "Gruppenüberschrift",
+            "max": 64,
+            "order": 351
+        },
+        "kasse.strasse": {
+            "page": "Kasse",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 332
+        },
+        "kasse.telefon": {
+            "page": "Kasse",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 329
+        },
+        "kasse.testbestellung-im-naechsten-schritt": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 184,
+            "order": 364
+        },
+        "kasse.testmodus-es-wird-kein": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 84,
+            "order": 311
+        },
+        "kasse.versand": {
+            "page": "Kasse",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 323
+        },
+        "kasse.versand-versandart": {
+            "page": "Kasse",
+            "kind": "Begriff",
+            "max": 56,
+            "order": 370,
+            "placeholders": [
+                "{versandart}"
+            ]
+        },
+        "kasse.versandart": {
+            "page": "Kasse",
+            "kind": "Gruppenüberschrift",
+            "max": 40,
+            "order": 358
+        },
+        "kasse.versandkostenfrei-ab-betrag": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 67,
+            "order": 360,
+            "placeholders": [
+                "{betrag}"
+            ]
+        },
+        "kasse.von-uns-kommen-keine-weiteren": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 88,
+            "order": 372
+        },
+        "kasse.vor-und-nachname": {
+            "page": "Kasse",
+            "kind": "Feldbeschriftung",
+            "max": 48,
+            "order": 331
+        },
+        "kasse.waehle-dein-fahrzeug-und-lege": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 155,
+            "order": 313
+        },
+        "kasse.weiter-zu-optionen-versand": {
+            "page": "Kasse",
+            "kind": "Knopf",
+            "max": 65,
+            "order": 345
+        },
+        "kasse.weiter-zur-zahlung": {
+            "page": "Kasse",
+            "kind": "Knopf",
+            "max": 49,
+            "order": 362
+        },
+        "kasse.wir-setzen-die-sensoren-gleich": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 83,
+            "order": 356
+        },
+        "kasse.zahlung": {
+            "page": "Kasse",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 363
+        },
+        "kasse.zahlungsarten-werden-geladen": {
+            "page": "Kasse",
+            "kind": "Absatz",
+            "max": 68,
+            "order": 366
+        },
+        "kasse.zu-plz-gehoeren": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 48,
+            "order": 337,
+            "placeholders": [
+                "{plz}"
+            ]
+        },
+        "kasse.zu-plz-gehoeren-2": {
+            "page": "Kasse",
+            "kind": "Text",
+            "max": 48,
+            "order": 343,
+            "placeholders": [
+                "{plz}"
+            ]
+        },
+        "kasse.zum-warenkorb": {
+            "page": "Kasse",
+            "kind": "Link",
+            "max": 41,
+            "order": 318
+        },
+        "kasse.zurueck": {
+            "page": "Kasse",
+            "kind": "Link",
+            "max": 40,
+            "order": 344
+        },
+        "kasse.zwischensumme": {
+            "page": "Kasse",
+            "kind": "Begriff",
+            "max": 41,
+            "order": 322
+        },
+        "komplettrad.2-vorne-2-hinten": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 48,
+            "order": 386
+        },
+        "komplettrad.4-gleiche-reifen": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 46,
+            "order": 384
+        },
+        "komplettrad.andere-ausfuehrung-waehlen": {
+            "page": "Komplettrad",
+            "kind": "Link",
+            "max": 59,
+            "order": 378
+        },
+        "komplettrad.anderen-reifen-waehlen": {
+            "page": "Komplettrad",
+            "kind": "Knopf",
+            "max": 54,
+            "order": 418
+        },
+        "komplettrad.auswaehlen": {
+            "page": "Komplettrad",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 432
+        },
+        "komplettrad.bereifung": {
+            "page": "Komplettrad",
+            "kind": "Gruppenüberschrift",
+            "max": 40,
+            "order": 382
+        },
+        "komplettrad.dein-komplettrad": {
+            "page": "Komplettrad",
+            "kind": "Zwischenüberschrift",
+            "max": 46,
+            "order": 416
+        },
+        "komplettrad.der-gewaehlte-reifen-ist-gerade": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 145,
+            "order": 381
+        },
+        "komplettrad.die-gewichte-sitzen-innen-an": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 160,
+            "order": 406
+        },
+        "komplettrad.diese-felge-ist-gerade-nicht": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 185,
+            "order": 380
+        },
+        "komplettrad.dieses-komplettrad-liegt-in-deinem": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 92,
+            "order": 417
+        },
+        "komplettrad.extras": {
+            "page": "Komplettrad",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 402
+        },
+        "komplettrad.extras-mit-aufpreis-kommen-nur": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 115,
+            "order": 404
+        },
+        "komplettrad.felge": {
+            "page": "Komplettrad",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 377
+        },
+        "komplettrad.filter": {
+            "page": "Komplettrad",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 389
+        },
+        "komplettrad.filter-zuruecksetzen": {
+            "page": "Komplettrad",
+            "kind": "Knopf",
+            "max": 51,
+            "order": 397
+        },
+        "komplettrad.fuer-die-achse": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 44,
+            "order": 425,
+            "placeholders": [
+                "{achse}"
+            ]
+        },
+        "komplettrad.fuer-diese-achse-passt-kein": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 104,
+            "order": 427
+        },
+        "komplettrad.fuer-fahrzeug": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 43,
+            "order": 374,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "komplettrad.kein-reifen-passt-zu-diesen": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 78,
+            "order": 396
+        },
+        "komplettrad.kombination-nr-nummer": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 59,
+            "order": 387,
+            "placeholders": [
+                "{nummer}"
+            ]
+        },
+        "komplettrad.kombination-nr-nummer-2": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 59,
+            "order": 388,
+            "placeholders": [
+                "{nummer}"
+            ]
+        },
+        "komplettrad.komplettrad": {
+            "page": "Komplettrad",
+            "kind": "Überschrift",
+            "max": 40,
+            "order": 373
+        },
+        "komplettrad.marke": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 40,
+            "order": 391
+        },
+        "komplettrad.marke-a-z": {
+            "page": "Komplettrad",
+            "kind": "Auswahlpunkt",
+            "max": 40,
+            "order": 395
+        },
+        "komplettrad.misst-dein-auto-den-reifendruck": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 254,
+            "order": 409
+        },
+        "komplettrad.mit-rdks-sensoren": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 48,
+            "order": 411
+        },
+        "komplettrad.montage-und-auswuchten-gehoeren-zum": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 161,
+            "order": 403,
+            "placeholders": [
+                "{betrag}",
+                "{einzelpreis}"
+            ]
+        },
+        "komplettrad.naechste-reifen": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 43,
+            "order": 424
+        },
+        "komplettrad.noch-anzahl": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 41,
+            "order": 426,
+            "placeholders": [
+                "{anzahl}"
+            ]
+        },
+        "komplettrad.noch-kein-reifen-gewaehlt": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 60,
+            "order": 422
+        },
+        "komplettrad.noch-nicht-gewaehlt": {
+            "page": "Komplettrad",
+            "kind": "Erklärung",
+            "max": 49,
+            "order": 398
+        },
+        "komplettrad.ohne-aufpreis": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 41,
+            "order": 414
+        },
+        "komplettrad.ohne-rdks-sensoren": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 49,
+            "order": 413
+        },
+        "komplettrad.ohne-wahl-setzen-wir-farbe": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 73,
+            "order": 407,
+            "placeholders": [
+                "{farbe}"
+            ]
+        },
+        "komplettrad.preis": {
+            "page": "Komplettrad",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 429
+        },
+        "komplettrad.preis-absteigend": {
+            "page": "Komplettrad",
+            "kind": "Auswahlpunkt",
+            "max": 46,
+            "order": 394
+        },
+        "komplettrad.preis-aufsteigend": {
+            "page": "Komplettrad",
+            "kind": "Auswahlpunkt",
+            "max": 48,
+            "order": 393
+        },
+        "komplettrad.rdks-sensoren": {
+            "page": "Komplettrad",
+            "kind": "Gruppenüberschrift",
+            "max": 41,
+            "order": 408
+        },
+        "komplettrad.reifen-waehlen": {
+            "page": "Komplettrad",
+            "kind": "Zwischenüberschrift",
+            "max": 41,
+            "order": 379
+        },
+        "komplettrad.saison": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 40,
+            "order": 390
+        },
+        "komplettrad.schliessen": {
+            "page": "Komplettrad",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 431
+        },
+        "komplettrad.schnee": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 40,
+            "order": 428
+        },
+        "komplettrad.schritte-zum-komplettrad": {
+            "page": "Komplettrad",
+            "kind": "Beschriftung",
+            "max": 59,
+            "order": 375
+        },
+        "komplettrad.sortieren": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 40,
+            "order": 392
+        },
+        "komplettrad.summe": {
+            "page": "Komplettrad",
+            "kind": "Tabellenkopf",
+            "max": 40,
+            "order": 420
+        },
+        "komplettrad.summe-ohne-montage-und-auswuchten": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 75,
+            "order": 421
+        },
+        "komplettrad.verfuegbarkeit": {
+            "page": "Komplettrad",
+            "kind": "Begriff",
+            "max": 41,
+            "order": 430
+        },
+        "komplettrad.vorherige-reifen": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 46,
+            "order": 423
+        },
+        "komplettrad.vorne-und-hinten-gleich": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 57,
+            "order": 383
+        },
+        "komplettrad.vorne-und-hinten-verschieden": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 65,
+            "order": 385
+        },
+        "komplettrad.was-in-den-warenkorb-kommt": {
+            "page": "Komplettrad",
+            "kind": "Tabellentitel",
+            "max": 62,
+            "order": 419
+        },
+        "komplettrad.weiter-extras": {
+            "page": "Komplettrad",
+            "kind": "Knopf",
+            "max": 43,
+            "order": 401
+        },
+        "komplettrad.weiter-warenkorb": {
+            "page": "Komplettrad",
+            "kind": "Knopf",
+            "max": 48,
+            "order": 415
+        },
+        "komplettrad.wir-setzen-sie-gleich-mit": {
+            "page": "Komplettrad",
+            "kind": "Text",
+            "max": 68,
+            "order": 412
+        },
+        "komplettrad.wird-geladen": {
+            "page": "Komplettrad",
+            "kind": "Absatz",
+            "max": 43,
+            "order": 376
+        },
+        "komplettrad.wuchtgewichte": {
+            "page": "Komplettrad",
+            "kind": "Gruppenüberschrift",
+            "max": 41,
+            "order": 405
+        },
+        "komplettrad.zum-kontaktformular": {
+            "page": "Komplettrad",
+            "kind": "Link",
+            "max": 51,
+            "order": 410
+        },
+        "komplettrad.zum-warenkorb": {
+            "page": "Komplettrad",
+            "kind": "Link",
+            "max": 41,
+            "order": 400
+        },
+        "komplettrad.zurueck": {
+            "page": "Komplettrad",
+            "kind": "Link",
+            "max": 40,
+            "order": 399
+        },
+        "kontakt.betreff": {
+            "page": "Kontakt",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 438
+        },
+        "kontakt.bitte-dieses-feld-leer-lassen": {
+            "page": "Kontakt",
+            "kind": "Feldbeschriftung",
+            "max": 67,
+            "order": 442
+        },
+        "kontakt.dein-name": {
+            "page": "Kontakt",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 436
+        },
+        "kontakt.deine-e-mail-adresse": {
+            "page": "Kontakt",
+            "kind": "Feldbeschriftung",
+            "max": 52,
+            "order": 437
+        },
+        "kontakt.deine-nachricht": {
+            "page": "Kontakt",
+            "kind": "Feldbeschriftung",
+            "max": 44,
+            "order": 440
+        },
+        "kontakt.die-nachricht-ist-nicht-bei": {
+            "page": "Kontakt",
+            "kind": "Absatz",
+            "max": 238,
+            "order": 445
+        },
+        "kontakt.du-bekommst-eine-kopie-an": {
+            "page": "Kontakt",
+            "kind": "Absatz",
+            "max": 96,
+            "order": 444
+        },
+        "kontakt.eine-kopie-deiner-nachricht-ist": {
+            "page": "Kontakt",
+            "kind": "Text",
+            "max": 112,
+            "order": 434
+        },
+        "kontakt.kontakt": {
+            "page": "Kontakt",
+            "kind": "Titel",
+            "max": 40,
+            "order": 433
+        },
+        "kontakt.lieber-direkt": {
+            "page": "Kontakt",
+            "kind": "Zwischenüberschrift",
+            "max": 43,
+            "order": 446
+        },
+        "kontakt.mein-fahrzeug-mitschicken": {
+            "page": "Kontakt",
+            "kind": "Text",
+            "max": 62,
+            "order": 441
+        },
+        "kontakt.nachricht-senden": {
+            "page": "Kontakt",
+            "kind": "Knopf",
+            "max": 46,
+            "order": 443
+        },
+        "kontakt.noch-eine-nachricht-schreiben": {
+            "page": "Kontakt",
+            "kind": "Knopf",
+            "max": 67,
+            "order": 435
+        },
+        "kontakt.telefon": {
+            "page": "Kontakt",
+            "kind": "Text",
+            "max": 40,
+            "order": 448
+        },
+        "kontakt.whatsapp": {
+            "page": "Kontakt",
+            "kind": "Text",
+            "max": 40,
+            "order": 449
+        },
+        "kontakt.z-b-frage-zu-einer": {
+            "page": "Kontakt",
+            "kind": "Platzhalter im Feld",
+            "max": 62,
+            "order": 439
+        },
+        "kontakt.zum-kopieren-in-dein-eigenes": {
+            "page": "Kontakt",
+            "kind": "Text",
+            "max": 91,
+            "order": 447
+        },
+        "konto.abmelden": {
+            "page": "Kundenkonto",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 460
+        },
+        "konto.angemeldet-als-email": {
+            "page": "Kundenkonto",
+            "kind": "Absatz",
+            "max": 56,
+            "order": 456,
+            "placeholders": [
+                "{email}"
+            ]
+        },
+        "konto.anmelden": {
+            "page": "Kundenkonto",
+            "kind": "Titel",
+            "max": 40,
+            "order": 450
+        },
+        "konto.behalten": {
+            "page": "Kundenkonto",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 465
+        },
+        "konto.deine-bestellungen": {
+            "page": "Kundenkonto",
+            "kind": "Zwischenüberschrift",
+            "max": 49,
+            "order": 457
+        },
+        "konto.e-mail": {
+            "page": "Kundenkonto",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 453
+        },
+        "konto.ein-konto-legst-du-nach": {
+            "page": "Kundenkonto",
+            "kind": "Absatz",
+            "max": 153,
+            "order": 452
+        },
+        "konto.fahrzeug-waehlen": {
+            "page": "Kundenkonto",
+            "kind": "Link",
+            "max": 44,
+            "order": 459
+        },
+        "konto.konto-endgueltig-loeschen": {
+            "page": "Kundenkonto",
+            "kind": "Knopf",
+            "max": 57,
+            "order": 464
+        },
+        "konto.konto-loeschen": {
+            "page": "Kundenkonto",
+            "kind": "Knopf",
+            "max": 44,
+            "order": 461
+        },
+        "konto.link-schicken": {
+            "page": "Kundenkonto",
+            "kind": "Knopf",
+            "max": 41,
+            "order": 474
+        },
+        "konto.mein-konto": {
+            "page": "Kundenkonto",
+            "kind": "Überschrift",
+            "max": 40,
+            "order": 451
+        },
+        "konto.mit-dieser-e-mail-adresse-hast-du": {
+            "page": "Kundenkonto",
+            "kind": "Absatz",
+            "max": 108,
+            "order": 458
+        },
+        "konto.neuen-link-anfordern": {
+            "page": "Kundenkonto",
+            "kind": "Link",
+            "max": 52,
+            "order": 467
+        },
+        "konto.neues-passwort": {
+            "page": "Kundenkonto",
+            "kind": "Feldbeschriftung",
+            "max": 43,
+            "order": 468
+        },
+        "konto.passwort": {
+            "page": "Kundenkonto",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 454
+        },
+        "konto.passwort-festlegen": {
+            "page": "Kundenkonto",
+            "kind": "Titel",
+            "max": 49,
+            "order": 466
+        },
+        "konto.passwort-speichern": {
+            "page": "Kundenkonto",
+            "kind": "Knopf",
+            "max": 49,
+            "order": 470
+        },
+        "konto.passwort-vergessen": {
+            "page": "Kundenkonto",
+            "kind": "Link",
+            "max": 51,
+            "order": 455
+        },
+        "konto.passwort-vergessen-2": {
+            "page": "Kundenkonto",
+            "kind": "Titel",
+            "max": 49,
+            "order": 471
+        },
+        "konto.passwort-wiederholen": {
+            "page": "Kundenkonto",
+            "kind": "Feldbeschriftung",
+            "max": 52,
+            "order": 469
+        },
+        "konto.wenn-du-dein-konto-loeschst": {
+            "page": "Kundenkonto",
+            "kind": "Absatz",
+            "max": 320,
+            "order": 462
+        },
+        "konto.wenn-du-dein-konto-loeschst-2": {
+            "page": "Kundenkonto",
+            "kind": "Absatz",
+            "max": 198,
+            "order": 463
+        },
+        "konto.wenn-es-zu-email-ein": {
+            "page": "Kundenkonto",
+            "kind": "Absatz",
+            "max": 174,
+            "order": 472,
+            "placeholders": [
+                "{email}"
+            ]
+        },
+        "konto.wir-schicken-dir-einen-link": {
+            "page": "Kundenkonto",
+            "kind": "Absatz",
+            "max": 131,
+            "order": 473
+        },
+        "konto.zurueck-zur-anmeldung": {
+            "page": "Kundenkonto",
+            "kind": "Link",
+            "max": 52,
+            "order": 475
+        },
+        "kopf.abbrechen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 121
+        },
+        "kopf.aendern": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 40,
+            "order": 47
+        },
+        "kopf.alle-felgen-ansehen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 51,
+            "order": 15
+        },
+        "kopf.anzahl-stueck": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Text",
+            "max": 46,
+            "order": 1,
+            "placeholders": [
+                "{anzahl}"
+            ]
+        },
+        "kopf.auswahl-oeffnen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Erklärung",
+            "max": 43,
+            "order": 30
+        },
+        "kopf.dein-fahrzeug": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Text",
+            "max": 43,
+            "order": 46
+        },
+        "kopf.dein-fahrzeug-2": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Titel",
+            "max": 41,
+            "order": 176
+        },
+        "kopf.dialog-oder-menue-schliessen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Erklärung",
+            "max": 62,
+            "order": 28
+        },
+        "kopf.die-kuerzel-gelten-ueberall-ausser": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Beschriftung",
+            "max": 132,
+            "order": 24
+        },
+        "kopf.die-suche-ist-gerade-nicht": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 131,
+            "order": 10
+        },
+        "kopf.die-suche-ist-gerade-nicht-2": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 81,
+            "order": 21
+        },
+        "kopf.diese-liste": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Erklärung",
+            "max": 40,
+            "order": 27
+        },
+        "kopf.direkt-zu": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 122
+        },
+        "kopf.fahrzeug-aendern": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 44,
+            "order": 42
+        },
+        "kopf.fahrzeug-entfernen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Text",
+            "max": 49,
+            "order": 43
+        },
+        "kopf.fahrzeug-waehlen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 44,
+            "order": 44
+        },
+        "kopf.felge-marke-groesse-oder-seite": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Platzhalter im Feld",
+            "max": 68,
+            "order": 5
+        },
+        "kopf.felge-marke-oder-groesse": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Platzhalter im Feld",
+            "max": 57,
+            "order": 19
+        },
+        "kopf.guenstigste-modelle": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 49,
+            "order": 18
+        },
+        "kopf.in-listen-bewegen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Erklärung",
+            "max": 48,
+            "order": 29
+        },
+        "kopf.letzte-meldung": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Erklärung",
+            "max": 43,
+            "order": 31
+        },
+        "kopf.meintest-du-vorschlag": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Knopf",
+            "max": 62,
+            "order": 8,
+            "placeholders": [
+                "{vorschlag}"
+            ]
+        },
+        "kopf.meintest-du-vorschlag-2": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Knopf",
+            "max": 62,
+            "order": 20,
+            "placeholders": [
+                "{vorschlag}"
+            ]
+        },
+        "kopf.nach-groesse": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 17
+        },
+        "kopf.nach-marke": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 16
+        },
+        "kopf.nichts-gefunden-fuer-suchbegriff": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 78,
+            "order": 7,
+            "placeholders": [
+                "{suchbegriff}"
+            ]
+        },
+        "kopf.oeffnen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 13
+        },
+        "kopf.passende-felgen-anzeigen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 59,
+            "order": 41
+        },
+        "kopf.rimify": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 40,
+            "order": 40
+        },
+        "kopf.rueckmeldung-geben": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Text",
+            "max": 48,
+            "order": 22
+        },
+        "kopf.schliessen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 14
+        },
+        "kopf.suche": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Text",
+            "max": 40,
+            "order": 120
+        },
+        "kopf.suche-fokussieren": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Erklärung",
+            "max": 48,
+            "order": 25
+        },
+        "kopf.suche-laeuft": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 41,
+            "order": 6
+        },
+        "kopf.suche-und-befehle": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Titel",
+            "max": 48,
+            "order": 4
+        },
+        "kopf.suche-und-befehle-oeffnen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Erklärung",
+            "max": 59,
+            "order": 26
+        },
+        "kopf.tastenkuerzel": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Titel",
+            "max": 40,
+            "order": 23
+        },
+        "kopf.testmodus-es-wird-kein": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 84,
+            "order": 175
+        },
+        "kopf.versuch-es-mit-einer-marke": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Text",
+            "max": 148,
+            "order": 9
+        },
+        "kopf.waehlen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 12
+        },
+        "kopf.warenkorb": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Text",
+            "max": 40,
+            "order": 45
+        },
+        "kopf.weiter-einkaufen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Knopf",
+            "max": 46,
+            "order": 2
+        },
+        "kopf.zuletzt-gesucht": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Absatz",
+            "max": 44,
+            "order": 11
+        },
+        "kopf.zum-inhalt-springen": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 51,
+            "order": 174
+        },
+        "kopf.zum-warenkorb": {
+            "page": "Kopfzeile, Menü und Suche",
+            "kind": "Link",
+            "max": 41,
+            "order": 3
+        },
+        "liste.anfrage": {
+            "page": "Felgen-Liste",
+            "kind": "Link",
+            "max": 40,
+            "order": 143
+        },
+        "liste.beispielsortiment-preise-und-bestaende": {
+            "page": "Felgen-Liste",
+            "kind": "Absatz",
+            "max": 166,
+            "order": 294
+        },
+        "liste.demodaten-zum-ausprobieren-preise": {
+            "page": "Felgen-Liste",
+            "kind": "Absatz",
+            "max": 240,
+            "order": 293
+        },
+        "liste.details-ansehen": {
+            "page": "Felgen-Liste",
+            "kind": "Link",
+            "max": 44,
+            "order": 144
+        },
+        "liste.ergebnisse": {
+            "page": "Felgen-Liste",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 298
+        },
+        "liste.fahrzeug-waehlen": {
+            "page": "Felgen-Liste",
+            "kind": "Link",
+            "max": 44,
+            "order": 296
+        },
+        "liste.felgen": {
+            "page": "Felgen-Liste",
+            "kind": "Titel",
+            "max": 40,
+            "order": 291
+        },
+        "liste.filter-zuruecksetzen": {
+            "page": "Felgen-Liste",
+            "kind": "Knopf",
+            "max": 51,
+            "order": 299
+        },
+        "liste.fuer-4-felgen": {
+            "page": "Felgen-Liste",
+            "kind": "Kleingedrucktes",
+            "max": 40,
+            "order": 140
+        },
+        "liste.nicht-verfuegbar": {
+            "page": "Felgen-Liste",
+            "kind": "Text",
+            "max": 44,
+            "order": 142
+        },
+        "liste.nur-als-komplettraeder-vorne-und": {
+            "page": "Felgen-Liste",
+            "kind": "Absatz",
+            "max": 102,
+            "order": 139
+        },
+        "liste.pro-felge": {
+            "page": "Felgen-Liste",
+            "kind": "Kleingedrucktes",
+            "max": 40,
+            "order": 141
+        },
+        "liste.schreib-uns": {
+            "page": "Felgen-Liste",
+            "kind": "Link",
+            "max": 40,
+            "order": 295
+        },
+        "liste.startseite": {
+            "page": "Felgen-Liste",
+            "kind": "Link",
+            "max": 40,
+            "order": 292
+        },
+        "liste.vergleichen": {
+            "page": "Felgen-Liste",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 145
+        },
+        "liste.zoll": {
+            "page": "Felgen-Liste",
+            "kind": "Text",
+            "max": 40,
+            "order": 297
+        },
+        "liste.zum-rimify-check": {
+            "page": "Felgen-Liste",
+            "kind": "Link",
+            "max": 46,
+            "order": 300
+        },
+        "produkt.abbrechen": {
+            "page": "Produktseite",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 127
+        },
+        "produkt.aendern": {
+            "page": "Produktseite",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 125
+        },
+        "produkt.anfrage": {
+            "page": "Produktseite",
+            "kind": "Link",
+            "max": 40,
+            "order": 493
+        },
+        "produkt.antwort-von-rimify": {
+            "page": "Produktseite",
+            "kind": "Hervorhebung",
+            "max": 51,
+            "order": 510
+        },
+        "produkt.anzahl": {
+            "page": "Produktseite",
+            "kind": "Beschriftung",
+            "max": 40,
+            "order": 490
+        },
+        "produkt.artikelnummer": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 41,
+            "order": 506
+        },
+        "produkt.artikelnummer-artikelnummer": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 70,
+            "order": 516,
+            "placeholders": [
+                "{artikelnummer}"
+            ]
+        },
+        "produkt.auf-anfrage": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 40,
+            "order": 484
+        },
+        "produkt.ausfuehrung": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 40,
+            "order": 486
+        },
+        "produkt.beispielsortiment-diese-felge-kannst-du": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 206,
+            "order": 491
+        },
+        "produkt.bewertungen": {
+            "page": "Produktseite",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 507
+        },
+        "produkt.bitte-waehlen": {
+            "page": "Produktseite",
+            "kind": "Auswahlpunkt",
+            "max": 40,
+            "order": 131
+        },
+        "produkt.demodaten-zum-ausprobieren-bestellen-geh": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 174,
+            "order": 492
+        },
+        "produkt.einpresstiefe-et": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 49,
+            "order": 501
+        },
+        "produkt.erkannt-an-wort-im": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 102,
+            "order": 123,
+            "placeholders": [
+                "{wort}"
+            ]
+        },
+        "produkt.fahrzeug-waehlen": {
+            "page": "Produktseite",
+            "kind": "Link",
+            "max": 44,
+            "order": 496
+        },
+        "produkt.farbe": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 40,
+            "order": 479
+        },
+        "produkt.felge": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 478
+        },
+        "produkt.felgen": {
+            "page": "Produktseite",
+            "kind": "Link",
+            "max": 40,
+            "order": 477
+        },
+        "produkt.felgendetails": {
+            "page": "Produktseite",
+            "kind": "Zwischenüberschrift",
+            "max": 41,
+            "order": 497
+        },
+        "produkt.fuer": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 498
+        },
+        "produkt.gepruefter-kauf": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 43,
+            "order": 509
+        },
+        "produkt.gewaehlt": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 481
+        },
+        "produkt.gewicht-pro-felge": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 48,
+            "order": 504
+        },
+        "produkt.groesse": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 499
+        },
+        "produkt.hersteller": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 512
+        },
+        "produkt.hersteller-und-produktsicherheit": {
+            "page": "Produktseite",
+            "kind": "Zwischenüberschrift",
+            "max": 72,
+            "order": 511
+        },
+        "produkt.hinten": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 488
+        },
+        "produkt.hump": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 502
+        },
+        "produkt.komplettraeder": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 41,
+            "order": 130
+        },
+        "produkt.lochkreis": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 500
+        },
+        "produkt.meine-angaben-zu-karosserieform-und": {
+            "page": "Produktseite",
+            "kind": "Knopf",
+            "max": 108,
+            "order": 126
+        },
+        "produkt.nach-deiner-angabe": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 54,
+            "order": 124
+        },
+        "produkt.nicht-du-siehst-stattdessen": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 65,
+            "order": 480
+        },
+        "produkt.nur-felgen": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 40,
+            "order": 129
+        },
+        "produkt.ohne-montage-und-auswuchten": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 129,
+            "order": 489
+        },
+        "produkt.produkt": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 514
+        },
+        "produkt.radtypenbezeichnung-radtyp": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 68,
+            "order": 515,
+            "placeholders": [
+                "{radtyp}"
+            ]
+        },
+        "produkt.satz-vorne-und-hinten-verschieden": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 75,
+            "order": 483
+        },
+        "produkt.schreib-uns": {
+            "page": "Produktseite",
+            "kind": "Link",
+            "max": 40,
+            "order": 518
+        },
+        "produkt.sicherheitshinweise": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 51,
+            "order": 517
+        },
+        "produkt.speichen": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 503
+        },
+        "produkt.startseite": {
+            "page": "Produktseite",
+            "kind": "Link",
+            "max": 40,
+            "order": 476
+        },
+        "produkt.technische-darstellung": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 59,
+            "order": 132
+        },
+        "produkt.traglast": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 505
+        },
+        "produkt.verantwortliche-person-in-der-eu": {
+            "page": "Produktseite",
+            "kind": "Begriff",
+            "max": 72,
+            "order": 513
+        },
+        "produkt.vorne": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 487
+        },
+        "produkt.vorne-und-hinten-verschieden-gibt": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 104,
+            "order": 495
+        },
+        "produkt.vorne-und-hinten-verschiedene-groessen": {
+            "page": "Produktseite",
+            "kind": "Absatz",
+            "max": 97,
+            "order": 485
+        },
+        "produkt.was-moechtest-du-bestellen": {
+            "page": "Produktseite",
+            "kind": "Gruppenüberschrift",
+            "max": 62,
+            "order": 128
+        },
+        "produkt.weiter-zum-komplettrad": {
+            "page": "Produktseite",
+            "kind": "Link",
+            "max": 56,
+            "order": 494
+        },
+        "produkt.zoll": {
+            "page": "Produktseite",
+            "kind": "Text",
+            "max": 40,
+            "order": 482
+        },
+        "ratgeber.blog": {
+            "page": "Ratgeber und Blog",
+            "kind": "Text",
+            "max": 40,
+            "order": 214
+        },
+        "ratgeber.minuten-min-lesezeit": {
+            "page": "Ratgeber und Blog",
+            "kind": "Absatz",
+            "max": 57,
+            "order": 215,
+            "placeholders": [
+                "{minuten}"
+            ]
+        },
+        "ratgeber.minuten-min-lesezeit-2": {
+            "page": "Ratgeber und Blog",
+            "kind": "Absatz",
+            "max": 57,
+            "order": 520,
+            "placeholders": [
+                "{minuten}"
+            ]
+        },
+        "ratgeber.noch-ist-kein-artikel-veroeffentlicht": {
+            "page": "Ratgeber und Blog",
+            "kind": "Absatz",
+            "max": 80,
+            "order": 216
+        },
+        "ratgeber.titel-blog": {
+            "page": "Ratgeber und Blog",
+            "kind": "Text",
+            "max": 43,
+            "order": 519,
+            "placeholders": [
+                "{titel}"
+            ]
+        },
+        "ratgeber.weitere-artikel": {
+            "page": "Ratgeber und Blog",
+            "kind": "Absatz",
+            "max": 44,
+            "order": 521
+        },
+        "rechner.aktuell": {
+            "page": "Felgenrechner",
+            "kind": "Text",
+            "max": 40,
+            "order": 137
+        },
+        "rechner.aussen": {
+            "page": "Felgenrechner",
+            "kind": "Text",
+            "max": 40,
+            "order": 133
+        },
+        "rechner.die-zwei-zeilen-ueber-der": {
+            "page": "Felgenrechner",
+            "kind": "Listenpunkt",
+            "max": 288,
+            "order": 306
+        },
+        "rechner.fahrwerk": {
+            "page": "Felgenrechner",
+            "kind": "Text",
+            "max": 40,
+            "order": 134
+        },
+        "rechner.felgenrechner": {
+            "page": "Felgenrechner",
+            "kind": "Titel",
+            "max": 41,
+            "order": 301
+        },
+        "rechner.gib-breite-und-einpresstiefe-deiner": {
+            "page": "Felgenrechner",
+            "kind": "Listenpunkt",
+            "max": 212,
+            "order": 304
+        },
+        "rechner.gib-dann-die-werte-der": {
+            "page": "Felgenrechner",
+            "kind": "Listenpunkt",
+            "max": 83,
+            "order": 305
+        },
+        "rechner.neu": {
+            "page": "Felgenrechner",
+            "kind": "Text",
+            "max": 40,
+            "order": 138
+        },
+        "rechner.radnabe": {
+            "page": "Felgenrechner",
+            "kind": "Text",
+            "max": 40,
+            "order": 135
+        },
+        "rechner.schnitt-durch-das-rad-schematisch": {
+            "page": "Felgenrechner",
+            "kind": "Text",
+            "max": 105,
+            "order": 136
+        },
+        "rechner.so-rechnest-du": {
+            "page": "Felgenrechner",
+            "kind": "Zwischenüberschrift",
+            "max": 43,
+            "order": 303
+        },
+        "rechner.startseite": {
+            "page": "Felgenrechner",
+            "kind": "Link",
+            "max": 40,
+            "order": 302
+        },
+        "rechtliches.angaben-gemaess-5-ddg": {
+            "page": "Rechtliche Seiten",
+            "kind": "Zwischenüberschrift",
+            "max": 54,
+            "order": 522
+        },
+        "rechtliches.art": {
+            "page": "Rechtliche Seiten",
+            "kind": "Tabellenkopf",
+            "max": 40,
+            "order": 528
+        },
+        "rechtliches.cookie": {
+            "page": "Rechtliche Seiten",
+            "kind": "Tabellenkopf",
+            "max": 40,
+            "order": 527
+        },
+        "rechtliches.cookies-bei-rimify": {
+            "page": "Rechtliche Seiten",
+            "kind": "Zwischenüberschrift",
+            "max": 49,
+            "order": 526
+        },
+        "rechtliches.laufzeit": {
+            "page": "Rechtliche Seiten",
+            "kind": "Tabellenkopf",
+            "max": 40,
+            "order": 530
+        },
+        "rechtliches.noch-nicht-angegeben": {
+            "page": "Rechtliche Seiten",
+            "kind": "Erklärung",
+            "max": 52,
+            "order": 525
+        },
+        "rechtliches.platzhalter-die-folgenden-angaben-sind": {
+            "page": "Rechtliche Seiten",
+            "kind": "Absatz",
+            "max": 203,
+            "order": 523
+        },
+        "rechtliches.so-loeschst-du-es": {
+            "page": "Rechtliche Seiten",
+            "kind": "Tabellenkopf",
+            "max": 46,
+            "order": 531
+        },
+        "rechtliches.vorlaeufig-die-angaben-zum-betreiber": {
+            "page": "Rechtliche Seiten",
+            "kind": "Absatz",
+            "max": 187,
+            "order": 524
+        },
+        "rechtliches.was-es-speichert": {
+            "page": "Rechtliche Seiten",
+            "kind": "Tabellenkopf",
+            "max": 46,
+            "order": 529
+        },
+        "startseite.alle-fragen-ansehen": {
+            "page": "Startseite",
+            "kind": "Link",
+            "max": 51,
+            "order": 114
+        },
+        "startseite.beispiel-sortiment": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 49,
+            "order": 67
+        },
+        "startseite.beispieldaten": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 41,
+            "order": 94
+        },
+        "startseite.breite-und-einpresstiefe-vergleichen": {
+            "page": "Startseite",
+            "kind": "Link",
+            "max": 78,
+            "order": 109
+        },
+        "startseite.dein-fahrzeug": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 41,
+            "order": 85
+        },
+        "startseite.die-aenderung-ist-in-die": {
+            "page": "Startseite",
+            "kind": "Listenpunkt",
+            "max": 104,
+            "order": 119
+        },
+        "startseite.die-anzahl-laesst-sich-gerade": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 86,
+            "order": 86
+        },
+        "startseite.die-erkennung-laeuft-auf-deinem": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 132,
+            "order": 69
+        },
+        "startseite.die-haeufigsten-fragen-beantworten-wir": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 99,
+            "order": 113
+        },
+        "startseite.die-partnersuche-ist-gerade-nicht": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 92,
+            "order": 535
+        },
+        "startseite.erkennung-laeuft": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 48,
+            "order": 70
+        },
+        "startseite.fahrzeug-aendern": {
+            "page": "Startseite",
+            "kind": "Link",
+            "max": 44,
+            "order": 87
+        },
+        "startseite.fahrzeug-entfernen": {
+            "page": "Startseite",
+            "kind": "Knopf",
+            "max": 49,
+            "order": 88
+        },
+        "startseite.fahrzeugschein-scannen": {
+            "page": "Startseite",
+            "kind": "Knopf",
+            "max": 56,
+            "order": 68
+        },
+        "startseite.felge-und-reifen-kommen-zusammen": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 91,
+            "order": 91
+        },
+        "startseite.fragen-zu-deinem-fahrzeug": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 62,
+            "order": 83
+        },
+        "startseite.fragen-zu-einer-felge-wir": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 99,
+            "order": 111
+        },
+        "startseite.fuer-dein-fahrzeug-ist-hier": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 94,
+            "order": 100
+        },
+        "startseite.genehmigungsnr": {
+            "page": "Startseite",
+            "kind": "Tabellenkopf",
+            "max": 44,
+            "order": 117
+        },
+        "startseite.gib-deine-postleitzahl-ein": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 144,
+            "order": 96
+        },
+        "startseite.hersteller": {
+            "page": "Startseite",
+            "kind": "Tabellenkopf",
+            "max": 40,
+            "order": 115
+        },
+        "startseite.hsn-feld-2-1": {
+            "page": "Startseite",
+            "kind": "Feldbeschriftung",
+            "max": 43,
+            "order": 73
+        },
+        "startseite.komplettraeder": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 44,
+            "order": 532
+        },
+        "startseite.komplettraeder-fuer-dein-fahrzeug-anzeig": {
+            "page": "Startseite",
+            "kind": "Link",
+            "max": 84,
+            "order": 92
+        },
+        "startseite.komplettraeder-montiert-und-gewuchtet": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 83,
+            "order": 90
+        },
+        "startseite.link-zu-dieser-berechnung-kopieren": {
+            "page": "Startseite",
+            "kind": "Knopf",
+            "max": 75,
+            "order": 103
+        },
+        "startseite.minuten-min-lesezeit": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 57,
+            "order": 536,
+            "placeholders": [
+                "{minuten}"
+            ]
+        },
+        "startseite.montage-in-deiner-naehe": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 56,
+            "order": 93
+        },
+        "startseite.montiert-und-gewuchtet": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 57,
+            "order": 533
+        },
+        "startseite.nach-aussen-kotfluegel": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 59,
+            "order": 105
+        },
+        "startseite.nach-marke": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 40,
+            "order": 79
+        },
+        "startseite.nach-zollgroesse": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 43,
+            "order": 77
+        },
+        "startseite.noch-einmal-scannen": {
+            "page": "Startseite",
+            "kind": "Knopf",
+            "max": 51,
+            "order": 76
+        },
+        "startseite.noch-keine-partner-in-deiner": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 75,
+            "order": 97
+        },
+        "startseite.passend-fuer-fahrzeug": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 56,
+            "order": 99,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "startseite.postleitzahl": {
+            "page": "Startseite",
+            "kind": "Feldbeschriftung",
+            "max": 40,
+            "order": 95
+        },
+        "startseite.reifengroessen": {
+            "page": "Startseite",
+            "kind": "Tabellenkopf",
+            "max": 40,
+            "order": 118
+        },
+        "startseite.ruf-uns-an-wir-finden": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 73,
+            "order": 98
+        },
+        "startseite.schnittzeichnung-schematisch-nicht-masss": {
+            "page": "Startseite",
+            "kind": "Bildunterschrift",
+            "max": 99,
+            "order": 106
+        },
+        "startseite.schreib-uns": {
+            "page": "Startseite",
+            "kind": "Link",
+            "max": 40,
+            "order": 84
+        },
+        "startseite.seite-4-von-12": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 43,
+            "order": 81
+        },
+        "startseite.stimmt-das": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 40,
+            "order": 72
+        },
+        "startseite.technischer-dienst-musterstadt-auszug": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 140,
+            "order": 82
+        },
+        "startseite.tippe-auf-einen-wert": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 164,
+            "order": 534
+        },
+        "startseite.tsn-feld-2-2": {
+            "page": "Startseite",
+            "kind": "Feldbeschriftung",
+            "max": 43,
+            "order": 74
+        },
+        "startseite.typ": {
+            "page": "Startseite",
+            "kind": "Tabellenkopf",
+            "max": 40,
+            "order": 116
+        },
+        "startseite.uebernehmen": {
+            "page": "Startseite",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 75
+        },
+        "startseite.waehle-einen-wert-das": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 200,
+            "order": 108
+        },
+        "startseite.was-die-zahlen-auf-einer": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 83,
+            "order": 107
+        },
+        "startseite.was-wir-zusagen": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 44,
+            "order": 102
+        },
+        "startseite.whatsapp-whatsapp": {
+            "page": "Startseite",
+            "kind": "Link",
+            "max": 52,
+            "order": 112,
+            "placeholders": [
+                "{whatsapp}"
+            ]
+        },
+        "startseite.wie-weit-sich-innen-und": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 169,
+            "order": 110
+        },
+        "startseite.wir-konnten-hsn-und-tsn": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 124,
+            "order": 71
+        },
+        "startseite.wissen-bevor-du-kaufst": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 57,
+            "order": 80
+        },
+        "startseite.zoll": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 40,
+            "order": 78
+        },
+        "startseite.zuletzt-angesehen": {
+            "page": "Startseite",
+            "kind": "Zwischenüberschrift",
+            "max": 48,
+            "order": 101
+        },
+        "startseite.zuletzt-gewaehlt": {
+            "page": "Startseite",
+            "kind": "Absatz",
+            "max": 46,
+            "order": 89
+        },
+        "startseite.zur-fahrzeugmitte": {
+            "page": "Startseite",
+            "kind": "Text",
+            "max": 51,
+            "order": 104
+        },
+        "vergleich.alle-entfernen": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 43,
+            "order": 65
+        },
+        "vergleich.anzahl-von-hoechstzahl": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 62,
+            "order": 63,
+            "placeholders": [
+                "{anzahl}",
+                "{hoechstzahl}"
+            ]
+        },
+        "vergleich.anzahl-von-hoechstzahl-felgen": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 73,
+            "order": 49,
+            "placeholders": [
+                "{anzahl}",
+                "{hoechstzahl}"
+            ]
+        },
+        "vergleich.beispielsortiment-preise-und-bestaende": {
+            "page": "Vergleich",
+            "kind": "Absatz",
+            "max": 115,
+            "order": 51
+        },
+        "vergleich.demodaten": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 40,
+            "order": 48
+        },
+        "vergleich.details-ansehen": {
+            "page": "Vergleich",
+            "kind": "Link",
+            "max": 44,
+            "order": 62
+        },
+        "vergleich.felge": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 40,
+            "order": 59
+        },
+        "vergleich.felgen-ansehen": {
+            "page": "Vergleich",
+            "kind": "Link",
+            "max": 43,
+            "order": 56
+        },
+        "vergleich.felgen-vergleichen": {
+            "page": "Vergleich",
+            "kind": "Titel",
+            "max": 49,
+            "order": 537
+        },
+        "vergleich.fuege-eine-zweite-felge-hinzu": {
+            "page": "Vergleich",
+            "kind": "Absatz",
+            "max": 97,
+            "order": 55
+        },
+        "vergleich.fuer-4-felgen-nur-als": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 76,
+            "order": 57
+        },
+        "vergleich.fuer-fahrzeug": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 46,
+            "order": 61,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "vergleich.in-den-warenkorb": {
+            "page": "Vergleich",
+            "kind": "Knopf",
+            "max": 46,
+            "order": 60
+        },
+        "vergleich.noch-keine-felgen-im-vergleich": {
+            "page": "Vergleich",
+            "kind": "Absatz",
+            "max": 70,
+            "order": 53
+        },
+        "vergleich.pro-felge": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 40,
+            "order": 58
+        },
+        "vergleich.setz-auf-einer-felge-das": {
+            "page": "Vergleich",
+            "kind": "Absatz",
+            "max": 152,
+            "order": 54
+        },
+        "vergleich.unterschiede-hervorheben": {
+            "page": "Vergleich",
+            "kind": "Feldbeschriftung",
+            "max": 59,
+            "order": 52
+        },
+        "vergleich.vergleichen-anzahl": {
+            "page": "Vergleich",
+            "kind": "Link",
+            "max": 56,
+            "order": 66,
+            "placeholders": [
+                "{anzahl}"
+            ]
+        },
+        "vergleich.waehle-mindestens-2-felgen": {
+            "page": "Vergleich",
+            "kind": "Text",
+            "max": 62,
+            "order": 64
+        },
+        "vergleich.weitere-felgen-hinzufuegen": {
+            "page": "Vergleich",
+            "kind": "Link",
+            "max": 60,
+            "order": 50
+        },
+        "warenkorb.andere-versandarten-waehlst-du-an": {
+            "page": "Warenkorb",
+            "kind": "Absatz",
+            "max": 89,
+            "order": 559
+        },
+        "warenkorb.anderes-fahrzeug-waehlen": {
+            "page": "Warenkorb",
+            "kind": "Link",
+            "max": 57,
+            "order": 543
+        },
+        "warenkorb.anzahl": {
+            "page": "Warenkorb",
+            "kind": "Text",
+            "max": 40,
+            "order": 549
+        },
+        "warenkorb.beispielsortiment": {
+            "page": "Warenkorb",
+            "kind": "Text",
+            "max": 48,
+            "order": 541
+        },
+        "warenkorb.dein-warenkorb-enthaelt-felgen-aus": {
+            "page": "Warenkorb",
+            "kind": "Absatz",
+            "max": 227,
+            "order": 560
+        },
+        "warenkorb.dein-warenkorb-ist-noch-leer": {
+            "page": "Warenkorb",
+            "kind": "Absatz",
+            "max": 67,
+            "order": 563
+        },
+        "warenkorb.deine-bestellung": {
+            "page": "Warenkorb",
+            "kind": "Zwischenüberschrift",
+            "max": 46,
+            "order": 552
+        },
+        "warenkorb.die-gewichte-sitzen-innen-an": {
+            "page": "Warenkorb",
+            "kind": "Absatz",
+            "max": 160,
+            "order": 547
+        },
+        "warenkorb.entferne-zuerst-die-markierte-position": {
+            "page": "Warenkorb",
+            "kind": "Absatz",
+            "max": 184,
+            "order": 561
+        },
+        "warenkorb.entfernen": {
+            "page": "Warenkorb",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 545
+        },
+        "warenkorb.fahrzeug-waehlen": {
+            "page": "Warenkorb",
+            "kind": "Link",
+            "max": 44,
+            "order": 565
+        },
+        "warenkorb.felgen-fuer-fahrzeug-ansehen": {
+            "page": "Warenkorb",
+            "kind": "Link",
+            "max": 67,
+            "order": 564,
+            "placeholders": [
+                "{fahrzeug}"
+            ]
+        },
+        "warenkorb.kostenlos": {
+            "page": "Warenkorb",
+            "kind": "Erklärung",
+            "max": 40,
+            "order": 557
+        },
+        "warenkorb.lieferzeit": {
+            "page": "Warenkorb",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 558
+        },
+        "warenkorb.nicht-mehr-verfuegbar": {
+            "page": "Warenkorb",
+            "kind": "Text",
+            "max": 52,
+            "order": 542
+        },
+        "warenkorb.ohne-aufpreis": {
+            "page": "Warenkorb",
+            "kind": "Text",
+            "max": 41,
+            "order": 548
+        },
+        "warenkorb.ohne-montage-und-auswuchten": {
+            "page": "Warenkorb",
+            "kind": "Absatz",
+            "max": 100,
+            "order": 551
+        },
+        "warenkorb.rdks-sensoren-angabe": {
+            "page": "Warenkorb",
+            "kind": "Begriff",
+            "max": 59,
+            "order": 553,
+            "placeholders": [
+                "{angabe}"
+            ]
+        },
+        "warenkorb.stueck": {
+            "page": "Warenkorb",
+            "kind": "Text",
+            "max": 40,
+            "order": 550
+        },
+        "warenkorb.versand": {
+            "page": "Warenkorb",
+            "kind": "Begriff",
+            "max": 40,
+            "order": 555
+        },
+        "warenkorb.warenkorb": {
+            "page": "Warenkorb",
+            "kind": "Titel",
+            "max": 40,
+            "order": 538
+        },
+        "warenkorb.wird-noch-festgelegt": {
+            "page": "Warenkorb",
+            "kind": "Erklärung",
+            "max": 52,
+            "order": 556
+        },
+        "warenkorb.wuchtgewichte": {
+            "page": "Warenkorb",
+            "kind": "Gruppenüberschrift",
+            "max": 41,
+            "order": 546
+        },
+        "warenkorb.zum-satz": {
+            "page": "Warenkorb",
+            "kind": "Link",
+            "max": 40,
+            "order": 544
+        },
+        "warenkorb.zur-kasse": {
+            "page": "Warenkorb",
+            "kind": "Knopf",
+            "max": 40,
+            "order": 562
+        },
+        "warenkorb.zwei-felgen-je-achse-die": {
+            "page": "Warenkorb",
+            "kind": "Text",
+            "max": 187,
+            "order": 539
+        },
+        "warenkorb.zwei-komplettraeder-je-achse-die": {
+            "page": "Warenkorb",
+            "kind": "Text",
+            "max": 196,
+            "order": 540
+        },
+        "warenkorb.zwischensumme": {
+            "page": "Warenkorb",
+            "kind": "Begriff",
+            "max": 41,
+            "order": 554
+        }
+    }
+}

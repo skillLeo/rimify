@@ -77,7 +77,7 @@ it('quotes no clause about makers and profiles where the document’s sentence h
 it('says why a listed pair has no set in the words of the rule that stopped it', function (?string $reason, string $starts): void {
     $front = new TyreSize(235, 45, 19.0);
     $rear = new TyreSize(255, 40, 19.0);
-    $pair = new MixedPair(new TyrePairing(8, $front, $rear), $front, $rear, [], [], [], noSetReason: $reason);
+    $pair = new MixedPair(new TyrePairing(8, $front, $rear), $front, $rear, [], [], [], [], noSetReason: $reason);
 
     expect($pair->noSetSentenceDe())->toStartWith($starts);
 })->with([

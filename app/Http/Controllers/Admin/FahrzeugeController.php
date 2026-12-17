@@ -9,6 +9,7 @@ use App\Enums\VehicleSource;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ManualVehicleRequest;
 use App\Http\Requests\Admin\VehicleCorrectionRequest;
+use App\Http\Requests\Admin\VehicleRemovalRequest;
 use App\Http\Requests\Admin\VehicleRequest;
 use App\Models\ApprovalDocument;
 use App\Models\Fitment;
@@ -34,8 +35,9 @@ use Inertia\Response;
 /**
  * Fahrzeuge — every vehicle variant the shop knows, the ones waiting for their legal data (Zur
  * Prüfung), and one vehicle with the Gutachten rows that name it. Vehicles arrive by import, from a
- * Gutachten or typed by hand from their papers (D-296), and are never deleted here (R-04); what the
- * team completes is the legal data a verdict needs (R-03).
+ * Gutachten or typed by hand from their papers (D-296); what the team completes is the legal data a
+ * verdict needs (R-03). A car a person added is corrected or removed while nothing rests on it (B3,
+ * D-537) — removed softly, never deleted (R-04).
  */
 class FahrzeugeController extends Controller
 {
@@ -152,8 +154,10 @@ class FahrzeugeController extends Controller
         $rowsTotal = $rows->count() < self::ROWS_SHOWN ? $rows->count() : Fitment::query()->where('vehicle_id', $vehicle->id)->count();
 
         $speed = self::topSpeed($vehicle);
-        // Why the papers' details stay as they are; null where „Angaben korrigieren“ is open (F-17).
+        // Why the papers' details stay as they are; null where „Angaben korrigieren“ is open (F-17, D-537).
         $kept = VehicleCorrection::refusal($vehicle);
+        $lock = VehicleCorrection::lock($vehicle);
+        $removal = VehicleCorrection::removal($vehicle);
 
         return Inertia::render('Admin/Fahrzeuge/Show', [
             'vehicle' => [
@@ -192,17 +196,23 @@ class FahrzeugeController extends Controller
                 'conditions' => (int) $f->getAttribute('condition_codes_count'),
             ])->values()->all(),
             'rowsTotal' => $rowsTotal,
-            // The papers' own details (the admin audit's F-17): correctable on a car typed by hand that nothing refers
-            // to yet, with the form's values and what it was opened on — otherwise why not. A car is never deleted (R-04).
+            // The car's own details (the admin audit's F-17, B3, D-537): a car a person added is correctable and removable while
+            // no released Gutachten and no order rests on it — with the form's values and what it was opened on; otherwise why
+            // not, the documents to open for „Neue Fassung anlegen“, and the drafts to take it out of first. Removing is soft (R-04).
             'identity' => [
+                'kind' => VehicleCorrection::kind($vehicle),
                 'correctable' => $kept === null,
                 'why' => $kept,
                 'form' => $kept === null ? VehicleCorrection::form($vehicle) : null,
                 'stamp' => $kept === null ? EditStamp::of(VehicleCorrection::state($vehicle->id)) : null,
+                'removable' => $removal === null,
+                'removeWhy' => $removal === $kept ? null : $removal,
+                'documents' => $lock['documents'] ?? [],
+                'drafts' => $kept === null ? VehicleCorrection::drafts($vehicle) : [],
             ],
             'bodyForms' => DocumentConditions::BODY_FORMS,
             'drives' => array_values(array_diff(DocumentConditions::DRIVES, ['Allradlenkung'])),
-            'can' => ['edit' => $request->admin()->canQuietly('update', $vehicle)],
+            'can' => ['edit' => $request->admin()->canQuietly('update', $vehicle), 'remove' => $request->admin()->canQuietly('delete', $vehicle)],
             // The three figures the form was opened on: a save against older ones is refused (EditStamp, F-25).
             'stamp' => EditStamp::of(self::legalState($vehicle->id)),
         ]);
@@ -272,8 +282,8 @@ class FahrzeugeController extends Controller
     }
 
     /**
-     * „Angaben korrigieren“ (the admin audit's F-17): the papers' own details of a car typed by hand, while nothing
-     * refers to it — asked again under the lock, so an order or a Gutachten row arriving meanwhile still keeps it as it is.
+     * „Angaben korrigieren“ (the admin audit's F-17, B3, D-537): the details of a car a person added, while no released
+     * Gutachten and no order rests on it — asked again under the lock, so one arriving meanwhile still keeps it as it is.
      */
     public function correct(VehicleCorrectionRequest $request, Vehicle $vehicle): RedirectResponse
     {
@@ -286,7 +296,8 @@ class FahrzeugeController extends Controller
             }
 
             EditStamp::guard($request, VehicleCorrection::state($locked->id));
-            $changes = Arr::only($request->car(), VehicleCorrection::FIELDS);
+            // A car typed from a Gutachten: what the document names and the page; a car typed by hand: the papers' details.
+            $changes = $request->fromDocument() ? $request->documentCar() : Arr::only($request->car(), VehicleCorrection::FIELDS);
             $before = array_map(static fn (mixed $value): mixed => $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value, $locked->only(array_keys($changes)));
 
             $locked->forceFill($changes)->save();
@@ -299,6 +310,35 @@ class FahrzeugeController extends Controller
         });
 
         return back()->with('toast', 'Angaben korrigiert.');
+    }
+
+    /**
+     * „Fahrzeug entfernen“ (the client's list Admin 2.1, item 3; B3, D-537): a car a person added, while no released Gutachten,
+     * no order and no draft rests on it — asked again under the lock. Soft (R-04): the row stays with all that refers to it, and
+     * leaves the shop's selection and this list; the next vehicle import never brings it back. One Protokoll entry.
+     */
+    public function destroy(VehicleRemovalRequest $request, Vehicle $vehicle): RedirectResponse
+    {
+        $name = DB::transaction(function () use ($request, $vehicle): string {
+            $locked = Vehicle::query()->lockForUpdate()->findOrFail($vehicle->id);
+            $refusal = VehicleCorrection::removal($locked);
+
+            if ($refusal !== null) {
+                throw ValidationException::withMessages(['_vehicle' => $refusal]);
+            }
+
+            $name = VehicleName::from($locked);
+            $locked->delete();
+
+            AuditTrail::record($request->admin(), 'vehicle.removed', [
+                'vehicle' => $name.($locked->hsn === null ? '' : ' · '.GermanFormat::keyNumbers($locked->hsn, $locked->tsn)),
+                'source' => $locked->getAttribute('source'),
+            ], $locked);
+
+            return $name;
+        });
+
+        return redirect('/admin/fahrzeuge')->with('toast', $name.' entfernt.');
     }
 
     public function update(VehicleRequest $request, Vehicle $vehicle): RedirectResponse

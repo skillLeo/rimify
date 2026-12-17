@@ -19,8 +19,10 @@ const props = withDefaults(
         noneLabel: string
         describedby?: string
         invalid?: boolean
+        /** Shown, not changed: a paper only read (D-533). */
+        disabled?: boolean
     }>(),
-    { describedby: undefined, invalid: false }
+    { describedby: undefined, invalid: false, disabled: false }
 )
 
 const model = defineModel<number | null>({ required: true })
@@ -66,7 +68,7 @@ const found = computed(() => shown.value.filter((doc) => typed.value === '' || p
                 <template v-else>{{ decimal(found, 0) }} von {{ decimal(options.length, 0) }} Dokumenten gefunden</template>
             </p>
         </template>
-        <select :id="id" v-model="model" class="input" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedby">
+        <select :id="id" v-model="model" class="input" :disabled="disabled" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedby">
             <option :value="null">{{ noneLabel }}</option>
             <option v-for="doc in shown" :key="doc.value" :value="doc.value">{{ doc.label }}</option>
         </select>

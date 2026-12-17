@@ -17,6 +17,7 @@ use App\Domain\Fitment\Verdict\ConditionKind;
 use App\Domain\Fitment\Verdict\FitmentVerdict;
 use App\Domain\Fitment\Verdict\Severity;
 use App\Domain\Fitment\Verdict\VerdictStatus;
+use Tests\Support\Fitment\AxleChoices;
 use Tests\Support\Fitment\FitmentFixtures;
 use Tests\Support\Fitment\InMemoryFitmentRepository;
 use Tests\Support\Fitment\InMemoryTyreCatalogue;
@@ -111,10 +112,10 @@ function alsKombiPairs(TyreEligibility $engine, FitmentVerdict $verdict): array
     return $pairs;
 }
 
-/** @param list<array{front: TyreRecord, rear: TyreRecord}> $sets */
-function alsKombiSets(array $sets): array
+/** What the customer can put together on a pair, front and rear tyre ids (D-532). */
+function alsKombiSets(?MixedPair $pair): array
 {
-    return array_map(static fn (array $set): array => [$set['front']->id, $set['rear']->id], $sets);
+    return $pair === null ? [] : AxleChoices::sets($pair);
 }
 
 it('offers the combination with one size on both axles as that combination, 2 + 2 — never as four of one size @admin-208', function (): void {
@@ -131,7 +132,7 @@ it('offers the combination with one size on both axles as that combination, 2 + 
         ->and([$offer->refusal, $offer->hasTable, $offer->listed])->toBe([null, true, true])
         ->and([$pair?->front->labelDe(), $pair?->rear->labelDe(), $pair?->pairing->id])->toBe(['235/45 R19', '235/45 R19', 701])
         // One tyre on both axles, two of it on each.
-        ->and(alsKombiSets($pair->sets ?? []))->toBe([[11, 11]])
+        ->and(alsKombiSets($pair))->toBe([[11, 11]])
         ->and($pair?->missing)->toBe([])
         ->and($engine->permitsMixed($verdict, $t235, $t235))->toBeNull();
 
@@ -163,8 +164,8 @@ it('offers the combinations with a wider rear as 2 + 2 in the sizes they name �
             2 => ['235/45 R19', '255/40 R19'],
             3 => ['245/40 R19', '255/40 R19'],
         ])
-        ->and(alsKombiSets($pairs[2]->sets))->toBe([[11, 12]])
-        ->and(alsKombiSets($pairs[3]->sets))->toBe([[13, 12]])
+        ->and(alsKombiSets($pairs[2]))->toBe([[11, 12]])
+        ->and(alsKombiSets($pairs[3]))->toBe([[13, 12]])
         // Never four of the axle-limited size, never on the other axle — at the basket's gate as on the page (R-11).
         ->and($engine->permits($verdict, $t255, 4))->toBe(KomplettradRefusal::AsCombination)
         ->and($engine->permitsMixed($verdict, $t255, $t255))->toBe(KomplettradRefusal::MixedPairNotListed)
@@ -196,13 +197,13 @@ it('offers no Komplettrad for a combination the shop has no tyre for on one axle
     $verdict = alsKombiVerdict(alsKombiBbs());
     $pairs = alsKombiPairs($engine, $verdict);
 
-    expect($pairs[2]->sets)->toBe([])
+    expect($pairs[2]->hasSet())->toBeFalse()
         ->and($pairs[2]->missing)->toBe(['REAR'])
         ->and($pairs[2]->noSetSentenceDe())->toBe('Für die Hinterachse (255/40 R19) können wir dir gerade keinen passenden Reifen anbieten – ein Komplettrad gibt es in dieser Kombination deshalb nicht. Die Felge allein kannst du bestellen.')
-        ->and($pairs[3]->sets)->toBe([])
+        ->and($pairs[3]->hasSet())->toBeFalse()
         ->and($pairs[3]->missing)->toBe(['REAR'])
         // Nr. 1 stands on its own tyre.
-        ->and(alsKombiSets($pairs[1]->sets))->toBe([[11, 11]])
+        ->and(alsKombiSets($pairs[1]))->toBe([[11, 11]])
         ->and($pairs[1]->noSetSentenceDe())->toBeNull()
         // Nothing in the gap: another size at the rear is no combination, the one tyre of the size is not sold.
         ->and($engine->permitsMixed($verdict, $t235, $t245))->toBe(KomplettradRefusal::MixedPairNotListed)

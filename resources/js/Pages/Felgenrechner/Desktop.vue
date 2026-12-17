@@ -22,6 +22,10 @@ import { useShared } from '../../composables/useShared'
 import { DISCLAIMER } from '../../lib/rechner'
 import type { FelgenrechnerProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_RECHNER from '../../../texts/shop/rechner.json'
+
+const tx = useShopText(TEXTS_RECHNER)
 defineOptions({ layout: AppLayout })
 
 const props = defineProps<FelgenrechnerProps>()
@@ -40,7 +44,7 @@ const { state, update, sentences, shareParam, prefillLine } = useEtRechner({
 </script>
 
 <template>
-    <Head title="Felgenrechner">
+    <Head :title="tx('rechner.felgenrechner')">
         <meta name="description" :content="LEAD" head-key="description" />
     </Head>
 
@@ -48,12 +52,12 @@ const { state, update, sentences, shareParam, prefillLine } = useEtRechner({
         <div class="container">
             <nav class="small muted rechner__crumbs" aria-label="Du bist hier">
                 <ol class="rechner__crumb-list">
-                    <li><Link href="/" class="rechner__crumb" prefetch>Startseite</Link></li>
-                    <li aria-current="page">Felgenrechner</li>
+                    <li><Link href="/" class="rechner__crumb" prefetch>{{ tx('rechner.startseite') }}</Link></li>
+                    <li aria-current="page">{{ tx('rechner.felgenrechner') }}</li>
                 </ol>
             </nav>
 
-            <h1 id="rechner-title" class="h1 rechner__title">Felgenrechner</h1>
+            <h1 id="rechner-title" class="h1 rechner__title">{{ tx('rechner.felgenrechner') }}</h1>
             <p class="body-l muted rechner__lead">{{ LEAD }}</p>
 
             <div class="grid rechner__grid">
@@ -73,11 +77,11 @@ const { state, update, sentences, shareParam, prefillLine } = useEtRechner({
                 </div>
 
                 <div class="rechner__about">
-                    <h2 class="h4">So rechnest du</h2>
+                    <h2 class="h4">{{ tx('rechner.so-rechnest-du') }}</h2>
                     <ol class="rechner__steps">
-                        <li>Gib Breite und Einpresstiefe deiner aktuellen Felge ein – und die Stärke der Distanzscheibe je Rad, wenn du eine fährst.</li>
-                        <li>Gib dann die Werte der neuen Felge ein.</li>
-                        <li>Die zwei Zeilen über der Zeichnung und die Zeichnung selbst zeigen, wie weit sich die Innen- und die Außenkante der neuen Felge gegenüber deiner aktuellen verschieben.</li>
+                        <li>{{ tx('rechner.gib-breite-und-einpresstiefe-deiner') }}</li>
+                        <li>{{ tx('rechner.gib-dann-die-werte-der') }}</li>
+                        <li>{{ tx('rechner.die-zwei-zeilen-ueber-der') }}</li>
                     </ol>
                     <p class="small muted rechner__disclaimer"><ValueText :text="DISCLAIMER" /></p>
                 </div>

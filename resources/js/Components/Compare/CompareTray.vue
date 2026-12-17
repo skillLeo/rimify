@@ -25,6 +25,10 @@ import { hasMobileShell } from '../../composables/mobile/useMobileShell'
 import { useShared } from '../../composables/useShared'
 import { COMPARE_CAP, compareKey, useCompare, type CompareEntry } from '../../stores/compare'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_VERGLEICH from '../../../texts/shop/vergleich.json'
+
+const tx = useShopText(TEXTS_VERGLEICH)
 const props = withDefaults(
     defineProps<{
         /** A sticky action bar owns the bottom edge: the tray steps aside, its state kept. */
@@ -110,18 +114,18 @@ function remove(item: CompareEntry): void {
                     </ul>
 
                     <div class="tray__count">
-                        <span class="small num muted">{{ store.count }} von {{ COMPARE_CAP }}</span>
-                        <span v-if="!store.canCompare" class="small muted">Wähle mindestens 2 Felgen.</span>
+                        <span class="small num muted">{{ tx('vergleich.anzahl-von-hoechstzahl', { anzahl: store.count, hoechstzahl: COMPARE_CAP }) }}</span>
+                        <span v-if="!store.canCompare" class="small muted">{{ tx('vergleich.waehle-mindestens-2-felgen') }}</span>
                     </div>
 
                     <div class="tray__actions">
                         <button class="btn btn--ghost btn--sm tray__clear" type="button" aria-label="Alle entfernen" @click="store.clear()">
                             <!-- A wrapper, not the icon itself: the icon's own (unlayered) style would beat the layer. -->
                             <span class="tray__clear-icon" aria-hidden="true"><Icon name="trash" :size="20" /></span>
-                            <span class="tray__clear-label">Alle entfernen</span>
+                            <span class="tray__clear-label">{{ tx('vergleich.alle-entfernen') }}</span>
                         </button>
-                        <Link v-if="store.canCompare" :href="href" class="btn btn--primary tray__go">Vergleichen ({{ store.count }})</Link>
-                        <button v-else class="btn btn--primary tray__go" type="button" aria-disabled="true">Vergleichen ({{ store.count }})</button>
+                        <Link v-if="store.canCompare" :href="href" class="btn btn--primary tray__go">{{ tx('vergleich.vergleichen-anzahl', { anzahl: store.count }) }}</Link>
+                        <button v-else class="btn btn--primary tray__go" type="button" aria-disabled="true">{{ tx('vergleich.vergleichen-anzahl', { anzahl: store.count }) }}</button>
                     </div>
                 </template>
 
@@ -134,10 +138,10 @@ function remove(item: CompareEntry): void {
                         </span>
                     </button>
 
-                    <span class="tray__count small num muted">{{ store.count }} von {{ COMPARE_CAP }}</span>
+                    <span class="tray__count small num muted">{{ tx('vergleich.anzahl-von-hoechstzahl', { anzahl: store.count, hoechstzahl: COMPARE_CAP }) }}</span>
 
-                    <Link v-if="store.canCompare" :href="href" class="btn btn--primary btn--sm tray__go">Vergleichen ({{ store.count }})</Link>
-                    <button v-else class="btn btn--primary btn--sm tray__go" type="button" aria-disabled="true">Vergleichen ({{ store.count }})</button>
+                    <Link v-if="store.canCompare" :href="href" class="btn btn--primary btn--sm tray__go">{{ tx('vergleich.vergleichen-anzahl', { anzahl: store.count }) }}</Link>
+                    <button v-else class="btn btn--primary btn--sm tray__go" type="button" aria-disabled="true">{{ tx('vergleich.vergleichen-anzahl', { anzahl: store.count }) }}</button>
                 </template>
             </div>
         </section>
@@ -161,10 +165,10 @@ function remove(item: CompareEntry): void {
         </div>
 
         <div class="tray__sheet-foot">
-            <p v-if="!store.canCompare" class="small muted">Wähle mindestens 2 Felgen.</p>
-            <button class="btn btn--ghost btn--block" type="button" @click="store.clear()">Alle entfernen</button>
-            <Link v-if="store.canCompare" :href="href" class="btn btn--primary btn--block">Vergleichen ({{ store.count }})</Link>
-            <button v-else class="btn btn--primary btn--block" type="button" aria-disabled="true">Vergleichen ({{ store.count }})</button>
+            <p v-if="!store.canCompare" class="small muted">{{ tx('vergleich.waehle-mindestens-2-felgen') }}</p>
+            <button class="btn btn--ghost btn--block" type="button" @click="store.clear()">{{ tx('vergleich.alle-entfernen') }}</button>
+            <Link v-if="store.canCompare" :href="href" class="btn btn--primary btn--block">{{ tx('vergleich.vergleichen-anzahl', { anzahl: store.count }) }}</Link>
+            <button v-else class="btn btn--primary btn--block" type="button" aria-disabled="true">{{ tx('vergleich.vergleichen-anzahl', { anzahl: store.count }) }}</button>
         </div>
     </BottomSheet>
 </template>

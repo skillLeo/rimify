@@ -17,6 +17,10 @@ import { felgen, modelle, NNBSP } from '../../format'
 import type { StartseiteProps } from '../../types/pages'
 import type { VehicleProp } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = defineProps<{
     sizes: StartseiteProps['sizes']
     brands: StartseiteProps['brands']
@@ -54,17 +58,17 @@ const tiles = computed(() =>
     <section id="h6" class="find" data-section="H6" aria-labelledby="h6-heading">
         <div class="container">
             <div v-if="tiles.length > 0" class="find__row">
-                <h2 id="h6-heading" class="h2">Nach Zollgröße</h2>
+                <h2 id="h6-heading" class="h2">{{ tx('startseite.nach-zollgroesse') }}</h2>
                 <ul class="sizes" aria-label="Felgen nach Zollgröße">
                     <li v-for="size in tiles" :key="size.inch" class="sizes__item">
                         <span v-if="size.none" class="size-tile size-tile--none" aria-disabled="true">
                             <span class="display num size-tile__number">{{ size.inch }}</span>
-                            <span class="small quiet">Zoll</span>
+                            <span class="small quiet">{{ tx('startseite.zoll') }}</span>
                             <span class="small num quiet">{{ size.line }}</span>
                         </span>
                         <Link v-else :href="size.href" class="size-tile" prefetch>
                             <span class="display num size-tile__number">{{ size.inch }}</span>
-                            <span class="small muted">Zoll</span>
+                            <span class="small muted">{{ tx('startseite.zoll') }}</span>
                             <span class="small num muted">{{ size.line }}</span>
                         </Link>
                     </li>
@@ -72,7 +76,7 @@ const tiles = computed(() =>
             </div>
 
             <div v-if="brands.length > 0" class="find__row">
-                <h2 :id="tiles.length > 0 ? 'h6-brands' : 'h6-heading'" class="h2">Nach Marke</h2>
+                <h2 :id="tiles.length > 0 ? 'h6-brands' : 'h6-heading'" class="h2">{{ tx('startseite.nach-marke') }}</h2>
                 <BrandWall :brands="brands" :vehicle="vehicle" />
             </div>
         </div>

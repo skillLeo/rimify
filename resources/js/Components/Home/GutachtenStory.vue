@@ -30,6 +30,10 @@ import VerdictBadge from '../Ui/VerdictBadge.vue'
 import { anzahl } from '../../format'
 import type { HomeStats } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = defineProps<{
     stats: HomeStats
 }>()
@@ -233,9 +237,9 @@ onBeforeUnmount(() => observers.forEach((o) => o.disconnect()))
                     >
                         <div class="doc__head">
                             <span class="doc__title">Teilegutachten Nr. 12-3456 (Beispiel)</span>
-                            <span class="num">Seite 4 von 12</span>
+                            <span class="num">{{ tx('startseite.seite-4-von-12') }}</span>
                         </div>
-                        <p class="doc__sub">Technischer Dienst Musterstadt · Auszug aus Abschnitt 4: Verwendungsbereich</p>
+                        <p class="doc__sub">{{ tx('startseite.technischer-dienst-musterstadt-auszug') }}</p>
 
                         <div class="doc__body">
                             <div class="doc__table">

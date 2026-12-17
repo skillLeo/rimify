@@ -19,6 +19,10 @@ import { computed } from 'vue'
 import ValueText from '../Ui/ValueText.vue'
 import { edgeChange, innerEdge, mmText, outerEdge, roundToTenths, setupLine, type EtSetup, type EtState } from '../../lib/etRechner'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_RECHNER from '../../../texts/shop/rechner.json'
+
+const tx = useShopText(TEXTS_RECHNER)
 const props = defineProps<{ state: EtState }>()
 
 /* Across, in millimetres from the hub's face (towards the car positive). Both edges follow the wheels — the left the
@@ -137,18 +141,18 @@ const lines = computed(() => ({ current: setupLine(props.state.current), next: s
             <div class="odraw__labels" aria-hidden="true">
                 <span v-if="change.outer !== 0" class="odraw__figure odraw__label" translate="no" :style="at(outerChevron + 10, FIGURE_Y, 'start')">{{ mmText(Math.abs(change.outer)) }}</span>
                 <span v-if="change.inner !== 0" class="odraw__figure odraw__label" translate="no" :style="at(innerChevron - 10, FIGURE_Y, 'end')">{{ mmText(Math.abs(change.inner)) }}</span>
-                <span class="odraw__name odraw__label" :style="at(outermost - TYRE_BULGE - 10, MIDDLE, 'end')">außen</span>
-                <span class="odraw__name odraw__label" :style="at(STRUT_X + 22, 38, 'middle')">Fahrwerk</span>
-                <span class="odraw__name odraw__label" :style="at((STRUT_X - 22) / 2 + 30, MIDDLE, 'middle')">Radnabe</span>
+                <span class="odraw__name odraw__label" :style="at(outermost - TYRE_BULGE - 10, MIDDLE, 'end')">{{ tx('rechner.aussen') }}</span>
+                <span class="odraw__name odraw__label" :style="at(STRUT_X + 22, 38, 'middle')">{{ tx('rechner.fahrwerk') }}</span>
+                <span class="odraw__name odraw__label" :style="at((STRUT_X - 22) / 2 + 30, MIDDLE, 'middle')">{{ tx('rechner.radnabe') }}</span>
             </div>
         </div>
 
         <figcaption class="odraw__foot">
-            <span id="odraw-caption" class="small muted">Schnitt durch das Rad, schematisch, von vorn gesehen.</span>
+            <span id="odraw-caption" class="small muted">{{ tx('rechner.schnitt-durch-das-rad-schematisch') }}</span>
             <!-- No label of its own: the drawing is named by this list's words, both rims with their sizes. -->
             <ul id="odraw-key" class="odraw__key">
-                <li class="odraw__key-line small"><span class="odraw__sample odraw__sample--current" aria-hidden="true" /><span class="odraw__side">Aktuell:</span> <ValueText :text="lines.current" /></li>
-                <li class="odraw__key-line small"><span class="odraw__sample odraw__sample--next" aria-hidden="true" /><span class="odraw__side">Neu:</span> <ValueText :text="lines.next" /></li>
+                <li class="odraw__key-line small"><span class="odraw__sample odraw__sample--current" aria-hidden="true" /><span class="odraw__side">{{ tx('rechner.aktuell') }}</span> <ValueText :text="lines.current" /></li>
+                <li class="odraw__key-line small"><span class="odraw__sample odraw__sample--next" aria-hidden="true" /><span class="odraw__side">{{ tx('rechner.neu') }}</span> <ValueText :text="lines.next" /></li>
             </ul>
         </figcaption>
     </figure>

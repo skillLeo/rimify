@@ -12,6 +12,10 @@ import Icon from '../Ui/Icon.vue'
 import { useShared } from '../../composables/useShared'
 import { useVehicleChangeHref } from '../../lib/vehicleChange'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 const shared = useShared()
 const changeHref = useVehicleChangeHref()
 const vehicle = computed(() => shared.value.vehicle)
@@ -24,13 +28,13 @@ const shown = computed(() => vehicle.value !== null && (mode.value === 'WHITE_BO
         <div class="container vbar__row">
             <Icon name="car" :size="20" />
             <p class="vbar__text">
-                <span class="vbar__lead">Dein Fahrzeug:</span>
+                <span class="vbar__lead">{{ tx('kopf.dein-fahrzeug') }}</span>
                 <span class="vbar__name">{{ vehicle.label }}</span>
                 <!-- Feld K alone where it is what tells the car apart; the unknown build window says nothing then. -->
                 <span class="vbar__meta num">· {{ vehicle.approval ?? `${vehicle.buildWindow} · ${vehicle.keyNumbers}` }}</span>
             </p>
-            <Link :href="changeHref" class="vbar__link">Ändern</Link>
-            <Link v-if="mode === 'BLUE_BAR'" href="/felgen" class="vbar__link vbar__link--cta" prefetch>Passende Felgen anzeigen</Link>
+            <Link :href="changeHref" class="vbar__link">{{ tx('kopf.aendern') }}</Link>
+            <Link v-if="mode === 'BLUE_BAR'" href="/felgen" class="vbar__link vbar__link--cta" prefetch>{{ tx('kopf.passende-felgen-anzeigen') }}</Link>
         </div>
     </div>
 </template>

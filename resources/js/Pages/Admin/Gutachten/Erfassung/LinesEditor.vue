@@ -497,11 +497,11 @@ async function copy(): Promise<void> {
                     </div>
                     <div class="form-field">
                         <label class="form-field__label" for="ef-col-from">Bauzeitraum von</label>
-                        <DateField id="ef-col-from" v-model="columns.build_from" />
+                        <DateField id="ef-col-from" v-model="columns.build_from" :disabled="!state.editable" />
                     </div>
                     <div class="form-field">
                         <label class="form-field__label" for="ef-col-to">Bauzeitraum bis</label>
-                        <DateField id="ef-col-to" v-model="columns.build_to" />
+                        <DateField id="ef-col-to" v-model="columns.build_to" :disabled="!state.editable" />
                     </div>
                     <div class="form-field">
                         <label class="form-field__label" for="ef-col-wmin">Breite von (Zoll)</label>

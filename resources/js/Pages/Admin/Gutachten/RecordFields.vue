@@ -20,6 +20,8 @@ const props = defineProps<{
     /** The documents a Nachtrag may supplement. */
     supplementable: { value: number; label: string }[]
     idPrefix: string
+    /** A paper only read — a released one, or one opened to look at (D-533): every field shown, none takes typing. */
+    disabled?: boolean
 }>()
 
 const shape = defineModel<RecordShape>('shape', { required: true })
@@ -60,7 +62,8 @@ watch(refused, (value) => {
 </script>
 
 <template>
-    <div class="rsf">
+    <!-- A fieldset, so one switch reaches every field inside, the ones a Nachtrag or an ECE adds included. -->
+    <fieldset class="rsf" :disabled="disabled">
         <div v-if="kind === 'NACHTRAG'" class="form-field">
             <label class="form-field__label" :for="id('base')">Nachtrag zu</label>
             <DocumentSelect
@@ -183,13 +186,17 @@ watch(refused, (value) => {
                 </div>
             </div>
         </details>
-    </div>
+    </fieldset>
 </template>
 
 <style scoped>
 .rsf {
     display: grid;
     gap: var(--sp-16);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
 .rsf .form-field__error:empty {

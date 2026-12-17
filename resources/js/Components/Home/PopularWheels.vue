@@ -20,6 +20,10 @@ import { decimal } from '../../format'
 import type { StartseiteProps } from '../../types/pages'
 import type { ProductCardProp, VehicleProp } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = defineProps<{
     popular: StartseiteProps['popular']
     recentlyViewed: ProductCardProp[]
@@ -51,13 +55,13 @@ function keyOf(card: ProductCardProp): string {
         <div class="container">
             <template v-if="popular">
                 <h2 id="h5-heading" class="h2 popular__title">{{ popular.title }}</h2>
-                <p v-if="vehicle" class="body popular__for">Passend für {{ vehicle.short }}</p>
+                <p v-if="vehicle" class="body popular__for">{{ tx('startseite.passend-fuer-fahrzeug', { fahrzeug: vehicle.short }) }}</p>
 
                 <div v-if="popular.cards.length > 0" class="tile-grid popular__grid">
                     <ProductTile v-for="card in popular.cards" :key="keyOf(card)" :card="card" :vehicle="vehicle" compare />
                 </div>
                 <div v-else class="empty popular__none">
-                    <p class="empty__title">Für dein Fahrzeug ist hier gerade keine dabei.</p>
+                    <p class="empty__title">{{ tx('startseite.fuer-dein-fahrzeug-ist-hier') }}</p>
                     <p class="empty__text">In der Felgenliste siehst du jede Felge, deren Freigabe für dein Fahrzeug bei uns hinterlegt ist.</p>
                 </div>
 
@@ -67,7 +71,7 @@ function keyOf(card: ProductCardProp): string {
             </template>
 
             <section v-if="recentlyViewed.length > 0" id="h5b" class="recent" :class="{ 'recent--alone': !popular }" data-section="H5b" aria-labelledby="h5b-heading">
-                <h2 id="h5b-heading" class="h2">Zuletzt angesehen</h2>
+                <h2 id="h5b-heading" class="h2">{{ tx('startseite.zuletzt-angesehen') }}</h2>
                 <div class="tile-grid recent__grid">
                     <ProductTile v-for="card in recentlyViewed" :key="keyOf(card)" :card="card" :vehicle="vehicle" />
                 </div>

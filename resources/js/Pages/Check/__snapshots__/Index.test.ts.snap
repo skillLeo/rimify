@@ -1,0 +1,81 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-fb9f8b60="" class="section-dense">
+  <div data-v-fb9f8b60="" class="container chk">
+    <h1 data-v-fb9f8b60="" class="t-h1">Darf diese Felge an mein Auto?</h1>
+    <p data-v-fb9f8b60="" class="t-lead chk__lead">Wähle dein Auto und die Felge. Du bekommst eine Antwort für genau diese Kombination – mit dem Gutachten, seinen Auflagen und der Seite, auf der das steht.</p><!-- While the car is being chosen the selector takes the page's width: in half of it its rows ran out (CHECK-10). -->
+    <div data-v-fb9f8b60="" class="chk__pick chk__pick--choosing">
+      <!-- 1 · The car. -->
+      <section data-v-fb9f8b60="" class="chk__step" aria-labelledby="chk-car-h">
+        <h2 data-v-fb9f8b60="" id="chk-car-h" class="chk__step-h" tabindex="-1">Dein Auto</h2>
+        <div data-v-fb9f8b60="" class="selector-stub" makes="" models="" variants="" compact=""></div><!-- A change of mind keeps the car already chosen (CHECK-14). -->
+        <!--v-if-->
+</section>
+      <!-- 2 · The wheel: Hersteller, Felge, Ausführung, Größe. Each option marked \`selected\` on the server too, so
+                     the first frame of a shared link already shows its choice (CHECK-04). -->
+      <section data-v-fb9f8b60="" class="chk__step" aria-labelledby="chk-wheel-h">
+        <h2 data-v-fb9f8b60="" id="chk-wheel-h" class="chk__step-h">Deine Felge</h2><!-- No wheel in the shop at all (an emptied test environment): said once, instead of four empty fields. -->
+        <div data-v-fb9f8b60="" class="chk__fields">
+          <div data-v-fb9f8b60="" class="form-field"><label data-v-fb9f8b60="" class="form-field__label" for="chk-brand">Hersteller</label><select data-v-fb9f8b60="" id="chk-brand" class="input" value="borbet">
+              <option data-v-fb9f8b60="" disabled="" value="">Hersteller wählen</option>
+              <option data-v-fb9f8b60="" selected="" value="borbet">BORBET</option>
+              <option data-v-fb9f8b60="" value="motec">MOTEC</option>
+            </select></div>
+          <div data-v-fb9f8b60="" class="form-field"><label data-v-fb9f8b60="" class="form-field__label" for="chk-wheel">Felge</label><select data-v-fb9f8b60="" id="chk-wheel" class="input" value="borbet-db8gt2">
+              <option data-v-fb9f8b60="" disabled="" value="">Felge wählen</option>
+              <option data-v-fb9f8b60="" selected="" value="borbet-db8gt2">DB8GT2</option>
+            </select></div>
+          <div data-v-fb9f8b60="" class="form-field"><label data-v-fb9f8b60="" class="form-field__label" for="chk-finish">Ausführung</label><select data-v-fb9f8b60="" id="chk-finish" class="input" disabled="" value="">
+              <option data-v-fb9f8b60="" disabled="" selected="" value="">Ausführung wählen</option>
+            </select></div>
+          <div data-v-fb9f8b60="" class="form-field"><label data-v-fb9f8b60="" class="form-field__label" for="chk-size">Größe</label><select data-v-fb9f8b60="" id="chk-size" class="input" value="110">
+              <option data-v-fb9f8b60="" disabled="" value="">Größe wählen</option>
+              <option data-v-fb9f8b60="" selected="" value="110">Graphite Glossy · 8,5J × 19 · ET 35</option>
+              <option data-v-fb9f8b60="" value="111">Graphite Glossy · 9J × 20 · ET 40</option>
+            </select></div>
+</div><!-- A size that could not be loaded: said, the choices back on what is answered (CHECK-09). -->
+        <!--v-if-->
+        <!-- A shared link that outlived its wheel or its size: said, with the way on. -->
+        <!--v-if-->
+</section>
+</div><!-- The verdict of a size just chosen, said once without moving the focus (CHECK-19). -->
+    <p data-v-fb9f8b60="" class="visually-hidden" role="status" aria-live="polite"></p><!-- 3 · The answer, for exactly this pair. -->
+    <p data-v-fb9f8b60="" class="notice chk__ask">
+      <icon-stub data-v-fb9f8b60="" name="info" size="20"></icon-stub><span data-v-fb9f8b60="">Wähle oben dein Auto – dann prüfen wir genau diese Felge dafür.</span>
+</p>
+</div>
+</section>
+<!-- What the answer can be. A list, because the four states are compared, not browsed. -->
+<section data-v-fb9f8b60="" class="section band">
+  <div data-v-fb9f8b60="" class="container">
+    <h2 data-v-fb9f8b60="" class="t-h2">Vier mögliche Ergebnisse</h2><!-- The badges the shop shows everywhere, in the same words (DIRECTION §1). -->
+    <dl data-v-fb9f8b60="" class="chk__states">
+      <div data-v-fb9f8b60="" class="chk__state">
+        <dt data-v-fb9f8b60="">
+          <verdict-badge-stub data-v-fb9f8b60="" status="PERMITTED" size="sm" notesonly="false" hint="yellow"></verdict-badge-stub>
+</dt>
+        <dd data-v-fb9f8b60="" class="t-body">Das Gutachten deckt dein Fahrzeug in dieser Größe ab. Wir nennen dir die Gutachten-Nummer und sagen, ob eine Eintragung nötig ist.</dd>
+</div>
+      <div data-v-fb9f8b60="" class="chk__state">
+        <dt data-v-fb9f8b60="">
+          <verdict-badge-stub data-v-fb9f8b60="" status="CONDITIONAL" size="sm" notesonly="false" hint="yellow"></verdict-badge-stub>
+</dt>
+        <dd data-v-fb9f8b60="" class="t-body">Zulässig unter den Auflagen des Gutachtens, etwa nur mit bestimmten Radschrauben. Jede Auflage steht ausformuliert dabei.</dd>
+</div>
+      <div data-v-fb9f8b60="" class="chk__state">
+        <dt data-v-fb9f8b60="">
+          <verdict-badge-stub data-v-fb9f8b60="" status="NOT_PERMITTED" size="sm" notesonly="false" hint="yellow"></verdict-badge-stub>
+</dt>
+        <dd data-v-fb9f8b60="" class="t-body">Das Gutachten deckt diese Größe für dein Fahrzeug nicht ab. Steht der Grund im Gutachten, nennen wir ihn.</dd>
+</div>
+      <div data-v-fb9f8b60="" class="chk__state">
+        <dt data-v-fb9f8b60="">
+          <verdict-badge-stub data-v-fb9f8b60="" status="UNKNOWN" size="sm" notesonly="false" hint="yellow"></verdict-badge-stub>
+</dt>
+        <dd data-v-fb9f8b60="" class="t-body">Für diese Kombination liegt uns kein Gutachten vor, oder dein Fahrzeug ist darin bei uns noch nicht erfasst. Das heißt nicht, dass die Felge unzulässig ist – nur, dass wir noch nicht belegen können, dass sie zulässig ist.</dd>
+</div>
+    </dl>
+</div>
+</section>"
+`;

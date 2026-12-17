@@ -51,6 +51,7 @@ return [
     'Platzhalter – kein echtes Gutachten' => ['ours', 'the issuer name of a demo document: says what our row is'],
     'Noch ist kein Gutachten freigegeben' => ['ours', 'the state of the record, on the go-live check'],
     'Kein freigegebenes Gutachten nennt ' => ['ours', 'counts wheels and versions without a row in a released document'],
+    'solange kein freigegebenes Gutachten und keine Bestellung darauf beruht' => ['ours', 'a rule of the record: a car a person added is corrected or removed only while nothing rests on it (VehicleCorrection::lock, D-537)'],
     'Kein Entwicklungsfahrzeug in einem freigegebenen Gutachten' => ['ours', 'the name of a go-live check on our rows'],
     'Noch nennt kein freigegebenes Gutachten ein Fahrzeug' => ['ours', 'the state of the record, on the go-live check'],
     'in freigegebenen Gutachten steht auf „Felge freigegeben · Reifengröße noch nicht bestätigt“' => ['ours', 'counted from the engine\'s answers on our rows (D-217)'],

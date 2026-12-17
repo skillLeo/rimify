@@ -7,6 +7,10 @@
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import AppLayout from '../../Layouts/AppLayout.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KONTO from '../../../texts/shop/konto.json'
+
+const tx = useShopText(TEXTS_KONTO)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<{ email: string | null; refusal: string | null; action: string }>()
@@ -15,16 +19,16 @@ const form = useForm({ password: '', password_confirmation: '' })
 </script>
 
 <template>
-    <Head title="Passwort festlegen" />
+    <Head :title="tx('konto.passwort-festlegen')" />
 
     <section class="section--tight">
         <div class="container">
             <div class="konto">
-                <h1 class="h1">Passwort festlegen</h1>
+                <h1 class="h1">{{ tx('konto.passwort-festlegen') }}</h1>
 
                 <template v-if="props.refusal">
                     <p class="konto__lead" role="alert">{{ props.refusal }}</p>
-                    <p class="konto__alt"><Link class="link" href="/konto/passwort-vergessen">Neuen Link anfordern</Link></p>
+                    <p class="konto__alt"><Link class="link" href="/konto/passwort-vergessen">{{ tx('konto.neuen-link-anfordern') }}</Link></p>
                 </template>
 
                 <template v-else>
@@ -34,16 +38,16 @@ const form = useForm({ password: '', password_confirmation: '' })
                         <!-- The address, for the password manager: it saves the pair under the right name. -->
                         <input class="visually-hidden" type="email" autocomplete="username" :value="props.email" tabindex="-1" aria-hidden="true" readonly>
                         <div class="form-field">
-                            <label class="form-field__label" for="konto-pass">Neues Passwort</label>
+                            <label class="form-field__label" for="konto-pass">{{ tx('konto.neues-passwort') }}</label>
                             <input id="konto-pass" v-model="form.password" class="input" type="password" autocomplete="new-password" aria-describedby="konto-pass-err" :aria-invalid="form.errors.password ? 'true' : undefined">
                             <p id="konto-pass-err" class="form-field__error">{{ form.errors.password ?? '' }}</p>
                         </div>
                         <div class="form-field">
-                            <label class="form-field__label" for="konto-pass2">Passwort wiederholen</label>
+                            <label class="form-field__label" for="konto-pass2">{{ tx('konto.passwort-wiederholen') }}</label>
                             <input id="konto-pass2" v-model="form.password_confirmation" class="input" type="password" autocomplete="new-password">
                         </div>
                         <div>
-                            <button class="btn btn--primary" type="submit" :disabled="form.processing" :aria-busy="form.processing ? 'true' : undefined">Passwort speichern</button>
+                            <button class="btn btn--primary" type="submit" :disabled="form.processing" :aria-busy="form.processing ? 'true' : undefined">{{ tx('konto.passwort-speichern') }}</button>
                         </div>
                     </form>
                 </template>

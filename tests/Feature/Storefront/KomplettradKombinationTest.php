@@ -97,6 +97,20 @@ function kombiShopTyre(TyreSize $size, array $attributes = []): TyreVariant
     ]);
 }
 
+/**
+ * The Komplettrad's tyre step for a combination (D-532): its rows by axle, each with the ids of its tyres.
+ *
+ * @return array<string, list<int>>
+ */
+function kombiStepRows(KomplettradFixture $fx, string $slug): array
+{
+    $step = test()->withCookies($fx->cookies())->get('/komplettraeder?groesse='.$fx->config->id.'&bereifung=verschieden&kombination='.$slug)->assertOk()->viewData('page')['props']['achsen'];
+
+    expect($step['pair'])->toBe($slug);
+
+    return collect($step['rows'])->mapWithKeys(static fn (array $row): array => [$row['axle'] => collect($row['tyres'])->pluck('id')->all()])->all();
+}
+
 /** @return array<string, mixed> the product page's row for the fixture's size */
 function kombiShopRow(KomplettradFixture $fx): array
 {
@@ -122,8 +136,11 @@ it('offers the Komplettrad as the Gutachten\'s combinations, holds a set as 2 + 
         ->and($row['mischbereifung'])->toBeNull()
         ->and($combinations->pluck('number')->all())->toBe([1, 2])
         ->and($combinations[0]['sameSize'])->toBeTrue()
-        ->and(collect($combinations[0]['sets'])->map(static fn (array $s): array => [$s['frontTyreId'], $s['rearTyreId']])->all())->toBe([[$frontTyre->id, $frontTyre->id]])
-        ->and(collect($combinations[1]['sets'])->map(static fn (array $s): array => [$s['frontTyreId'], $s['rearTyreId']])->all())->toBe([[$frontTyre->id, $rearTyre->id]])
+        ->and($combinations[0]['tyres'])->toBe(['front' => 1, 'rear' => 1])
+        ->and($combinations[1]['tyres'])->toBe(['front' => 1, 'rear' => 1])
+        // A row per axle in the tyre step (D-532): one size on both axles offers its tyre on both, two sizes each its own.
+        ->and(kombiStepRows($fx, $combinations[0]['slug']))->toBe(['vorne' => [$frontTyre->id], 'hinten' => [$frontTyre->id]])
+        ->and(kombiStepRows($fx, $combinations[1]['slug']))->toBe(['vorne' => [$frontTyre->id], 'hinten' => [$rearTyre->id]])
         // One size on both axles is one group for both, holding every Auflage of it — never „Für beide Achsen“ above it.
         ->and($combinations[0]['answer']['combination'])->toBe([])
         ->and(collect($combinations[0]['answer']['sizes'])->pluck('axle')->all())->toBe(['Vorder- und Hinterachse'])
@@ -316,9 +333,13 @@ it('offers no Komplettrad in a combination the shop has no tyre for on one axle 
 
     $combinations = collect(kombiShopRow($fx)['komplettrad']['combinations']);
 
-    expect($combinations[1]['sets'])->toBe([])
+    expect($combinations[1]['tyres'])->toBe(['front' => 1, 'rear' => 0])
+        ->and($combinations[1]['from'])->toBeNull()
         ->and($combinations[1]['noSet'])->toBe('Für die Hinterachse ('.$rear->labelDe().') können wir dir gerade keinen passenden Reifen anbieten – ein Komplettrad gibt es in dieser Kombination deshalb nicht. Die Felge allein kannst du bestellen.')
-        ->and(count($combinations[0]['sets']))->toBe(1);
+        ->and($combinations[0]['tyres'])->toBe(['front' => 1, 'rear' => 1])
+        ->and($combinations[0]['from'])->not->toBeNull()
+        // The tyre step shows no rows for the combination with an empty axle — its notice stands alone.
+        ->and(kombiStepRows($fx, $combinations[1]['slug']))->toBe([]);
 
     // Never another size in the gap.
     $this->withCookies($fx->cookies())->from('/felgen')->post('/warenkorb', [

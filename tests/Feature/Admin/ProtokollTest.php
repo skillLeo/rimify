@@ -829,6 +829,22 @@ describe('putting every entry into words', function (): void {
                 'Die Angaben des Fahrzeugs „Prüfwerk Größe Eins 1.6 Limousine · HSN 0005 · TSN ZZ8“ wurden korrigiert: Hersteller, Leistung in kW, Gebaut bis.',
                 ['Hersteller: Prüfwrek → Prüfwerk', 'Leistung in kW: 900 → 90', 'Gebaut bis: – → 12.2023'],
             ],
+            'vehicle.removed' => [
+                ['vehicle' => 'Prüfwerk Größe Eins 1.6 Limousine · HSN 0005 · TSN ZZ8', 'source' => 'manuell_geprueft'],
+                'Das Fahrzeug „Prüfwerk Größe Eins 1.6 Limousine · HSN 0005 · TSN ZZ8“ wurde entfernt: Es steht nicht mehr in der Fahrzeugauswahl und in der Fahrzeugliste; es war von Hand angelegt.',
+                [],
+            ],
+            // Inhalte › Texte (D-528, D-538): the text by its page and kind, the old and the new wording; an empty one as „–“.
+            'shop_text.updated' => [
+                ['key' => 'warenkorb.anderes-fahrzeug-waehlen', 'old' => 'Anderes Fahrzeug wählen', 'new' => 'Fahrzeug wechseln'],
+                'Der Text für „Warenkorb · Link“ wurde geändert.',
+                ['Wortlaut: Anderes Fahrzeug wählen → Fahrzeug wechseln'],
+            ],
+            'shop_text.restored' => [
+                ['key' => 'check.freigegeben.satz', 'old' => 'Die Felge darf an deinen {fahrzeug}.', 'new' => ''],
+                'Der Standardtext für „RIMIFY-Check · Freigegeben · Satz“ steht wieder.',
+                ['Wortlaut: Die Felge darf an deinen {fahrzeug}. → –'],
+            ],
             'brand.manufacturer_updated' => [['brand_id' => 3, 'name' => 'Borbet', 'changed' => ['manufacturer_name'], 'complete' => false], 'Die Herstellerangaben der Marke „Borbet“ wurden gespeichert; es fehlen noch Angaben.', []],
             'order.test_stock_returned' => [
                 ['order' => 'RMF-2026-1029', 'quantity' => 1],

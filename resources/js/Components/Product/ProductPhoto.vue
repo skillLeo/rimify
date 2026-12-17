@@ -18,6 +18,10 @@
 import Wheel from '../Art/Wheel.vue'
 import type { Finish } from '../../art'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_PRODUKT from '../../../texts/shop/produkt.json'
+
+const tx = useShopText(TEXTS_PRODUKT)
 withDefaults(
     defineProps<{
         spokes: number
@@ -36,7 +40,7 @@ withDefaults(
             <Wheel :spokes="spokes" :finish="finish" :size="size" />
         </span>
         <span v-if="note" class="pphoto__note">
-            Foto folgt<span class="pphoto__kind"> · Technische Darstellung</span>
+            Foto folgt<span class="pphoto__kind">{{ ' ' + tx('produkt.technische-darstellung') }}</span>
         </span>
     </span>
 </template>

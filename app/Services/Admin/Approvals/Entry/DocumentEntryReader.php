@@ -46,8 +46,7 @@ class DocumentEntryReader
      */
     public function ensure(ApprovalDocument $document): void
     {
-        if (DocumentWheelSize::query()->where('approval_document_id', $document->id)->exists()
-            || DocumentKeptCombination::query()->where('approval_document_id', $document->id)->exists()) {
+        if ($this->carried($document)) {
             return;
         }
 
@@ -65,6 +64,13 @@ class DocumentEntryReader
                 throw new RuntimeException(sprintf('%s lässt sich nicht verlustfrei in die Erfassung übernehmen: %s', $document->kind->labelDe().' '.($document->number() ?? '#'.$document->id), implode('; ', array_slice($differences, 0, 5))));
             }
         });
+    }
+
+    /** Whether the paper is in the five steps already: nothing to build, and opening it writes nothing (D-533). */
+    public function carried(ApprovalDocument $document): bool
+    {
+        return DocumentWheelSize::query()->where('approval_document_id', $document->id)->exists()
+            || DocumentKeptCombination::query()->where('approval_document_id', $document->id)->exists();
     }
 
     private function build(ApprovalDocument $document): void

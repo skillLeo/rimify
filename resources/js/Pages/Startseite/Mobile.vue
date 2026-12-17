@@ -34,6 +34,10 @@ import { useShared } from '../../composables/useShared'
 import type { StartseiteProps } from '../../types/pages'
 import { DESCRIPTION, TITLE } from './meta'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 defineOptions({ layout: MobileLayout })
 
 const props = defineProps<StartseiteProps>()
@@ -278,7 +282,7 @@ onBeforeUnmount(() => {
         <template v-if="popular">
             <div class="container">
                 <h2 id="h5-title" class="h2 home-h2">{{ popularTitle }}</h2>
-                <p v-if="vehicle" class="body muted home-h5__for">Passend für {{ vehicle.short }}</p>
+                <p v-if="vehicle" class="body muted home-h5__for">{{ tx('startseite.passend-fuer-fahrzeug', { fahrzeug: vehicle.short }) }}</p>
             </div>
 
             <Shelf v-if="popular.cards.length" bare hide-head :title="popularTitle" width="62vw" list-label="Felgen">
@@ -288,7 +292,7 @@ onBeforeUnmount(() => {
             </Shelf>
 
             <div v-else class="container empty">
-                <p class="empty__title">Für dein Fahrzeug ist hier gerade keine dabei.</p>
+                <p class="empty__title">{{ tx('startseite.fuer-dein-fahrzeug-ist-hier') }}</p>
                 <p class="empty__text">In der Felgenliste siehst du jede Felge, deren Freigabe für dein Fahrzeug bei uns hinterlegt ist.</p>
             </div>
 
@@ -299,7 +303,7 @@ onBeforeUnmount(() => {
 
         <!-- H5b · Only when the session has history. -->
         <div v-if="recentlyViewed.length" id="h5b" data-section="H5b" class="home-h5b">
-            <Shelf bare title="Zuletzt angesehen" width="62vw" :heading-level="2">
+            <Shelf bare :title="tx('startseite.zuletzt-angesehen')" width="62vw" :heading-level="2">
                 <li v-for="card in recentlyViewed.slice(0, 12)" :key="`rv-${card.modelId}-${card.finishId}`">
                     <ProductTile :card="card" :vehicle="vehicle" />
                 </li>
@@ -313,24 +317,24 @@ onBeforeUnmount(() => {
             <h2 id="h6-title" class="h2 home-h2">{{ sizes.length ? 'Nach Zollgröße' : 'Nach Marke' }}</h2>
         </div>
 
-        <Shelf v-if="sizes.length" bare hide-head title="Nach Zollgröße" width="96px" list-label="Zollgrößen">
+        <Shelf v-if="sizes.length" bare hide-head :title="tx('startseite.nach-zollgroesse')" width="96px" list-label="Zollgrößen">
             <li v-for="size in sizes" :key="size.inch">
                 <!-- Greyed, never hidden, never struck: nothing of this size is permitted on the chosen car. -->
                 <span v-if="size.none" class="size-tile size-tile--none" aria-disabled="true">
                     <span class="display num size-tile__n">{{ size.inch }}</span>
-                    <span class="small quiet">Zoll</span>
+                    <span class="small quiet">{{ tx('startseite.zoll') }}</span>
                     <span class="small num quiet">{{ size.line }}</span>
                 </span>
                 <Link v-else :href="size.href" class="size-tile m-press">
                     <span class="display num size-tile__n">{{ size.inch }}</span>
-                    <span class="small muted">Zoll</span>
+                    <span class="small muted">{{ tx('startseite.zoll') }}</span>
                     <span class="small num muted">{{ size.line }}</span>
                 </Link>
             </li>
         </Shelf>
 
         <div v-if="brands.length" class="container home-brands" :class="{ 'home-brands--after-sizes': sizes.length > 0 }">
-            <h2 v-if="sizes.length" class="h2 home-h2">Nach Marke</h2>
+            <h2 v-if="sizes.length" class="h2 home-h2">{{ tx('startseite.nach-marke') }}</h2>
             <BrandWall :brands="brands" :vehicle="vehicle" flush />
         </div>
     </section>
@@ -339,8 +343,8 @@ onBeforeUnmount(() => {
     <section v-if="rendered.h7" id="h7" data-section="H7" :class="cls('h7')" aria-labelledby="h7-title">
         <div class="container home-komplett">
             <!-- „montiert und gewuchtet“ once on the page: here; the line under it and the promise row do not repeat it. -->
-            <h2 id="h7-title" class="h2 home-h2">Kompletträder&nbsp;– <br>montiert und gewuchtet.</h2>
-            <p class="body-l home-komplett__text">Felge und Reifen kommen zusammen bei dir an.</p>
+            <h2 id="h7-title" class="h2 home-h2">{{ tx('startseite.komplettraeder') }} <br>{{ tx('startseite.montiert-und-gewuchtet') }}</h2>
+            <p class="body-l home-komplett__text">{{ tx('startseite.felge-und-reifen-kommen-zusammen') }}</p>
 
             <KomplettradWheel class="home-komplett__wheel" :wheel="komplettrad.wheel ?? null" />
 
@@ -357,15 +361,15 @@ onBeforeUnmount(() => {
                 class="home-komplett__label"
             />
 
-            <Link :href="komplettradHref" class="btn btn--light btn--block" prefetch>Kompletträder für dein Fahrzeug anzeigen</Link>
+            <Link :href="komplettradHref" class="btn btn--light btn--block" prefetch>{{ tx('startseite.komplettraeder-fuer-dein-fahrzeug-anzeig') }}</Link>
         </div>
     </section>
 
     <!-- H8 · What the numbers on a wheel mean, and the way to the Felgenrechner. -->
     <section v-if="rendered.h8" id="h8" data-section="H8" :class="cls('h8')" aria-labelledby="h8-title">
         <div class="container">
-            <h2 id="h8-title" class="h2 home-h2">Was die Zahlen auf einer Felge bedeuten</h2>
-            <p class="body muted home-lead">Tippe auf einen Wert – das Foto oder die Schnittzeichnung zeigt, wo er an der Felge liegt.</p>
+            <h2 id="h8-title" class="h2 home-h2">{{ tx('startseite.was-die-zahlen-auf-einer') }}</h2>
+            <p class="body muted home-lead">{{ tx('startseite.tippe-auf-einen-wert') }}</p>
             <RimCode :product="photoWheel" layout="phone" />
         </div>
     </section>
@@ -374,35 +378,35 @@ onBeforeUnmount(() => {
     <section v-if="partners.enabled" id="h9" data-section="H9" :class="cls('h9')" aria-labelledby="h9-title">
         <div class="container home-partners">
             <div class="home-partners__head">
-                <h2 id="h9-title" class="h2 home-h2">Montage in deiner Nähe</h2>
-                <span v-if="partners.demo" class="badge">Beispieldaten</span>
+                <h2 id="h9-title" class="h2 home-h2">{{ tx('startseite.montage-in-deiner-naehe') }}</h2>
+                <span v-if="partners.demo" class="badge">{{ tx('startseite.beispieldaten') }}</span>
             </div>
             <form class="home-partners__form" @submit.prevent="findPartners">
                 <div class="form-field">
-                    <label class="form-field__label" for="plz">Postleitzahl</label>
+                    <label class="form-field__label" for="plz">{{ tx('startseite.postleitzahl') }}</label>
                     <input id="plz" v-model="plz" class="input num" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" enterkeyhint="search">
                     <p class="form-field__error">
-                        <template v-if="partnerState === 'failed'">Die Partnersuche ist gerade nicht erreichbar.</template>
+                        <template v-if="partnerState === 'failed'">{{ tx('startseite.die-partnersuche-ist-gerade-nicht') }}</template>
                     </p>
                 </div>
                 <button class="btn btn--primary btn--block" type="submit" :aria-disabled="!/^\d{5}$/.test(plz) ? 'true' : undefined" :aria-busy="partnerState === 'busy' ? 'true' : undefined">
                     {{ /^\d{5}$/.test(plz) ? 'Partner finden' : 'Postleitzahl eingeben' }}
                 </button>
             </form>
-            <p class="body muted">Gib deine Postleitzahl ein – wir zeigen dir die drei nächsten Montagepartner.</p>
+            <p class="body muted">{{ tx('startseite.gib-deine-postleitzahl-ein') }}</p>
         </div>
     </section>
 
     <!-- H10 · Three real articles. -->
     <section v-if="guides.length" id="h10" data-section="H10" :class="cls('h10')" aria-labelledby="h10-title">
         <div class="container">
-            <h2 id="h10-title" class="h2 home-h2">Wissen, bevor du kaufst</h2>
+            <h2 id="h10-title" class="h2 home-h2">{{ tx('startseite.wissen-bevor-du-kaufst') }}</h2>
         </div>
-        <Shelf bare hide-head title="Wissen, bevor du kaufst" width="78vw" list-label="Ratgeber">
+        <Shelf bare hide-head :title="tx('startseite.wissen-bevor-du-kaufst')" width="78vw" list-label="Ratgeber">
             <li v-for="guide in guides" :key="guide.slug">
                 <Link :href="`/ratgeber/${guide.slug}`" class="guide m-press" prefetch>
                     <span class="h4 guide__title">{{ guide.title }}</span>
-                    <span class="small quiet num">{{ guide.minutes }} Min. Lesezeit</span>
+                    <span class="small quiet num">{{ tx('startseite.minuten-min-lesezeit', { minuten: guide.minutes }) }}</span>
                 </Link>
             </li>
         </Shelf>
@@ -411,7 +415,7 @@ onBeforeUnmount(() => {
     <!-- H11 · A person to ask, and the five questions most people ask. -->
     <section id="h11" data-section="H11" :class="cls('h11')" aria-labelledby="h11-title">
         <div class="container">
-            <h2 id="h11-title" class="h2 home-h2">Fragen zu einer Felge? Wir schauen mit dir drauf.</h2>
+            <h2 id="h11-title" class="h2 home-h2">{{ tx('startseite.fragen-zu-einer-felge-wir') }}</h2>
             <p class="small home-status" :class="{ 'home-status--open': service?.open }">{{ statusLine }}</p>
         </div>
 
@@ -427,8 +431,8 @@ onBeforeUnmount(() => {
 
         <div class="container home-faq">
             <Accordion v-if="faqItems.length" :items="faqItems" :level="3" />
-            <p v-else class="body muted">Die häufigsten Fragen beantworten wir gerade neu.</p>
-            <Link href="/faq" class="btn btn--secondary btn--block home-faq__all" prefetch>Alle Fragen ansehen</Link>
+            <p v-else class="body muted">{{ tx('startseite.die-haeufigsten-fragen-beantworten-wir') }}</p>
+            <Link href="/faq" class="btn btn--secondary btn--block home-faq__all" prefetch>{{ tx('startseite.alle-fragen-ansehen') }}</Link>
         </div>
     </section>
 </template>

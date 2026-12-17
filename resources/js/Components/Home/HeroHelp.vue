@@ -14,6 +14,10 @@ import { computed } from 'vue'
 import Icon from '../Ui/Icon.vue'
 import { useShared } from '../../composables/useShared'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const shared = useShared()
 const contact = computed(() => shared.value.contact)
 const telHref = computed(() => `tel:${(contact.value.phoneIntl ?? contact.value.phone ?? '').replace(/\s/g, '')}`)
@@ -22,10 +26,9 @@ const telHref = computed(() => `tel:${(contact.value.phoneIntl ?? contact.value.
 <template>
     <p class="hero-help">
         <Icon name="mail" :size="20" class="hero-help__icon" />
-        <span>
-            Fragen zu deinem Fahrzeug?
+        <span>{{ ' ' + tx('startseite.fragen-zu-deinem-fahrzeug') }}
             <a v-if="contact.phone" :href="telHref" class="hero-help__link num">{{ contact.phone }}</a>
-            <Link v-else href="/kontakt" class="hero-help__link">Schreib uns</Link>
+            <Link v-else href="/kontakt" class="hero-help__link">{{ tx('startseite.schreib-uns') }}</Link>
             {{ ' ' }}<span class="hero-help__sep" aria-hidden="true">·&nbsp;</span><span class="hero-help__hours">{{ contact.hours }}</span>
         </span>
     </p>

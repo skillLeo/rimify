@@ -38,6 +38,10 @@ import {
     type CellKind,
 } from './brandWall'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = withDefaults(
     defineProps<{
         brands: StartseiteProps['brands']
@@ -136,7 +140,7 @@ onMounted(() => {
                             <span class="visually-hidden" translate="no">{{ `${brand.name} ` }}</span>
                         </template>
                         <template v-else-if="kind === 'sample'">
-                            <span class="brand-cell__sample">Beispiel&shy;sortiment</span>
+                            <span class="brand-cell__sample">{{ tx('startseite.beispiel-sortiment') }}</span>
                             <span class="visually-hidden" translate="no">{{ ` (${brand.name}) ` }}</span>
                         </template>
                         <span v-else class="brand-cell__name" :data-len="wordmarkSize(brand.name)" translate="no">{{ brand.name }}</span>

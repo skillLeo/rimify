@@ -14,8 +14,8 @@
  */
 
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import FitmentDetail from '../../Components/Product/FitmentDetail.vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import RimifyCheckBox, { type CheckTexts } from '../../Components/Fitment/RimifyCheckBox.vue'
 import KomplettradRefusal from '../../Components/Product/KomplettradRefusal.vue'
 import ProductPhoto from '../../Components/Product/ProductPhoto.vue'
 import Icon from '../../Components/Ui/Icon.vue'
@@ -23,18 +23,20 @@ import Picture, { type ImageManifest } from '../../Components/Ui/Picture.vue'
 import StepBar from '../../Components/Ui/StepBar.vue'
 import { usePriceTerms } from '../../composables/usePriceTerms'
 import { claimBottomEdge } from '../../composables/useShell'
-import { ABNAHME_REQUIRED, ENTRY_REQUIRED } from '../../fitment/papers'
 import { useShared } from '../../composables/useShared'
 import { OFFLINE_ADD } from '../../lib/basketAdd'
 import { contactHref } from '../../lib/contact'
 import { formatMoney } from '../../lib/num'
 import AppLayout from '../../Layouts/AppLayout.vue'
-import type { KomplettradOptionsProp, ProduktConfig } from '../../types/pages'
-import { extrasHint, filterCards, flowSum, freeStandardColour, initialExtras, offerOf, priceBands, sortCards, type Rdks, type TyreCardView, type TyreMode, type TyreSort } from './komplettradFlow'
-import ChosenCheck from './parts/ChosenCheck.vue'
-import TyreCard from './parts/TyreCard.vue'
+import type { KomplettradOptionsProp, ProduktConfig, StepRowProp, StepTyreProp, TyreStepProp } from '../../types/pages'
+import { chosenSet, extrasHint, flowSum, freeStandardColour, initialExtras, offerOf, priceWith, type Rdks, type TyreCardView, type TyreMode, type TyreSort } from './komplettradFlow'
+import AxleRow from './parts/AxleRow.vue'
 import TyreDetails from './parts/TyreDetails.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOMPLETTRAD from '../../../texts/shop/komplettrad.json'
+
+const tx = useShopText(TEXTS_KOMPLETTRAD)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<{
@@ -49,7 +51,10 @@ const props = defineProps<{
     }
     config: ProduktConfig
     options: KomplettradOptionsProp | null
-    photos: Record<string, ImageManifest[]>
+    /** The tyre step's rows from the address, built and paged on the server (D-532). */
+    achsen: TyreStepProp
+    /** The admin's words for the RIMIFY-Check (Inhalte › Texte, D-528). */
+    checkTexts?: CheckTexts
     mounting: { each: string; total: string } | null
     schritt: number | null
     /** What the basket holds already, of Kompletträder: its wheels, for the one answer on the sensors, and its lines. */
@@ -61,8 +66,6 @@ const props = defineProps<{
 const STEPS = ['Reifen', 'Extras', 'Warenkorb']
 /* The step by name in the address (KomplettradRequest::STEPS): an old number keeps the step it named. */
 const STEP_NAMES = ['reifen', 'extras', 'warenkorb'] as const
-/* Six in sight; the rest one press away, so the next step never drifts below a long list. */
-const FIRST = 6
 /* A combination per tile while they stay short of the tyres; a paper can list dozens (ABE 55255's V19 names 27). */
 const PAIR_TILES = 8
 
@@ -70,7 +73,7 @@ const shared = useShared()
 const terms = usePriceTerms()
 const page = usePage()
 
-const offer = computed(() => offerOf(props.config, props.photos))
+const offer = computed(() => offerOf(props.config, {}))
 const tpms = computed(() => props.options?.tpms ?? null)
 const colours = computed(() => props.options?.colours ?? [])
 // Back to the rim as it was left: in „Kompletträder“, where a set front and rear is offered at all (D-529).
@@ -82,14 +85,18 @@ const canGoOn = computed(() => props.config.inStock && offer.value.refusal === n
 const start = initialExtras()
 const colourId = ref<number | null>(start.colourId)
 const rdks = ref<Rdks>(start.rdks)
-const chosenKey = ref<string | null>(null)
-const mode = ref<TyreMode>(offer.value.same.length > 0 ? 'same' : 'mixed')
-const pairKey = ref<string | null>(offer.value.pairs.find((pair) => pair.cards.length > 0)?.key ?? offer.value.pairs[0]?.key ?? null)
 
-const pair = computed(() => offer.value.pairs.find((item) => item.key === pairKey.value) ?? null)
-const inMode = computed<TyreCardView[]>(() => (mode.value === 'same' ? offer.value.same : (pair.value?.cards ?? [])))
-const allCards = computed<TyreCardView[]>(() => [...offer.value.same, ...offer.value.pairs.flatMap((item) => item.cards)])
-const chosen = computed(() => allCards.value.find((card) => card.key === chosenKey.value) ?? null)
+/*
+ * The tyre step lives in the address (D-532): four alike or a tyre per axle, the combination, each axle's tyre, the filters, the
+ * order and the pages open. The server reads it and sends the rows; a tyre chosen changes the address in place, everything else
+ * asks the server for the rows again — never the whole page.
+ */
+const mode = computed<TyreMode>(() => props.achsen.mode ?? (offer.value.same.length > 0 ? 'same' : 'mixed'))
+const pair = computed(() => offer.value.pairs.find((item) => item.slug === props.achsen.pair) ?? null)
+const rows = computed<StepRowProp[]>(() => props.achsen.rows)
+const chosen = computed<TyreCardView | null>(() => chosenSet(rows.value, pair.value, props.achsen.photos))
+const chosenKey = computed(() => chosen.value?.key ?? null)
+const loading = ref(false)
 const colour = computed(() => colours.value.find((item) => item.id === colourId.value) ?? null)
 /* Without a colour picked the sum names the one the server puts in: the free standard colour (D-355). */
 const standardColour = computed(() => freeStandardColour(colours.value))
@@ -109,25 +116,18 @@ function switchRim(href: string): void {
 }
 
 /*
- * What the check above „Weiter“ is for (D-488): the combination chosen, or the tyre chosen's size — before a tyre is chosen, the one size
- * every tyre on offer has, if they share it. Null: nothing chosen yet that the answer could be for.
+ * What the RIMIFY-Check under the combinations is for (D-488, D-532): the combination chosen; on four alike the tyre chosen's size, or
+ * before one is chosen the one size the row's tyres share. Null: nothing chosen yet the answer could be for.
  */
 const checkFor = computed<{ answer: NonNullable<TyreCardView['answer']>; sizes: string } | null>(() => {
     if (mode.value === 'mixed') {
         return pair.value?.answer ? { answer: pair.value.answer, sizes: pairLine(pair.value) } : null
     }
 
-    const card = chosen.value?.mode === 'same' ? chosen.value : null
-    const sizes = [...new Set(offer.value.same.map((item) => item.answer?.chosen ?? ''))]
-    const only = sizes.length === 1 ? offer.value.same[0] ?? null : null
-    const shown = card ?? only
+    const row = rows.value[0] ?? null
+    const answer = row?.chosen?.answer ?? row?.answer ?? null
 
-    return shown?.answer ? { answer: shown.answer, sizes: shown.answer.chosen ?? '' } : null
-})
-const checkDocument = computed(() => {
-    const document = props.config.verdict?.document
-
-    return document?.pdf ? { url: document.pdf.url, page: document.pdf.page ?? null, example: document.example === true } : null
+    return answer ? { answer, sizes: answer.chosen ?? row?.size ?? '' } : null
 })
 
 /* The label on a combination's tile: whether the Gutachten asks anything of it (D-488). */
@@ -148,82 +148,146 @@ function toneOf(answer: TyreCardView['answer']): 'red' | 'yellow' | 'green' | 'q
     return standing === 'keine' ? 'green' : 'quiet'
 }
 
-/* ── Step 1: the list ────────────────────────────────────────────────────────── */
+/* ── Step 1: the rows ────────────────────────────────────────────────────────── */
 
-const filter = reactive({ seasons: [] as string[], brands: [] as string[], band: '' })
 /* On a phone the filters are one press away, so the first tyre stands near the top. Only there: from 600 px up they simply stand. */
 const filtersOpen = ref(false)
-const filterable = computed(() => seasons.value.length > 1 || brands.value.length > 1 || bands.value.length > 0)
-const filtersOn = computed(() => filter.seasons.length + filter.brands.length + (filter.band === '' ? 0 : 1))
-const sort = ref<TyreSort>('preis-auf')
-const all = ref(false)
-const count = ref<HTMLElement | null>(null)
-const detailsKey = ref<string | null>(null)
+const seasons = computed(() => props.achsen.facets.seasons)
+const brands = computed(() => props.achsen.facets.brands)
+const filter = computed(() => props.achsen.filter)
+const filterable = computed(() => seasons.value.length > 1 || brands.value.length > 1)
+const filtersOn = computed(() => filter.value.seasons.length + filter.value.brands.length)
+const detailsCard = ref<TyreCardView | null>(null)
 const detailsOpen = ref(false)
+const front = computed(() => rows.value.find((row) => row.axle === 'vorne')?.chosen ?? null)
+const tyreGone = computed(() => props.achsen.gone)
 
-const bands = computed(() => priceBands(inMode.value))
-const seasons = computed(() => [...new Map(inMode.value.map((card) => [card.season, card.seasonLabel])).entries()])
-const brands = computed(() => [...new Set(inMode.value.flatMap((card) => card.brands))].sort((a, b) => a.localeCompare(b, 'de')))
-const list = computed(() => sortCards(filterCards(inMode.value, filter, bands.value), sort.value))
-const shown = computed(() => {
-    if (all.value || list.value.length <= FIRST) {
-        return list.value
+/* The address of the step with these changes; null leaves a value out. A new filter or order starts each row at its first page. */
+function stepUrl(change: Record<string, string | null>): string {
+    const url = new URL(window.location.href)
+
+    for (const [key, value] of Object.entries(change)) {
+        if (value === null || value === '') {
+            url.searchParams.delete(key)
+        } else {
+            url.searchParams.set(key, value)
+        }
     }
 
-    // The tyre chosen stays in sight even where it is not among the first ones.
-    const first = list.value.slice(0, FIRST)
-    const own = list.value.find((card) => card.key === chosenKey.value)
+    return url.pathname + url.search
+}
 
-    return own && !first.includes(own) ? [...first.slice(0, FIRST - 1), own] : first
-})
-const details = computed(() => allCards.value.find((card) => card.key === detailsKey.value) ?? null)
+const FIRST_PAGES = { seite: null, seite_vorne: null, seite_hinten: null }
 
-/* `vorne 225/35 R19 · hinten 255/30 R19`, or one size on both. */
-function pairLine(item: { sameSize?: boolean; front: string; rear: string }): string {
-    return item.sameSize === true ? `vorne und hinten ${item.front}` : `vorne ${item.front} · hinten ${item.rear}`
+/* The rows again from the server, for the address with these changes; the rest of the page stays as it is. */
+function reload(change: Record<string, string | null>, focus: string | null = null): void {
+    loading.value = true
+    router.get(stepUrl(change), {}, {
+        only: ['achsen'],
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        onFinish: () => {
+            loading.value = false
+
+            if (focus !== null) {
+                void nextTick(() => document.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true }))
+            }
+        },
+    })
+}
+
+function chooseMode(next: TyreMode): void {
+    if (next !== mode.value) {
+        reload({ bereifung: next === 'same' ? 'gleich' : 'verschieden', kombination: null, reifen: null, reifen_vorne: null, reifen_hinten: null, ...FIRST_PAGES })
+    }
+}
+
+function choosePair(slug: string): void {
+    if (slug !== props.achsen.pair) {
+        reload({ bereifung: 'verschieden', kombination: slug, reifen_vorne: null, reifen_hinten: null, ...FIRST_PAGES })
+    }
 }
 
 function toggle(values: string[], value: string): string[] {
     return values.includes(value) ? values.filter((v) => v !== value) : [...values, value]
 }
 
-function resetFilter(): void {
-    Object.assign(filter, { seasons: [], brands: [], band: '' })
+function filterSeasons(value: string): void {
+    reload({ saison: toggle(filter.value.seasons, value).join(','), ...FIRST_PAGES })
 }
 
-/* Filters off, and the focus where the list starts: the button that was pressed has gone with its empty list. */
+function filterBrands(value: string): void {
+    reload({ marke: toggle(filter.value.brands, value).join(','), ...FIRST_PAGES })
+}
+
+function sortBy(value: TyreSort): void {
+    reload({ sortierung: value === 'preis-auf' ? null : value, ...FIRST_PAGES })
+}
+
+/* Filters off, and the focus where the rows start: the button that was pressed has gone with its empty row. */
 function clearFilters(): void {
-    resetFilter()
-    void nextTick(() => count.value?.focus())
+    reload({ saison: null, marke: null, ...FIRST_PAGES }, '#kf-rows')
 }
 
-/* The card chosen belongs to what is on the page: another combination or Bereifung takes it back, or the old set would go in the basket unseen. */
-function chooseMode(next: TyreMode): void {
-    mode.value = next
-    chosenKey.value = null
-    resetFilter()
+const PAGE_PARAM = { alle: 'seite', vorne: 'seite_vorne', hinten: 'seite_hinten' } as const
+const TYRE_PARAM = { alle: 'reifen', vorne: 'reifen_vorne', hinten: 'reifen_hinten' } as const
+
+/* The next page of a row, the focus on its first new tyre. */
+function more(row: StepRowProp): void {
+    const at = row.tyres.length + (row.chosen !== null && !row.tyres.some((tyre) => tyre.id === row.chosen?.id) ? 1 : 0)
+
+    reload({ [PAGE_PARAM[row.axle]]: String(row.pages + 1) }, `#kf-axle-${row.axle} [data-tyre-card]:nth-of-type(${at + 1}) input`)
 }
 
-function choosePair(key: string): void {
-    pairKey.value = key
-    chosenKey.value = null
-    resetFilter()
+/*
+ * A tyre chosen: in the address, at once, without asking the server — the tiles hold everything the next steps need. A front that the
+ * rear chosen does not go with takes the rear back (D-532): the rear is asked again, never kept unseen.
+ */
+function choose(row: StepRowProp, tyre: StepTyreProp): void {
+    const next = rows.value.map((item) => (item.axle === row.axle ? { ...item, chosen: tyre } : item))
+    const rear = next.find((item) => item.axle === 'hinten') ?? null
+    const dropRear = row.axle === 'vorne' && rear?.chosen != null && (tyre.match === null || tyre.match !== rear.chosen.match)
+    const rowsNow = dropRear ? next.map((item) => (item.axle === 'hinten' ? { ...item, chosen: null } : item)) : next
+
+    router.replace({
+        url: stepUrl({ [TYRE_PARAM[row.axle]]: String(tyre.id), ...(dropRear ? { reifen_hinten: null } : {}) }),
+        preserveScroll: true,
+        preserveState: true,
+        props: (current) => ({ ...current, achsen: { ...(current.achsen as TyreStepProp), rows: rowsNow, gone: false } }),
+    })
 }
 
-watch([filter, sort, mode, pairKey], () => {
-    all.value = false
-})
+/* „Details“ of a tile: all about it, and „Auswählen“ there too — not for a tyre that does not go with the other axle's. */
+const detailsOf = ref<{ row: StepRowProp; tyre: StepTyreProp; blocked: boolean } | null>(null)
+const detailsChosen = computed(() => detailsOf.value !== null && rows.value.find((row) => row.axle === detailsOf.value?.row.axle)?.chosen?.id === detailsOf.value.tyre.id)
 
-function openDetails(key: string): void {
-    detailsKey.value = key
+function openDetails(row: StepRowProp, card: TyreCardView, tyre: StepTyreProp, blocked: boolean): void {
+    detailsCard.value = card
+    detailsOf.value = { row, tyre, blocked }
     detailsOpen.value = true
 }
 
-function more(): void {
-    const at = shown.value.length
+function chooseFromDetails(): void {
+    if (detailsOf.value !== null && !detailsOf.value.blocked) {
+        choose(detailsOf.value.row, detailsOf.value.tyre)
+    }
+}
 
-    all.value = true
-    void nextTick(() => document.querySelectorAll<HTMLInputElement>('[data-tyre-card] input')[at]?.focus())
+/* What „Weiter“ still waits for, by axle. */
+const openHint = computed(() => {
+    const open = rows.value.filter((row) => row.chosen === null)
+
+    if (open.length === 0 || rows.value.length === 0) {
+        return null
+    }
+
+    return open.length === rows.value.length && rows.value.length > 1 ? 'Wähl für jede Achse einen Reifen.' : rows.value.length === 1 ? 'Wähl zuerst einen Reifen.' : `Wähl noch einen Reifen für die ${open[0]!.title}.`
+})
+
+/* `vorne 225/35 R19 · hinten 255/30 R19`, or one size on both. */
+function pairLine(item: { sameSize?: boolean; front: string; rear: string }): string {
+    return item.sameSize === true ? `vorne und hinten ${item.front}` : `vorne ${item.front} · hinten ${item.rear}`
 }
 
 /* ── The steps, in the address ───────────────────────────────────────────────── */
@@ -249,22 +313,6 @@ watch(() => allowed(step.value), (fit) => {
     step.value = fit
 })
 
-/* A tyre no longer among what the server offers: said, and another asked for. Never a bare „Noch kein Reifen gewählt“. */
-const tyreGone = ref(false)
-
-watch(allCards, (cards) => {
-    if (chosenKey.value !== null && !cards.some((card) => card.key === chosenKey.value)) {
-        chosenKey.value = null
-        tyreGone.value = true
-    }
-})
-
-watch(chosenKey, (key) => {
-    if (key !== null) {
-        tyreGone.value = false
-    }
-})
-
 /* An answer that has lost its ground is asked again: a colour gone, sensors with no price. Stale, they stood chosen unseen and every add was refused. */
 watch([colours, tpms], () => {
     if (colourId.value !== null && !colours.value.some((item) => item.id === colourId.value)) {
@@ -276,11 +324,11 @@ watch([colours, tpms], () => {
     }
 })
 
-/* Another car: nothing chosen for the last one stands (D-408). */
+/* Another car: nothing chosen for the last one stands (D-408) — the tyres leave the address, the rows come again for it. */
 watch(() => shared.value.vehicle?.id, () => {
-    chosenKey.value = null
     colourId.value = null
     rdks.value = null
+    reload({ reifen: null, reifen_vorne: null, reifen_hinten: null, ...FIRST_PAGES })
 })
 
 /* Back and Forward: the address's step, as far as what it needs is there. */
@@ -309,22 +357,14 @@ function go(to: number): void {
     void nextTick(() => document.querySelector<HTMLElement>('.kf-step__title')?.focus({ preventScroll: true }))
 }
 
-/* The choices survive a reload and Back in this browser's session, for this version only. */
+/* The extras survive a reload and Back in this browser's session, for this version only; the tyres are in the address (D-532). */
 onMounted(() => {
     try {
-        const saved = JSON.parse(sessionStorage.getItem(STORE_KEY.value) ?? 'null') as { key: string | null; mode: TyreMode; pair: string | null; colour: number | null; rdks: Rdks; seasons?: string[]; brands?: string[]; band?: string; sort?: TyreSort; reached?: number } | null
+        const saved = JSON.parse(sessionStorage.getItem(STORE_KEY.value) ?? 'null') as { colour: number | null; rdks: Rdks; reached?: number } | null
 
         if (saved !== null) {
-            const found = allCards.value.some((card) => card.key === saved.key)
-
-            mode.value = saved.mode === 'same' && offer.value.same.length > 0 ? 'same' : offer.value.pairs.length > 0 ? 'mixed' : 'same'
-            pairKey.value = offer.value.pairs.some((item) => item.key === saved.pair) ? saved.pair : pairKey.value
-            chosenKey.value = found ? saved.key : null
-            tyreGone.value = saved.key !== null && !found
             colourId.value = colours.value.some((item) => item.id === saved.colour) ? saved.colour : null
             rdks.value = saved.rdks === 'nein' || (saved.rdks === 'ja' && tpms.value?.available === true) ? saved.rdks : null
-            Object.assign(filter, { seasons: saved.seasons ?? [], brands: saved.brands ?? [], band: saved.band ?? '' })
-            sort.value = saved.sort ?? sort.value
             reached.value = Math.max(reached.value, saved.reached ?? 0)
         }
     } catch {
@@ -336,13 +376,13 @@ onMounted(() => {
     reached.value = Math.max(reached.value, step.value)
     settled.value = true
 
-    watch([chosenKey, mode, pairKey, colourId, rdks, filter, sort, reached], () => {
+    watch([colourId, rdks, reached], () => {
         try {
-            sessionStorage.setItem(STORE_KEY.value, JSON.stringify({ key: chosenKey.value, mode: mode.value, pair: pairKey.value, colour: colourId.value, rdks: rdks.value, ...filter, sort: sort.value, reached: reached.value }))
+            sessionStorage.setItem(STORE_KEY.value, JSON.stringify({ colour: colourId.value, rdks: rdks.value, reached: reached.value }))
         } catch {
             // Private windows may refuse storage; the steps still work, a reload just forgets.
         }
-    }, { deep: true })
+    })
 })
 
 /* The next pass starts clean: nothing paid carries over from a set that is in the basket (D-408). */
@@ -361,12 +401,20 @@ const held = computed(() => {
     return card !== null && props.inBasket.keys.includes(`wheel:${props.config.id}${props.config.rearId ? `:satz:${props.config.rearId}` : ''}:tyre:${card.frontTyreId}${card.rearTyreId === null ? '' : `:rear:${card.rearTyreId}`}`)
 })
 
+/* „Anderen Reifen wählen“: back to the tyres, none chosen, nothing paid kept. */
 function otherTyre(): void {
-    chosenKey.value = null
     colourId.value = null
     rdks.value = null
     forgetChoices()
-    go(0)
+    step.value = 0
+    router.push({
+        url: stepUrl({ schritt: 'reifen', reifen: null, reifen_vorne: null, reifen_hinten: null }),
+        preserveScroll: true,
+        preserveState: true,
+        props: (current) => ({ ...current, schritt: 1, achsen: { ...(current.achsen as TyreStepProp), rows: (current.achsen as TyreStepProp).rows.map((row) => ({ ...row, chosen: null })) } }),
+    })
+    window.scrollTo({ top: 0 })
+    void nextTick(() => document.querySelector<HTMLElement>('.kf-step__title')?.focus({ preventScroll: true }))
 }
 
 /*
@@ -463,8 +511,8 @@ claimBottomEdge(() => true)
     <section class="section--tight">
         <div class="container kf">
             <header class="kf-head">
-                <h1 class="h1">Komplettrad<template v-if="shared.vehicle"> für {{ shared.vehicle.short }}</template></h1>
-                <StepBar :steps="STEPS" :current="step" :reached="reached" label="Schritte zum Komplettrad" @go="go" />
+                <h1 class="h1">{{ tx('komplettrad.komplettrad') }}<template v-if="shared.vehicle">{{ ' ' + tx('komplettrad.fuer-fahrzeug', { fahrzeug: shared.vehicle.short }) }}</template></h1>
+                <StepBar :steps="STEPS" :current="step" :reached="reached" :label="tx('komplettrad.schritte-zum-komplettrad')" @go="go" />
             </header>
 
             <!-- A refusal of the add that came back to another step than the last. -->
@@ -473,7 +521,7 @@ claimBottomEdge(() => true)
                 <span>{{ addError }}</span>
             </p>
 
-            <p v-if="!settled" class="kf-loading" role="status">Wird geladen …</p>
+            <p v-if="!settled" class="kf-loading" role="status">{{ tx('komplettrad.wird-geladen') }}</p>
 
             <!-- 1 Reifen: since D-489 the first step, with the rim from the product page in one line above it. -->
             <section v-else-if="step === 0" class="kf-step" aria-labelledby="kf-tyres-h">
@@ -486,7 +534,7 @@ claimBottomEdge(() => true)
                         <p class="kf-rim__name" translate="no">{{ product.brandName }} {{ product.modelName }} · {{ product.finishName }}</p>
                         <!-- The other dimensions of this rim the car may have, sizes and sets, one press away (D-488). -->
                         <div v-if="rimChoices.length > 1" class="kf-rim__choice">
-                            <label class="kf-rim__label" for="kf-rim">Felge</label>
+                            <label class="kf-rim__label" for="kf-rim">{{ tx('komplettrad.felge') }}</label>
                             <select id="kf-rim" class="input kf-rim__select" :value="currentRim?.href ?? ''" @change="switchRim(($event.target as HTMLSelectElement).value)">
                                 <option v-if="currentRim === null" value="" disabled>{{ config.setAxles ? config.setAxles.join(' · ') : config.sizeLabel }}</option>
                                 <option v-for="choice in rimChoices" :key="choice.href" :value="choice.href">{{ choice.set ? `Satz: ${choice.label}` : choice.label }}</option>
@@ -498,120 +546,142 @@ claimBottomEdge(() => true)
                         </template>
                         <p v-if="config.priceForFour" class="kf-rim__spec"><span translate="no">{{ config.priceForFour }}</span> für 4 Felgen<template v-if="config.setPriceNote">: <span translate="no">{{ config.setPriceNote }}</span></template></p>
                     </div>
-                    <Link class="link kf-link kf-rim__other" :href="productHref">Andere Ausführung wählen</Link>
+                    <Link class="link kf-link kf-rim__other" :href="productHref">{{ tx('komplettrad.andere-ausfuehrung-waehlen') }}</Link>
                 </div>
 
                 <div class="kf-step__head">
-                    <h2 id="kf-tyres-h" class="h3 kf-step__title" tabindex="-1">Reifen wählen</h2>
+                    <h2 id="kf-tyres-h" class="h3 kf-step__title" tabindex="-1">{{ tx('komplettrad.reifen-waehlen') }}</h2>
                 </div>
 
                 <!-- Why there is no Komplettrad on this rim, with the way on — what the step „Felge“ said before D-489. -->
                 <KomplettradRefusal v-if="offer.refusal" :sentence="offer.refusal" :code="offer.refusalCode" />
                 <p v-else-if="!config.inStock" class="notice" role="status" data-rim-out>
                     <Icon name="info" :size="20" />
-                    <span>Diese Felge ist gerade nicht lieferbar. Ein Komplettrad darauf können wir dir im Moment nicht anbieten.</span>
+                    <span>{{ tx('komplettrad.diese-felge-ist-gerade-nicht') }}</span>
                 </p>
 
                 <p v-if="tyreGone" class="notice notice--bad" role="alert" data-tyre-gone>
                     <Icon name="warning" :size="20" />
-                    <span>Der gewählte Reifen ist gerade nicht mehr verfügbar. Wähl bitte einen anderen.</span>
+                    <span>{{ tx('komplettrad.der-gewaehlte-reifen-ist-gerade') }}</span>
                 </p>
 
                 <!-- Four alike or two and two, where the paper allows both; where it lists its combinations, one of those. -->
-                <fieldset v-if="offer.same.length > 0 && offer.pairs.length > 0" class="kf-mode">
-                    <legend class="label kf-mode__legend">Bereifung</legend>
+                <fieldset v-if="achsen.modes.same && achsen.modes.mixed" class="kf-mode">
+                    <legend class="label kf-mode__legend">{{ tx('komplettrad.bereifung') }}</legend>
                     <label class="kf-opt" :class="{ 'kf-opt--on': mode === 'same' }">
                         <input class="visually-hidden" type="radio" name="kf-mode" value="same" :checked="mode === 'same'" @change="chooseMode('same')">
-                        <span class="kf-opt__name">Vorne und hinten gleich</span>
-                        <span class="kf-opt__sub">4 gleiche Reifen</span>
+                        <span class="kf-opt__name">{{ tx('komplettrad.vorne-und-hinten-gleich') }}</span>
+                        <span class="kf-opt__sub">{{ tx('komplettrad.4-gleiche-reifen') }}</span>
                         <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                     </label>
                     <label class="kf-opt" :class="{ 'kf-opt--on': mode === 'mixed' }">
                         <input class="visually-hidden" type="radio" name="kf-mode" value="mixed" :checked="mode === 'mixed'" @change="chooseMode('mixed')">
-                        <span class="kf-opt__name">Vorne und hinten verschieden</span>
-                        <span class="kf-opt__sub">2 vorne, 2 hinten</span>
+                        <span class="kf-opt__name">{{ tx('komplettrad.vorne-und-hinten-verschieden') }}</span>
+                        <span class="kf-opt__sub">{{ tx('komplettrad.2-vorne-2-hinten') }}</span>
                         <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                     </label>
                 </fieldset>
-                <p v-else-if="offer.same.length > 0 && offer.mixedRefusal" class="small quiet kf-measure">Vorne und hinten verschieden: {{ offer.mixedRefusal }}</p>
+                <p v-else-if="achsen.modes.same && offer.mixedRefusal" class="small quiet kf-measure">Vorne und hinten verschieden: {{ offer.mixedRefusal }}</p>
 
+                <!-- The combinations, each with whether the Gutachten asks anything of it (the client's lists: Storefront 2.1 item 3). -->
                 <fieldset v-if="mode === 'mixed' && offer.pairs.length > 1 && offer.pairs.length <= PAIR_TILES" class="kf-mode kf-pairs">
                     <legend class="label kf-mode__legend">Kombination aus dem Gutachten</legend>
-                    <label v-for="item in offer.pairs" :key="item.key" class="kf-opt kf-pair" :class="{ 'kf-opt--on': item.key === pairKey }">
-                        <input class="visually-hidden" type="radio" name="kf-pair" :value="item.key" :checked="item.key === pairKey" @change="choosePair(item.key)">
+                    <label v-for="item in offer.pairs" :key="item.key" class="kf-opt kf-pair" :class="{ 'kf-opt--on': item.slug === achsen.pair }">
+                        <input class="visually-hidden" type="radio" name="kf-pair" :value="item.slug" :checked="item.slug === achsen.pair" @change="choosePair(item.slug)">
                         <span class="kf-opt__name" translate="no">{{ pairLine(item) }}</span>
-                        <span class="kf-opt__sub">Kombination Nr.&nbsp;{{ item.number }}</span>
+                        <span class="kf-opt__sub">{{ tx('komplettrad.kombination-nr-nummer', { nummer: item.number }) }}</span>
                         <span v-if="standingOf(item.answer)" class="kf-opt__tag" :class="`kf-opt__tag--${toneOf(item.answer)}`" data-standing>{{ STANDING_WORD[standingOf(item.answer)!] }}</span>
                         <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                     </label>
                 </fieldset>
                 <div v-else-if="mode === 'mixed' && offer.pairs.length > PAIR_TILES" class="kf-pairlist">
                     <label class="label" for="kf-pair">Kombination aus dem Gutachten</label>
-                    <select id="kf-pair" class="input" :value="pairKey" @change="choosePair(($event.target as HTMLSelectElement).value)">
-                        <option v-for="item in offer.pairs" :key="item.key" :value="item.key">Nr. {{ item.number }} · {{ pairLine(item) }}<template v-if="standingOf(item.answer)"> · {{ STANDING_WORD[standingOf(item.answer)!] }}</template></option>
+                    <select id="kf-pair" class="input" :value="achsen.pair ?? ''" @change="choosePair(($event.target as HTMLSelectElement).value)">
+                        <option v-for="item in offer.pairs" :key="item.key" :value="item.slug">Nr. {{ item.number }} · {{ pairLine(item) }}<template v-if="standingOf(item.answer)"> · {{ STANDING_WORD[standingOf(item.answer)!] }}</template></option>
                     </select>
                 </div>
                 <p v-else-if="mode === 'mixed' && pair" class="kf-onepair">
                     <template v-if="pair.sameSize">Vorne und hinten <span class="kf-size" translate="no">{{ pair.front }}</span></template><template v-else>Vorne <span class="kf-size" translate="no">{{ pair.front }}</span> · hinten <span class="kf-size" translate="no">{{ pair.rear }}</span></template>
                 </p>
-                <p v-if="mode === 'mixed' && pair" class="small quiet kf-source">Kombination Nr.&nbsp;{{ pair.number }}<template v-if="offer.sourcePage"> im Gutachten, Seite&nbsp;{{ offer.sourcePage }}</template></p>
+                <p v-if="mode === 'mixed' && pair" class="small quiet kf-source">{{ tx('komplettrad.kombination-nr-nummer-2', { nummer: pair.number }) }}<template v-if="offer.sourcePage"> im Gutachten, Seite&nbsp;{{ offer.sourcePage }}</template></p>
 
-                <p v-if="mode === 'mixed' && pair && pair.cards.length === 0" class="notice kf-noset">
+                <!-- The RIMIFY-Check for the sizes chosen, right under the combinations (the client's lists: Storefront 2.1 items 3 and 5;
+                     D-532): that combination's Auflagen alone, or „Keine Auflagen.“, in the colour the admin gave its codes. -->
+                <RimifyCheckBox
+                    v-if="checkFor && shared.vehicle"
+                    class="kf-check"
+                    :verdict="config.verdict ?? null"
+                    :vehicle="shared.vehicle"
+                    :texts="checkTexts ?? {}"
+                    :combination="checkFor"
+                />
+
+                <p v-if="mode === 'mixed' && pair && !pair.hasSet" class="notice kf-noset">
                     <Icon name="info" :size="20" />
                     <span>{{ pair.noSet ?? 'Reifen für diese Kombination können wir dir gerade nicht anbieten. Die Felge allein kannst du bestellen.' }}</span>
                 </p>
 
-                <template v-if="inMode.length > 0">
-                    <button v-if="filterable" class="btn btn--secondary kf-filters__toggle" type="button" aria-controls="kf-filters" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">Filter<template v-if="filtersOn > 0"> ({{ filtersOn }})</template></button>
-                    <div id="kf-filters" class="kf-filters" :class="{ 'kf-filters--open': filtersOpen }">
-                        <div v-if="seasons.length > 1" class="kf-filter" role="group" aria-label="Saison">
-                            <span class="kf-filter__label">Saison</span>
-                            <button v-for="[value, label] in seasons" :key="value" class="chip" type="button" :aria-pressed="filter.seasons.includes(value)" @click="filter.seasons = toggle(filter.seasons, value)">{{ label }}</button>
+                <template v-if="rows.length > 0">
+                    <button v-if="filterable" class="btn btn--secondary kf-filters__toggle" type="button" aria-controls="kf-filters" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">{{ tx('komplettrad.filter') }}<template v-if="filtersOn > 0"> ({{ filtersOn }})</template></button>
+                    <!-- On a phone the button folds the filters away, never the order: with one maker and one season there is no button (D-539). -->
+                    <div class="kf-filters">
+                        <div v-if="filterable" id="kf-filters" class="kf-filters__groups" :class="{ 'kf-filters--open': filtersOpen }">
+                            <div v-if="seasons.length > 1" class="kf-filter" role="group" aria-label="Saison">
+                                <span class="kf-filter__label">{{ tx('komplettrad.saison') }}</span>
+                                <button v-for="item in seasons" :key="item.value" class="chip" type="button" :aria-pressed="filter.seasons.includes(item.value)" :disabled="loading" @click="filterSeasons(item.value)">{{ item.label }}</button>
+                            </div>
+                            <div v-if="brands.length > 1" class="kf-filter" role="group" aria-label="Marke">
+                                <span class="kf-filter__label">{{ tx('komplettrad.marke') }}</span>
+                                <button v-for="brand in brands" :key="brand" class="chip" type="button" :aria-pressed="filter.brands.includes(brand)" :disabled="loading" translate="no" @click="filterBrands(brand)">{{ brand }}</button>
+                            </div>
                         </div>
-                        <div v-if="brands.length > 1" class="kf-filter" role="group" aria-label="Marke">
-                            <span class="kf-filter__label">Marke</span>
-                            <button v-for="brand in brands" :key="brand" class="chip" type="button" :aria-pressed="filter.brands.includes(brand)" translate="no" @click="filter.brands = toggle(filter.brands, brand)">{{ brand }}</button>
-                        </div>
-                        <div v-if="bands.length > 0" class="kf-filter" role="group" aria-label="Preis für die Reifen">
-                            <span class="kf-filter__label">Preis</span>
-                            <button v-for="band in bands" :key="band.value" class="chip" type="button" :aria-pressed="filter.band === band.value" @click="filter.band = filter.band === band.value ? '' : band.value">{{ band.label }}</button>
-                        </div>
-                    </div>
-
-                    <div class="kf-listhead">
-                        <p ref="count" class="kf-count" role="status" tabindex="-1">{{ mode === 'mixed' ? (list.length === 1 ? '1 Reifensatz passt' : `${list.length} Reifensätze passen`) : list.length === 1 ? '1 Reifen passt' : `${list.length} Reifen passen` }}</p>
                         <label class="kf-sort">
-                            <span class="kf-sort__label">Sortieren</span>
-                            <select v-model="sort" class="input kf-sort__select">
-                                <option value="preis-auf">Preis aufsteigend</option>
-                                <option value="preis-ab">Preis absteigend</option>
-                                <option value="marke">Marke A–Z</option>
+                            <span class="kf-sort__label">{{ tx('komplettrad.sortieren') }}</span>
+                            <select class="input kf-sort__select" :value="filter.sort" :disabled="loading" @change="sortBy(($event.target as HTMLSelectElement).value as TyreSort)">
+                                <option value="preis-auf">{{ tx('komplettrad.preis-aufsteigend') }}</option>
+                                <option value="preis-ab">{{ tx('komplettrad.preis-absteigend') }}</option>
+                                <option value="marke">{{ tx('komplettrad.marke-a-z') }}</option>
                             </select>
                         </label>
                     </div>
 
-                    <div v-if="list.length > 0" class="kf-grid" role="radiogroup" aria-label="Reifen">
-                        <TyreCard v-for="card in shown" :key="card.key" :card="card" :chosen="card.key === chosenKey" :papers-exempt="config.verdict?.papersExempt === true" @choose="chosenKey = card.key" @details="openDetails(card.key)" />
+                    <!-- A row per axle, sideways (the client's lists: Storefront 2.1 item 4): never every front with every rear. -->
+                    <div id="kf-rows" class="kf-rows" tabindex="-1">
+                        <AxleRow
+                            v-for="row in rows"
+                            :key="row.axle"
+                            :row="row"
+                            :photos="achsen.photos"
+                            :page-size="achsen.pageSize"
+                            :partner="row.axle === 'hinten' ? front : null"
+                            :loading="loading"
+                            :papers-exempt="config.verdict?.papersExempt === true"
+                            @choose="choose(row, $event)"
+                            @more="more(row)"
+                            @details="(card, tyre, blocked) => openDetails(row, card, tyre, blocked)"
+                        />
                     </div>
-                    <p v-else class="kf-empty">
-                        Kein Reifen passt zu diesen Filtern.
-                        <button class="link" type="button" @click="clearFilters">Filter zurücksetzen</button>
+                    <p v-if="filtersOn > 0 && rows.every((row) => row.total === 0)" class="kf-empty">
+                        {{ tx('komplettrad.kein-reifen-passt-zu-diesen') }}
+                        <button class="link" type="button" @click="clearFilters">{{ tx('komplettrad.filter-zuruecksetzen') }}</button>
                     </p>
-                    <button v-if="list.length > shown.length" class="btn btn--secondary kf-more" type="button" @click="more">Mehr anzeigen ({{ list.length - shown.length }})</button>
-                </template>
 
-                <!-- The RIMIFY-Check for the sizes chosen (D-488): its Auflagen or „Keine Auflagen.“, in the colour the admin gave its codes,
-                     right above „Weiter“ — each axle's under its name where both are fitted (D-335), folded where they run long (D-197). -->
-                <ChosenCheck
-                    v-if="checkFor && shared.vehicle"
-                    class="kf-check"
-                    :data-set-answer="mode === 'mixed' ? '' : undefined"
-                    :answer="checkFor.answer"
-                    :vehicle="shared.vehicle.label"
-                    :sizes="checkFor.sizes"
-                    :papers-exempt="config.verdict?.papersExempt === true"
-                    :document="checkDocument"
-                />
+                    <!-- What is chosen, per axle, and what it comes to: the server's figures, each its own. -->
+                    <div class="kf-sum" data-step-summary>
+                        <dl class="kf-sum__rows">
+                            <div v-for="row in rows" :key="row.axle" class="kf-sum__row">
+                                <dt>{{ row.axle === 'alle' ? 'Reifen' : row.title }}</dt>
+                                <dd v-if="row.chosen" translate="no">{{ row.chosen.brandName }} {{ row.chosen.name }} · {{ row.chosen.sizeLabel }}</dd>
+                                <dd v-else class="quiet">{{ tx('komplettrad.noch-nicht-gewaehlt') }}</dd>
+                                <dd class="kf-sum__price">{{ row.chosen ? `${row.count} × ${row.chosen.tyrePrice}` : '' }}</dd>
+                            </div>
+                        </dl>
+                        <p v-if="chosen" class="kf-sum__total">
+                            <span>Reifen zusammen <strong translate="no">{{ chosen.set }}</strong></span>
+                            <span>Komplettrad mit Felgen und Montage <strong translate="no">{{ priceWith(chosen, shownColour?.id ?? null).forFour }}</strong></span>
+                        </p>
+                    </div>
+                </template>
 
                 <!-- The table's own conditions, quoted: what the customer must keep in the car. -->
                 <figure v-if="mode === 'mixed' && offer.rules" class="kf-rules">
@@ -621,31 +691,28 @@ claimBottomEdge(() => true)
 
                 <div class="kf-actions">
                     <!-- The first step's way back: the product page, the rim in the address (D-489). -->
-                    <Link class="btn btn--secondary kf-actions__left" :href="productHref">Zurück</Link>
-                    <span class="kf-pick small" role="status">{{ chosen ? `Gewählt: ${[chosen.brands.join(' · '), chosen.name].filter(Boolean).join(' ')} · ${held ? 'liegt schon im Warenkorb' : chosen.set}` : 'Wähl zuerst einen Reifen.' }}</span>
-                    <Link v-if="held" href="/warenkorb" class="btn btn--primary">Zum Warenkorb <Icon name="arrow-right" :size="20" /></Link>
-                    <button v-else class="btn btn--primary" type="button" :disabled="!chosen || !canGoOn" @click="go(1)">Weiter: Extras <Icon name="arrow-right" :size="20" /></button>
+                    <Link class="btn btn--secondary kf-actions__left" :href="productHref">{{ tx('komplettrad.zurueck') }}</Link>
+                    <span id="kf-pick" class="kf-pick small" role="status">{{ chosen ? `Gewählt: ${[chosen.brands.join(' · '), chosen.name].filter(Boolean).join(' ')} · ${held ? 'liegt schon im Warenkorb' : chosen.set}` : (openHint ?? 'Wähl zuerst einen Reifen.') }}</span>
+                    <Link v-if="held" href="/warenkorb" class="btn btn--primary">{{ tx('komplettrad.zum-warenkorb') }} <Icon name="arrow-right" :size="20" /></Link>
+                    <button v-else class="btn btn--primary" type="button" :disabled="!chosen || !canGoOn" :aria-describedby="chosen ? undefined : 'kf-pick'" @click="go(1)">{{ tx('komplettrad.weiter-extras') }} <Icon name="arrow-right" :size="20" /></button>
                 </div>
 
-                <TyreDetails v-model:open="detailsOpen" :card="details" :chosen="details?.key === chosenKey" @choose="chosenKey = detailsKey" />
-
-                <!-- Every Auflage in its own words, as the product page has it — what the step „Felge“ ended with before D-489. -->
-                <FitmentDetail v-if="config.verdict?.detail && shared.vehicle" :detail="config.verdict.detail" :vehicle-label="shared.vehicle.label" :omit="[ENTRY_REQUIRED, ABNAHME_REQUIRED]" />
+                <TyreDetails v-model:open="detailsOpen" :card="detailsCard" :chosen="detailsChosen || detailsOf?.blocked === true" @choose="chooseFromDetails" />
             </section>
 
             <!-- 2 Extras -->
             <section v-else-if="step === 1" class="kf-step" aria-labelledby="kf-extras-h">
                 <div class="kf-step__head">
-                    <h2 id="kf-extras-h" class="h3 kf-step__title" tabindex="-1">Extras</h2>
+                    <h2 id="kf-extras-h" class="h3 kf-step__title" tabindex="-1">{{ tx('komplettrad.extras') }}</h2>
                     <p class="small quiet kf-measure">
-                        <template v-if="mounting">Montage und Auswuchten gehören zum Komplettrad: {{ mounting.total }} für 4 Räder (je {{ mounting.each }}). </template>
-                        Extras mit Aufpreis kommen nur dazu, wenn du sie auswählst.
+                        <template v-if="mounting">{{ tx('komplettrad.montage-und-auswuchten-gehoeren-zum', { betrag: mounting.total, einzelpreis: mounting.each }) + ' ' }}</template>
+                        {{ tx('komplettrad.extras-mit-aufpreis-kommen-nur') }}
                     </p>
                 </div>
 
                 <fieldset v-if="colours.length > 0" class="kf-group" data-weights>
-                    <legend class="label">Wuchtgewichte</legend>
-                    <p class="small quiet">Die Gewichte sitzen innen an der Felge. Such dir die Farbe aus, die dir besser gefällt.<template v-if="standardColour"> Ohne Wahl setzen wir {{ standardColour.name }} ein.</template></p>
+                    <legend class="label">{{ tx('komplettrad.wuchtgewichte') }}</legend>
+                    <p class="small quiet">{{ tx('komplettrad.die-gewichte-sitzen-innen-an') }}<template v-if="standardColour">{{ ' ' + tx('komplettrad.ohne-wahl-setzen-wir-farbe', { farbe: standardColour.name }) }}</template></p>
                     <div class="kf-swatches">
                         <label v-for="item in colours" :key="item.id" class="kf-swatch" :class="{ 'kf-swatch--on': item.id === colourId }">
                             <input v-model="colourId" class="visually-hidden" type="radio" name="kf-weights" :value="item.id">
@@ -662,48 +729,48 @@ claimBottomEdge(() => true)
                     The valves follow the answer (D-443): without RDKS the basket lists „Ventile (inklusive)“ at 0,00 €, with RDKS none — the sensor carries the valve.
                 -->
                 <fieldset v-if="tpms" class="kf-group" data-rdks>
-                    <legend class="label">RDKS-Sensoren</legend>
-                    <p class="small quiet">Misst dein Auto den Reifendruck mit Sensoren in den Rädern, brauchen auch die neuen Räder Sensoren. Ob das so ist, steht in der Betriebsanleitung.</p>
+                    <legend class="label">{{ tx('komplettrad.rdks-sensoren') }}</legend>
+                    <p class="small quiet">{{ tx('komplettrad.misst-dein-auto-den-reifendruck') }}</p>
                     <p v-if="rdksShared" class="small" data-rdks-shared>{{ rdksShared }}</p>
                     <p v-if="!tpms.available && tpms.notice" class="notice">
-                        <span>{{ tpms.notice }} <Link :href="contactHref({ subject: 'Preis für RDKS-Sensoren', from: page.url })" class="link">Zum Kontaktformular</Link></span>
+                        <span>{{ tpms.notice }} <Link :href="contactHref({ subject: 'Preis für RDKS-Sensoren', from: page.url })" class="link">{{ tx('komplettrad.zum-kontaktformular') }}</Link></span>
                     </p>
                     <div class="kf-opts">
                         <label v-if="tpms.available" class="kf-opt" :class="{ 'kf-opt--on': rdks === 'ja' }">
                             <input v-model="rdks" class="visually-hidden" type="radio" name="kf-rdks" value="ja">
-                            <span class="kf-opt__name">Mit RDKS-Sensoren</span>
+                            <span class="kf-opt__name">{{ tx('komplettrad.mit-rdks-sensoren') }}</span>
                             <span class="kf-opt__price">+ {{ tpms.yesTotal }}<template v-if="tpms.line"> ({{ tpms.line }})</template></span>
-                            <span class="kf-opt__sub">Wir setzen sie gleich mit ein.</span>
+                            <span class="kf-opt__sub">{{ tx('komplettrad.wir-setzen-sie-gleich-mit') }}</span>
                             <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                         </label>
                         <label class="kf-opt" :class="{ 'kf-opt--on': rdks === 'nein' }">
                             <input v-model="rdks" class="visually-hidden" type="radio" name="kf-rdks" value="nein">
-                            <span class="kf-opt__name">Ohne RDKS-Sensoren</span>
-                            <span class="kf-opt__price">ohne Aufpreis</span>
+                            <span class="kf-opt__name">{{ tx('komplettrad.ohne-rdks-sensoren') }}</span>
+                            <span class="kf-opt__price">{{ tx('komplettrad.ohne-aufpreis') }}</span>
                             <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                         </label>
                     </div>
                 </fieldset>
 
                 <div class="kf-actions kf-actions--measure">
-                    <button class="btn btn--secondary kf-actions__left" type="button" @click="go(0)">Zurück</button>
+                    <button class="btn btn--secondary kf-actions__left" type="button" @click="go(0)">{{ tx('komplettrad.zurueck') }}</button>
                     <span v-if="extrasOpen" id="kf-rdks-hint" class="kf-pick small" role="status">{{ extrasOpen }}</span>
-                    <button class="btn btn--primary" type="button" :disabled="extrasOpen !== null" :aria-describedby="extrasOpen ? 'kf-rdks-hint' : undefined" @click="go(2)">Weiter: Warenkorb <Icon name="arrow-right" :size="20" /></button>
+                    <button class="btn btn--primary" type="button" :disabled="extrasOpen !== null" :aria-describedby="extrasOpen ? 'kf-rdks-hint' : undefined" @click="go(2)">{{ tx('komplettrad.weiter-warenkorb') }} <Icon name="arrow-right" :size="20" /></button>
                 </div>
             </section>
 
             <!-- 3 Warenkorb -->
             <section v-else class="kf-step" aria-labelledby="kf-basket-h">
-                <h2 id="kf-basket-h" class="h3 kf-step__title" tabindex="-1">Dein Komplettrad</h2>
+                <h2 id="kf-basket-h" class="h3 kf-step__title" tabindex="-1">{{ tx('komplettrad.dein-komplettrad') }}</h2>
                 <!-- In the basket by now: the way there, never a second set under one Summe. -->
                 <template v-if="chosen && held">
                     <p class="notice notice--ok kf-panel" role="status" data-held>
                         <Icon name="check" :size="20" />
-                        <span>Dieses Komplettrad liegt in deinem Warenkorb.</span>
+                        <span>{{ tx('komplettrad.dieses-komplettrad-liegt-in-deinem') }}</span>
                     </p>
                     <div class="kf-actions kf-actions--measure">
-                        <button class="btn btn--secondary kf-actions__left" type="button" @click="otherTyre">Anderen Reifen wählen</button>
-                        <Link href="/warenkorb" class="btn btn--primary">Zum Warenkorb <Icon name="arrow-right" :size="20" /></Link>
+                        <button class="btn btn--secondary kf-actions__left" type="button" @click="otherTyre">{{ tx('komplettrad.anderen-reifen-waehlen') }}</button>
+                        <Link href="/warenkorb" class="btn btn--primary">{{ tx('komplettrad.zum-warenkorb') }} <Icon name="arrow-right" :size="20" /></Link>
                     </div>
                 </template>
                 <template v-else-if="chosen && sum">
@@ -712,7 +779,7 @@ claimBottomEdge(() => true)
                          confirmation, its mail and its page keep them. -->
                     <div class="kf-sum">
                         <table class="kf-basket">
-                            <caption class="visually-hidden">Was in den Warenkorb kommt</caption>
+                            <caption class="visually-hidden">{{ tx('komplettrad.was-in-den-warenkorb-kommt') }}</caption>
                             <tbody>
                                 <tr v-for="line in sum.lines" :key="line.label">
                                     <th scope="row"><span class="kf-basket__cell"><span class="kf-basket__label">{{ line.label }}</span><span class="small quiet">{{ line.detail }}</span></span></th>
@@ -721,13 +788,13 @@ claimBottomEdge(() => true)
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th scope="row">Summe</th>
+                                    <th scope="row">{{ tx('komplettrad.summe') }}</th>
                                     <td>{{ formatMoney(sum.totalCents) }}</td>
                                 </tr>
                             </tfoot>
                         </table>
                         <p class="small quiet">{{ terms.note }}</p>
-                        <p v-if="sum.open" class="small quiet">Summe ohne Montage und Auswuchten.</p>
+                        <p v-if="sum.open" class="small quiet">{{ tx('komplettrad.summe-ohne-montage-und-auswuchten') }}</p>
                         <p v-if="rdksNote" class="small quiet">{{ rdksNote }}</p>
                     </div>
                     <p v-if="addError" class="notice notice--bad" role="alert">
@@ -736,11 +803,11 @@ claimBottomEdge(() => true)
                     </p>
                     <div class="kf-actions kf-actions--measure">
                         <!-- Shut while the add is on its way: its answer would bring this step back. -->
-                        <button class="btn btn--secondary kf-actions__left" type="button" :disabled="basket.processing" @click="go(1)">Zurück</button>
+                        <button class="btn btn--secondary kf-actions__left" type="button" :disabled="basket.processing" @click="go(1)">{{ tx('komplettrad.zurueck') }}</button>
                         <button class="btn btn--primary kf-add" type="button" :aria-busy="basket.processing ? 'true' : undefined" @click="addToBasket"><Icon name="cart" :size="20" /> {{ basket.processing ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button>
                     </div>
                 </template>
-                <p v-else class="kf-empty">Noch kein Reifen gewählt. <button class="link" type="button" @click="go(0)">Reifen wählen</button></p>
+                <p v-else class="kf-empty">{{ tx('komplettrad.noch-kein-reifen-gewaehlt') }} <button class="link" type="button" @click="go(0)">{{ tx('komplettrad.reifen-waehlen') }}</button></p>
             </section>
         </div>
     </section>
@@ -1094,16 +1161,13 @@ claimBottomEdge(() => true)
     margin: 0;
 }
 
-.kf-count:focus {
-    outline: none;
-}
-
 .kf-loading {
     margin: 0;
     color: var(--c-ink-2);
 }
 
-.kf-filters {
+.kf-filters,
+.kf-filters__groups {
     display: grid;
     gap: var(--sp-8);
 }
@@ -1130,19 +1194,6 @@ claimBottomEdge(() => true)
     min-width: 88px;
 }
 
-.kf-listhead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-12);
-}
-
-.kf-count {
-    margin: 0;
-    font-weight: 600;
-}
-
 .kf-sort {
     display: inline-flex;
     flex-wrap: wrap;
@@ -1156,15 +1207,73 @@ claimBottomEdge(() => true)
     max-width: 100%;
 }
 
-.kf-grid {
+/* The axles, one under the other; the focus lands here when the filters are cleared. */
+.kf-rows {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-    gap: var(--gutter);
+    gap: var(--sp-32);
+    min-width: 0;
 }
 
-@media (min-width: 600px) {
-    .kf-more {
-        align-self: flex-start;
+.kf-rows:focus {
+    outline: none;
+}
+
+/* What is chosen per axle, and what it comes to — the figures from the server, each on its own (Storefront 2.1 item 6). */
+.kf-sum {
+    display: grid;
+    gap: var(--sp-12);
+    padding: var(--sp-16);
+    border-radius: var(--r-control);
+    background: var(--c-band);
+}
+
+.kf-sum__rows {
+    display: grid;
+    gap: var(--sp-8);
+    margin: 0;
+}
+
+.kf-sum__row {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto;
+    gap: var(--sp-4) var(--sp-16);
+    align-items: baseline;
+}
+
+.kf-sum__row dt {
+    color: var(--c-ink-2);
+    font-size: var(--fs-small);
+    font-weight: 500;
+}
+
+.kf-sum__row dd {
+    margin: 0;
+    min-width: 0;
+}
+
+.kf-sum__price {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.kf-sum__total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sp-8) var(--sp-24);
+    margin: 0;
+    padding-top: var(--sp-12);
+    border-top: 1px solid var(--c-line);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 599px) {
+    .kf-sum__row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .kf-sum__row dt {
+        grid-column: 1 / -1;
     }
 }
 
@@ -1300,7 +1409,7 @@ claimBottomEdge(() => true)
         align-self: flex-start;
     }
 
-    .kf-filters:not(.kf-filters--open) {
+    .kf-filters__groups:not(.kf-filters--open) {
         display: none;
     }
 }

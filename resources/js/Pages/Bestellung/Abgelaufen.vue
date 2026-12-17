@@ -10,6 +10,10 @@ import { Head, useForm } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_BESTELLUNG from '../../../texts/shop/bestellung.json'
+
+const tx = useShopText(TEXTS_BESTELLUNG)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<{ number: string }>()
@@ -24,31 +28,31 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Link abgelaufen" />
+    <Head :title="tx('bestellung.link-abgelaufen')" />
 
     <section class="section--tight">
         <div class="container">
             <div class="ablauf">
-                <h1 class="h1">Dieser Link ist abgelaufen</h1>
-                <p class="ablauf__lead">Ein Link zu deiner Bestellung gilt zwölf Monate – den neuen schicken wir dir an die Adresse, an die die Bestätigung ging.</p>
+                <h1 class="h1">{{ tx('bestellung.dieser-link-ist-abgelaufen') }}</h1>
+                <p class="ablauf__lead">{{ tx('bestellung.ein-link-zu-deiner-bestellung') }}</p>
 
                 <p v-if="sent" class="ablauf__lead" role="status">
-                    Wenn Bestellnummer und Adresse zusammengehören, ist ein neuer Link an {{ form.email }} unterwegs. Er gilt zwölf Monate.
+                    {{ tx('bestellung.wenn-bestellnummer-und-adresse-zusammeng', { email: form.email }) }}
                 </p>
 
                 <form v-else class="ablauf__form" novalidate @submit.prevent="submit">
                     <div class="form-field">
-                        <label class="form-field__label" for="ablauf-nummer">Bestellnummer</label>
+                        <label class="form-field__label" for="ablauf-nummer">{{ tx('bestellung.bestellnummer') }}</label>
                         <input id="ablauf-nummer" v-model="form.order_number" class="input" type="text" autocomplete="off" aria-describedby="ablauf-nummer-err" :aria-invalid="form.errors.order_number ? 'true' : undefined">
                         <p id="ablauf-nummer-err" class="form-field__error">{{ form.errors.order_number ?? '' }}</p>
                     </div>
                     <div class="form-field">
-                        <label class="form-field__label" for="ablauf-mail">E-Mail-Adresse der Bestellung</label>
+                        <label class="form-field__label" for="ablauf-mail">{{ tx('bestellung.e-mail-adresse-der-bestellung') }}</label>
                         <input id="ablauf-mail" v-model="form.email" class="input" type="email" inputmode="email" autocomplete="email" aria-describedby="ablauf-mail-err" :aria-invalid="form.errors.email ? 'true' : undefined">
                         <p id="ablauf-mail-err" class="form-field__error">{{ form.errors.email ?? '' }}</p>
                     </div>
                     <div>
-                        <button class="btn btn--primary" type="submit" :disabled="form.processing" :aria-busy="form.processing ? 'true' : undefined">Neuen Link schicken</button>
+                        <button class="btn btn--primary" type="submit" :disabled="form.processing" :aria-busy="form.processing ? 'true' : undefined">{{ tx('bestellung.neuen-link-schicken') }}</button>
                     </div>
                 </form>
             </div>

@@ -163,6 +163,13 @@ export interface PreviewVerdict {
     sourcePage: number | null
 }
 
+/** „Ansehen“ (D-533): a Fassung in the five steps, to read only — the line above the steps and the Fassungen to switch to. */
+export interface GutachtenAnsicht {
+    banner: string
+    back: string
+    fassungen: { id: number; label: string; href: string }[]
+}
+
 export interface AdminGutachtenShowProps {
     /** What each card was opened on (EditStamp): a save against an older state is refused. */
     stamps: { document: string }

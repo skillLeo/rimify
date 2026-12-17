@@ -23,6 +23,10 @@ import { contactHref } from '../../lib/contact'
 import { formatNumber } from '../../lib/num'
 import type { CheckErgebnisProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_CHECK_SEITE from '../../../texts/shop/check-seite.json'
+
+const tx = useShopText(TEXTS_CHECK_SEITE)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<CheckErgebnisProps>()
@@ -132,7 +136,7 @@ const papersLine = computed<string | null>(() => {
 </script>
 
 <template>
-    <Head title="Ergebnis" />
+    <Head :title="tx('check-seite.ergebnis')" />
 
     <section class="section">
         <div class="wrap res">
@@ -147,15 +151,15 @@ const papersLine = computed<string | null>(() => {
             <div v-if="result" class="res__detail">
                 <dl class="res__facts">
                     <div v-if="result.vehicle">
-                        <dt>Fahrzeug</dt>
+                        <dt>{{ tx('check-seite.fahrzeug-2') }}</dt>
                         <dd>{{ result.vehicle }}</dd>
                     </div>
                     <div v-if="result.wheel">
-                        <dt>Felge</dt>
+                        <dt>{{ tx('check-seite.felge') }}</dt>
                         <dd>{{ result.wheel }}<template v-if="result.wheelLabel"> – {{ result.wheelLabel }}</template></dd>
                     </div>
                     <div v-if="result.tyre">
-                        <dt>Reifen</dt>
+                        <dt>{{ tx('check-seite.reifen') }}</dt>
                         <dd>{{ result.tyre.statusLabel }}</dd>
                     </div>
                     <div v-if="result.document">
@@ -163,17 +167,17 @@ const papersLine = computed<string | null>(() => {
                         <dd>
                             {{ result.document.label }}, Fassung {{ result.document.revision }}<template v-if="result.document.issuer"> ({{ result.document.issuer }})</template><template v-if="result.document.page">, Seite {{ result.document.page }}</template>
                             <!-- An example document carries its mark wherever it is shown (D-239). -->
-                            <template v-if="result.document.example"> · <span class="tag tag--unknown">Beispieldaten</span></template>
+                            <template v-if="result.document.example"> · <span class="tag tag--unknown">{{ tx('check-seite.beispieldaten') }}</span></template>
                             <!-- Every PDF the answer was shown with, the paper's own first (D-494): links on screen, named in print. -->
                             <ul v-if="result.document.files?.length" class="res__files" data-document-files>
                                 <li v-for="file in result.document.files" :key="file.url">
-                                    <a class="link" :href="file.url" target="_blank" rel="noopener">{{ file.label }}<template v-if="file.date"> vom {{ file.date }}</template> (PDF<template v-if="file.page">, Seite {{ file.page }}</template>)</a>
+                                    <a class="link" :href="file.url" target="_blank" rel="noopener">{{ file.label }}<template v-if="file.date"> vom {{ file.date }}</template> {{ tx('check-seite.pdf') }}<template v-if="file.page">, Seite {{ file.page }}</template>)</a>
                                 </li>
                             </ul>
                         </dd>
                     </div>
                     <div v-if="papersLine">
-                        <dt>Deine Angaben</dt>
+                        <dt>{{ tx('check-seite.deine-angaben') }}</dt>
                         <dd>{{ papersLine }}</dd>
                     </div>
                     <!-- What the answer assumed that our vehicle data does not hold: printed with where it came from,
@@ -189,10 +193,10 @@ const papersLine = computed<string | null>(() => {
                 <!-- Refused or unconfirmed tyres: the reason, its document and the whole sum (R-17). Granted ones are printed
                      without the minimum they meet since D-524 — only a check frozen with the customer's own figures says so. -->
                 <section v-if="result.tyre && (tyreSaid || result.tyre.stricterByPapers)" class="res__block" aria-labelledby="res-tyre-h">
-                    <h2 id="res-tyre-h" class="h4">Reifen</h2>
+                    <h2 id="res-tyre-h" class="h4">{{ tx('check-seite.reifen') }}</h2>
                     <p v-if="tyreSaid && result.tyre.summary" class="res__summary">{{ result.tyre.summary }}</p>
                     <p v-if="tyreSaid && result.tyre.basis" class="res__note">{{ result.tyre.basis }}</p>
-                    <p v-if="result.tyre.stricterByPapers" class="res__note">Deine Angaben aus den Fahrzeugpapieren haben die Antwort strenger gemacht.</p>
+                    <p v-if="result.tyre.stricterByPapers" class="res__note">{{ tx('check-seite.deine-angaben-aus-den-fahrzeugpapieren') }}</p>
                     <ol v-if="tyreSaid && result.tyre.lines.length" class="res__sum" aria-label="So haben wir gerechnet">
                         <li v-for="line in result.tyre.lines" :key="line">{{ line }}</li>
                     </ol>
@@ -220,24 +224,22 @@ const papersLine = computed<string | null>(() => {
 
             <div class="res__actions">
                 <Link :href="copy.primary.href" class="btn btn--primary">{{ copy.primary.label }}</Link>
-                <button v-if="result !== null" class="btn btn--secondary" type="button" @click="print">Drucken</button>
-                <Link v-if="result !== null" href="/rimify-check" class="btn btn--secondary">
-                    Neue Prüfung starten
-                </Link>
+                <button v-if="result !== null" class="btn btn--secondary" type="button" @click="print">{{ tx('check-seite.drucken') }}</button>
+                <Link v-if="result !== null" href="/rimify-check" class="btn btn--secondary">{{ ' ' + tx('check-seite.neue-pruefung-starten') + ' ' }}</Link>
             </div>
 
             <!-- Labels as labels, the values in full ink: the micro size is for legal text and captions (DIRECTION §3). -->
             <dl class="res__meta">
                 <div>
-                    <dt class="label">Ergebnis-Nummer</dt>
+                    <dt class="label">{{ tx('check-seite.ergebnis-nummer') }}</dt>
                     <dd class="data">{{ token }}</dd>
                 </div>
                 <div v-if="result?.issuedAt">
-                    <dt class="label">Geprüft am</dt>
+                    <dt class="label">{{ tx('check-seite.geprueft-am') }}</dt>
                     <dd class="data">{{ result.issuedAt }}</dd>
                 </div>
                 <div v-if="result?.keptUntil">
-                    <dt class="label">Link gültig bis</dt>
+                    <dt class="label">{{ tx('check-seite.link-gueltig-bis') }}</dt>
                     <dd class="data">{{ result.keptUntil }}</dd>
                 </div>
             </dl>

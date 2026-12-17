@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { ImageManifest } from '../../Components/Ui/Picture.vue'
-import type { KomplettradOptionsProp, KomplettradTyreProp, MischbereifungSetProp, ProduktConfig } from '../../types/pages'
+import type { KomplettradOptionsProp, KomplettradTyreProp, MischbereifungPairProp, ProduktConfig, StepRowProp, StepTyreProp } from '../../types/pages'
 import { formatMoney } from '../../lib/num'
-import { extrasAnswered, extrasHint, filterCards, flowSum, freeStandardColour, initialExtras, offerOf, priceBands, priceWith, setSummary, sortCards, type TyreCardView } from './komplettradFlow'
+import { chosenSet, extrasAnswered, extrasHint, flowSum, freeStandardColour, goesWith, initialExtras, offerOf, priceWith, setSummary, stepCard, type TyreCardView } from './komplettradFlow'
 
 /* The tyres a version offers as cards, the filters, the order and the sum (the Gutachten rework §9): only what the server sent is ever a card. */
 
@@ -29,32 +29,38 @@ function tyre(over: Partial<KomplettradTyreProp> = {}): KomplettradTyreProp {
     }
 }
 
-function set(over: Partial<MischbereifungSetProp> = {}): MischbereifungSetProp {
+/* A tyre of a row in the tyre step (D-532), at the server's figures for its axle's two. */
+function stepTyre(over: Partial<StepTyreProp> = {}): StepTyreProp {
     return {
-        key: '7-8',
-        frontTyreId: 7,
-        rearTyreId: 8,
+        id: 7,
         brandName: 'Bridgestone',
         name: 'Potenza',
-        rearBrandName: 'Bridgestone',
-        rearName: 'Potenza',
         season: 'sommer',
         seasonLabel: 'Sommerreifen',
-        frontTyrePrice: '140,00 €',
-        rearTyrePrice: '160,00 €',
-        tyreSetCents: 60_000,
-        tyreSet: '600,00 €',
-        frontFacts: 'Lastindex 88: bis 560 kg je Reifen',
-        rearFacts: 'Lastindex 92: bis 630 kg je Reifen',
-        frontLabel: '225/35 R19 88Y',
-        rearLabel: '255/30 R19 92Y',
-        perWheelFront: '950,00 €',
-        perWheelRear: '990,00 €',
-        forFourCents: 388_000,
-        forFour: '3.880,00 €',
+        sizeLabel: '225/35 R19 88Y',
+        facts: 'Lastindex 88: bis 560 kg je Reifen',
+        count: 2,
+        tyrePrice: '140,00 €',
+        tyresCents: 28_000,
+        tyres: '280,00 €',
+        perWheel: '950,00 €',
+        wheelsCents: 190_000,
+        wheels: '1.900,00 €',
+        priceOpen: false,
+        prices: [{ colourId: 1, wheelsCents: 190_000, wheels: '1.900,00 €' }, { colourId: 2, wheelsCents: 192_000, wheels: '1.920,00 €' }],
+        label: null,
         isDemo: false,
+        match: 'sommer\u001fbridgestone\u001f',
+        answer: null,
         ...over,
     }
+}
+
+const rearTyre = (over: Partial<StepTyreProp> = {}): StepTyreProp =>
+    stepTyre({ id: 8, sizeLabel: '255/30 R19 92Y', facts: 'Lastindex 92: bis 630 kg je Reifen', tyrePrice: '160,00 €', tyresCents: 32_000, tyres: '320,00 €', perWheel: '990,00 €', wheelsCents: 198_000, wheels: '1.980,00 €', prices: [{ colourId: 1, wheelsCents: 198_000, wheels: '1.980,00 €' }, { colourId: 2, wheelsCents: 200_000, wheels: '2.000,00 €' }], ...over })
+
+function row(axle: StepRowProp['axle'], chosen: StepTyreProp | null, tyres: StepTyreProp[] = chosen ? [chosen] : []): StepRowProp {
+    return { axle, title: axle === 'vorne' ? 'Vorderachse' : axle === 'hinten' ? 'Hinterachse' : 'Vorder- und Hinterachse', size: null, answer: null, count: axle === 'alle' ? 4 : 2, tyres, chosen, total: tyres.length, offered: tyres.length, pages: 1 }
 }
 
 function config(over: Partial<ProduktConfig> = {}): ProduktConfig {
@@ -83,7 +89,10 @@ function config(over: Partial<ProduktConfig> = {}): ProduktConfig {
     } as ProduktConfig
 }
 
-const pairOf = (sets: MischbereifungSetProp[], over = {}) => ({ key: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', sameSize: false, minSentence: 'Vorne 88Y, hinten 92Y.', noSet: null, sets, ...over })
+const pairOf = (over: Partial<MischbereifungPairProp> = {}): MischbereifungPairProp => ({ key: '1', slug: '225-35R19_255-30R19', number: 1, front: '225/35 R19', rear: '255/30 R19', sameSize: false, minSentence: 'Vorne 88Y, hinten 92Y.', noSet: null, tyres: { front: 1, rear: 1 }, from: { forFourCents: 388_000, forFour: '3.880,00 €' }, ...over })
+const pairsConfig = (pair: MischbereifungPairProp): ProduktConfig => config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pair], perAxle: 2 } })
+/* The set of a combination as the tyre step makes it, the two rows chosen. */
+const setOf = (front: StepTyreProp, rear: StepTyreProp, pair: MischbereifungPairProp = pairOf()): TyreCardView => chosenSet([row('vorne', front), row('hinten', rear)], offerOf(pairsConfig(pair), {}).pairs[0]!, {})!
 const photo = (name: string): ImageManifest => ({ name, base: `/x/${name}`, width: 1, height: 1, widths: [1], placeholder: '', fallback: 'jpg' })
 
 function card(over: Partial<TyreCardView> = {}): TyreCardView {
@@ -106,28 +115,29 @@ describe('what a version offers', () => {
         expect(offer.same.map((c) => c.photos.map((p) => p.name))).toEqual([['eins'], []])
     })
 
-    it('shows a set per axle: both sizes, the combined price, a tyre’s price per axle', () => {
-        const offer = offerOf(config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([set()])], perAxle: 2 } }), {})
+    it('makes one set of the two axles’ tyres: both sizes, the two added up in whole cents, a tyre’s price per axle (D-532)', () => {
+        const offer = offerOf(pairsConfig(pairOf()), {})
+        const both = setOf(stepTyre(), rearTyre())
 
         expect(offer.listed).toBe(true)
         expect(offer.same).toEqual([])
-        expect(offer.pairs[0]!.cards[0]).toMatchObject({ mode: 'mixed', frontTyreId: 7, rearTyreId: 8, set: '600,00 €', unit: 'für 2 vorne und 2 hinten', each: 'vorne 140,00 €, hinten 160,00 € je Reifen' })
-        expect(offer.pairs[0]!.cards[0]!.sides.map((s) => [s.axle, s.size])).toEqual([['vorne', '225/35 R19 88Y'], ['hinten', '255/30 R19 92Y']])
+        expect(offer.pairs[0]).toMatchObject({ slug: '225-35R19_255-30R19', hasSet: true, from: { forFour: '3.880,00 €' } })
+        expect(both).toMatchObject({ mode: 'mixed', frontTyreId: 7, rearTyreId: 8, setCents: 60_000, set: formatMoney(60_000), forFourCents: 388_000, unit: 'für 2 vorne und 2 hinten', each: 'vorne 140,00 €, hinten 160,00 € je Reifen' })
+        expect(both.sides.map((s) => [s.axle, s.size, s.tyre?.pair])).toEqual([['vorne', '225/35 R19 88Y', '280,00 €'], ['hinten', '255/30 R19 92Y', '320,00 €']])
+        // Each colour's figure is the two axles' in that colour.
+        expect(both.prices.map((p) => [p.colourId, p.forFourCents])).toEqual([[1, 388_000], [2, 392_000]])
     })
 
     it('says one tyre on both axles once, where a combination names one size', () => {
-        const same = set({ rearTyreId: 7, rearLabel: '225/35 R19 88Y', rearTyrePrice: '140,00 €' })
-        const offer = offerOf(config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([same], { sameSize: true })], perAxle: 2 } }), {})
-        const only = offer.pairs[0]!.cards[0]!
+        const only = setOf(stepTyre(), stepTyre(), pairOf({ sameSize: true, rear: '225/35 R19' }))
 
         expect(only.sides.map((s) => s.axle)).toEqual(['vorne und hinten'])
         expect(only.each).toBe('140,00 € je Reifen')
+        expect(only.setCents).toBe(56_000)
     })
 
     it('names each axle’s tyre where two lines stand on them (D-336)', () => {
-        const two = set({ rearName: 'Turanza' })
-        const offer = offerOf(config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([two])], perAxle: 2 } }), {})
-        const only = offer.pairs[0]!.cards[0]!
+        const only = setOf(stepTyre(), rearTyre({ name: 'Turanza' }))
 
         expect(only.name).toBeNull()
         expect(only.sides.map((s) => s.line)).toEqual(['Potenza', 'Turanza'])
@@ -150,17 +160,18 @@ describe('what a version offers', () => {
 
     it('lets the pairs stand where four alike are refused (#20), and says what is missing where they have no tyre', () => {
         const staggered = { refusal: 'Vier gleiche gibt es nicht.', refusalCode: 'STAGGERED_LAYOUT' as const, minSentence: null, priceOpen: false, quantity: 4, tyres: [] }
-        const mix = (sets: MischbereifungSetProp[], noSet: string | null = null) => ({ refusal: null, refusalCode: null, perAxle: 2, rules: 'Ein Hersteller.', sourcePage: 3, priceOpen: false, pairs: [pairOf(sets, { noSet })] })
+        const mix = (pair: MischbereifungPairProp) => ({ refusal: null, refusalCode: null, perAxle: 2, rules: 'Ein Hersteller.', sourcePage: 3, priceOpen: false, pairs: [pair] })
+        const empty = pairOf({ noSet: 'Für die Hinterachse haben wir keinen Reifen.', tyres: { front: 3, rear: 0 }, from: null })
 
-        expect(offerOf(config({ komplettrad: staggered, mischbereifung: mix([set()]) }), {})).toMatchObject({ refusal: null, rules: 'Ein Hersteller.', listed: false })
-        expect(offerOf(config({ komplettrad: staggered, mischbereifung: mix([], 'Für die Hinterachse haben wir keinen Reifen.') }), {})).toMatchObject({ refusal: 'Für die Hinterachse haben wir keinen Reifen.', refusalCode: 'NO_TYRE_AVAILABLE' })
+        expect(offerOf(config({ komplettrad: staggered, mischbereifung: mix(pairOf()) }), {})).toMatchObject({ refusal: null, rules: 'Ein Hersteller.', listed: false })
+        expect(offerOf(config({ komplettrad: staggered, mischbereifung: mix(empty) }), {})).toMatchObject({ refusal: 'Für die Hinterachse haben wir keinen Reifen.', refusalCode: 'NO_TYRE_AVAILABLE' })
     })
 })
 
 describe('what the product page says of it', () => {
     it('names the lowest figure, per wheel, or the lowest 2 + 2 where only pairs stand', () => {
         const two = config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [tyre(), tyre({ id: 8, perWheel: '900,00 €', forFourCents: 360_000 })] } })
-        const pairs = config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([set(), set({ key: 'b', forFourCents: 300_000, forFour: '3.000,00 €' })])], perAxle: 2 } })
+        const pairs = config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf(), pairOf({ key: '2', slug: 'b', number: 2, from: { forFourCents: 300_000, forFour: '3.000,00 €' } }), pairOf({ key: '3', slug: 'c', number: 3, tyres: { front: 0, rear: 2 }, from: null })], perAxle: 2 } })
 
         expect(setSummary(two)).toMatchObject({ ready: true, from: '900,00 €', fromUnit: 'pro Rad' })
         expect(setSummary(pairs)).toMatchObject({ ready: true, from: '3.000,00 €', fromUnit: 'für 2 + 2' })
@@ -186,51 +197,34 @@ describe('what the product page may promise of the price', () => {
     })
 })
 
-describe('filters and the order', () => {
-    const cards = [
-        card({ key: 'a', brands: ['Continental'], season: 'sommer', setCents: 40_000 }),
-        card({ key: 'b', brands: ['Bridgestone'], season: 'winter', setCents: 60_000 }),
-        card({ key: 'c', brands: ['Continental'], season: 'winter', setCents: 80_000 }),
-        card({ key: 'd', brands: ['Apollo', 'Bridgestone'], season: 'sommer', setCents: 90_000 }),
-    ]
-    const none = { seasons: [], brands: [], band: '' }
+// The client's lists, Storefront 2.1 item 4 (D-532): a tyre per axle, never every front with every rear.
+describe('a tyre per axle', () => {
+    it('makes a card of a row’s tyre at the server’s figures for its axle, never more than its two', () => {
+        const front = stepCard(stepTyre(), { axle: 'vorne' }, { 7: [] })
 
-    it('narrows by season and by brand, and a set of two makers counts for each', () => {
-        expect(filterCards(cards, { ...none, seasons: ['winter'] }, []).map((c) => c.key)).toEqual(['b', 'c'])
-        expect(filterCards(cards, { ...none, brands: ['Bridgestone'] }, []).map((c) => c.key)).toEqual(['b', 'd'])
-        expect(filterCards(cards, { ...none, seasons: ['sommer'], brands: ['Continental'] }, []).map((c) => c.key)).toEqual(['a'])
+        expect(front).toMatchObject({ key: 'vorne:7', mode: 'mixed', frontTyreId: 7, set: '280,00 €', each: '140,00 € je Reifen', unit: 'für 2 Reifen', forFourCents: 190_000 })
+        expect(stepCard(stepTyre({ count: 4 }), { axle: 'alle' }, {})).toMatchObject({ key: 'alle:7', mode: 'same', unit: 'für 4 Reifen' })
     })
 
-    it('narrows by a price range on the tyres’ own price', () => {
-        const bands = priceBands(cards)
-        const middle = bands.find((b) => b.from !== null && b.to !== null)!
+    it('greys out a rear tyre the server’s key sets apart from the front one, and names the difference', () => {
+        const front = stepTyre()
 
-        expect(filterCards(cards, { ...none, band: middle.value }, bands).every((c) => c.setCents > middle.from! && c.setCents <= middle.to!)).toBe(true)
-        expect(filterCards(cards, { ...none, band: 'gibt-es-nicht' }, bands)).toHaveLength(4)
+        expect(goesWith(null, rearTyre({ match: null }))).toEqual({ ok: true, reason: null })
+        expect(goesWith(front, rearTyre())).toEqual({ ok: true, reason: null })
+        expect(goesWith(front, rearTyre({ season: 'winter', match: 'winter\u001fbridgestone\u001f' })).reason).toBe('Andere Saison als vorne')
+        expect(goesWith(front, rearTyre({ brandName: 'Continental', match: 'sommer\u001fcontinental\u001f' })).reason).toBe('Anderer Hersteller als vorne')
+        expect(goesWith(front, rearTyre({ name: 'Turanza', match: 'sommer\u001fbridgestone\u001fturanza' })).reason).toBe('Anderes Profil als vorne')
+        // A tyre the server keys with nothing goes with nothing — its maker or profile unknown, never assumed alike.
+        expect(goesWith(stepTyre({ match: null }), rearTyre({ match: null })).ok).toBe(false)
     })
 
-    it('sorts by price, either way, and by brand', () => {
-        expect(sortCards(cards, 'preis-auf').map((c) => c.key)).toEqual(['a', 'b', 'c', 'd'])
-        expect(sortCards(cards, 'preis-ab').map((c) => c.key)).toEqual(['d', 'c', 'b', 'a'])
-        expect(sortCards(cards, 'marke').map((c) => c.brands[0])).toEqual(['Apollo', 'Bridgestone', 'Continental', 'Continental'])
-        // The list it was given stays as it was.
-        expect(cards[0]!.key).toBe('a')
-    })
+    it('has no set until every axle has its tyre, and none of two that do not go together', () => {
+        const pair = offerOf(pairsConfig(pairOf()), {}).pairs[0]!
 
-    it('offers price ranges only where they say something, and never one nothing falls in', () => {
-        expect(priceBands(cards.slice(0, 3))).toEqual([])
-        expect(priceBands(cards.map((c) => ({ ...c, setCents: 50_000 })))).toEqual([])
-
-        const bands = priceBands(cards)
-
-        expect(bands.length).toBeGreaterThan(1)
-
-        for (const band of bands) {
-            expect(filterCards(cards, { ...none, band: band.value }, bands).length).toBeGreaterThan(0)
-        }
-
-        // Every tyre falls in exactly one.
-        expect(bands.map((band) => filterCards(cards, { ...none, band: band.value }, bands).length).reduce((a, b) => a + b, 0)).toBe(cards.length)
+        expect(chosenSet([], pair, {})).toBeNull()
+        expect(chosenSet([row('vorne', stepTyre()), row('hinten', null, [rearTyre()])], pair, {})).toBeNull()
+        expect(chosenSet([row('vorne', stepTyre()), row('hinten', rearTyre({ brandName: 'Continental', match: 'sommer\u001fcontinental\u001f' }))], pair, {})).toBeNull()
+        expect(chosenSet([row('alle', stepTyre({ count: 4 }))], null, {})).toMatchObject({ key: 'alle:7', mode: 'same', rearTyreId: null })
     })
 })
 
@@ -238,16 +232,14 @@ describe('filters and the order', () => {
 // of their own, at the server's figures — the page never multiplies. Four alike stay one line.
 describe('each axle on its own', () => {
     const mounting = { each: '25,00 €', total: '100,00 €' }
-    const twoLines = set({
-        brandName: 'Laufwerk', name: 'sommer 2', rearBrandName: 'Laufwerk', rearName: 'Sommer S5',
-        frontLabel: '225/35 R18 90W', rearLabel: '255/35 R18 94Y',
-        frontTyrePrice: '123,00 €', rearTyrePrice: '149,00 €', frontTyreSet: '246,00 €', rearTyreSet: '298,00 €', tyreSet: '544,00 €', tyreSetCents: 54_400,
-    })
-    const cardOf = (one: MischbereifungSetProp, over: Partial<ProduktConfig> = {}) =>
-        offerOf(config({ ...over, komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([one])], perAxle: 2 } }), {}).pairs[0]!.cards[0]!
+    const laufwerk = { brandName: 'Laufwerk', match: 'sommer\u001flaufwerk\u001f' }
+    const twoLines = setOf(
+        stepTyre({ ...laufwerk, name: 'sommer 2', sizeLabel: '225/35 R18 90W', tyrePrice: '123,00 €', tyresCents: 24_600, tyres: '246,00 €' }),
+        rearTyre({ ...laufwerk, name: 'Sommer S5', sizeLabel: '255/35 R18 94Y', tyrePrice: '149,00 €', tyresCents: 29_800, tyres: '298,00 €' }),
+    )
 
     it('says the tyres of each axle on a line of their own, with the tyre, its size, its price and the two’s', () => {
-        const sum = flowSum(config(), cardOf(twoLines), mounting, null, null, null)
+        const sum = flowSum(config(), twoLines, mounting, null, null, null)
 
         expect(sum.lines.map((l) => [l.label, l.detail, l.price]).slice(0, 4)).toEqual([
             ['4 Felgen', '8,5J × 19 · ET 45 · 5 × 112 · 66,5 mm', '3.200,00 €'],
@@ -256,18 +248,17 @@ describe('each axle on its own', () => {
             ['Montage und Auswuchten', '4 Räder, je 25,00 €', '100,00 €'],
         ])
         // The sum stays the set's own figure: the lines only say it per axle.
-        expect(sum.totalCents).toBe(twoLines.forFourCents)
+        expect(sum.totalCents).toBe(388_000)
     })
 
     it('splits two sizes of one tyre as well, and keeps one line where one tyre stands on all four wheels', () => {
-        const sizes = flowSum(config(), cardOf(set({ frontTyreSet: '280,00 €', rearTyreSet: '320,00 €' })), mounting, null, null, null)
+        const sizes = flowSum(config(), setOf(stepTyre(), rearTyre()), mounting, null, null, null)
 
         expect(sizes.lines.filter((l) => l.label.includes('Reifen')).map((l) => [l.label, l.price])).toEqual([['2 Reifen vorne', '280,00 €'], ['2 Reifen hinten', '320,00 €']])
 
-        const same = set({ rearTyreId: 7, rearLabel: '225/35 R19 88Y', rearTyrePrice: '140,00 €', frontTyreSet: '280,00 €', rearTyreSet: '280,00 €', tyreSet: '560,00 €' })
-        const alike = flowSum(config(), offerOf(config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([same], { sameSize: true })], perAxle: 2 } }), {}).pairs[0]!.cards[0]!, mounting, null, null, null)
+        const alike = flowSum(config(), setOf(stepTyre(), stepTyre(), pairOf({ sameSize: true, rear: '225/35 R19' })), mounting, null, null, null)
 
-        expect(alike.lines.filter((l) => l.label.includes('Reifen')).map((l) => [l.label, l.price])).toEqual([['4 Reifen Bridgestone Potenza', '560,00 €']])
+        expect(alike.lines.filter((l) => l.label.includes('Reifen')).map((l) => [l.label, l.price])).toEqual([['4 Reifen Bridgestone Potenza', formatMoney(56_000)]])
     })
 
     it('says the rims of each axle on a line of their own where the set has two versions', () => {
@@ -275,14 +266,14 @@ describe('each axle on its own', () => {
             { axle: 'vorne' as const, size: '8,5J × 18 ET 35', each: '229,00 €', total: '458,00 €' },
             { axle: 'hinten' as const, size: '9,5J × 18 ET 40', each: '269,00 €', total: '538,00 €' },
         ]
-        const sum = flowSum(config({ rearId: 12, setRims: rims }), cardOf(twoLines), mounting, null, null, null)
+        const sum = flowSum(config({ rearId: 12, setRims: rims }), twoLines, mounting, null, null, null)
 
         expect(sum.lines.map((l) => [l.label, l.detail, l.price]).slice(0, 2)).toEqual([
             ['2 Felgen vorne', '8,5J × 18 ET 35 · 2 × 229,00 €', '458,00 €'],
             ['2 Felgen hinten', '9,5J × 18 ET 40 · 2 × 269,00 €', '538,00 €'],
         ])
         // One version on all four: one line, as before.
-        expect(flowSum(config(), cardOf(twoLines), mounting, null, null, null).lines[0]!.label).toBe('4 Felgen')
+        expect(flowSum(config(), twoLines, mounting, null, null, null).lines[0]!.label).toBe('4 Felgen')
     })
 
     it('keeps four alike as one line', () => {

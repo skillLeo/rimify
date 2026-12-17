@@ -87,11 +87,14 @@ final class CombinationCensus
                 'listed' => $mixed->listed,
                 'sourcePage' => $mixed->sourcePage,
                 'pairs' => array_map(static fn (MixedPair $pair): string => 'Nr. '.$pair->pairing->number.': '.$pair->front->labelDe().' | '.$pair->rear->labelDe(), $mixed->pairs),
-                'sets' => array_map(static fn (MixedPair $pair): array => [
+                // Each axle's tyres, as the customer chooses them since D-532, and whether a front and a rear go together at all.
+                'achsen' => array_map(static fn (MixedPair $pair): array => [
                     'pair' => 'Nr. '.$pair->pairing->number,
                     'minimum' => $minimum($pair->frontMinimum).' | '.$minimum($pair->rearMinimum),
                     'missing' => $pair->missing,
-                    'sets' => array_map(static fn (array $set): string => $tyre($set['front']).' | '.$tyre($set['rear']), $pair->sets),
+                    'vorne' => array_map($tyre, $pair->fronts),
+                    'hinten' => array_map($tyre, $pair->rears),
+                    'satz' => $pair->hasSet(),
                 ], $mixed->pairs),
             ],
         ];

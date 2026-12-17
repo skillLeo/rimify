@@ -21,6 +21,10 @@ import Icon from '../Ui/Icon.vue'
 import { resolveHref, useMenus, useShared } from '../../composables/useShared'
 import { formatNumber } from '../../lib/num'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 const shared = useShared()
 const menus = useMenus()
 
@@ -48,7 +52,7 @@ const mega = computed(() => shared.value.mega)
                     <NavigationMenuContent class="mega">
                         <div class="container mega__grid">
                             <div class="mega__col">
-                                <p class="label">Nach Marke</p>
+                                <p class="label">{{ tx('kopf.nach-marke') }}</p>
                                 <ul>
                                     <li v-for="brand in mega.brands" :key="brand.href">
                                         <NavigationMenuLink as-child>
@@ -58,7 +62,7 @@ const mega = computed(() => shared.value.mega)
                                 </ul>
                             </div>
                             <div class="mega__col">
-                                <p class="label">Nach Größe</p>
+                                <p class="label">{{ tx('kopf.nach-groesse') }}</p>
                                 <ul>
                                     <li v-for="size in mega.sizes" :key="size.href">
                                         <NavigationMenuLink as-child>
@@ -71,7 +75,7 @@ const mega = computed(() => shared.value.mega)
                                 </ul>
                             </div>
                             <div class="mega__col">
-                                <p class="label">Günstigste Modelle</p>
+                                <p class="label">{{ tx('kopf.guenstigste-modelle') }}</p>
                                 <ul>
                                     <li v-for="wheel in mega.popular" :key="wheel.href">
                                         <NavigationMenuLink as-child>
@@ -83,7 +87,7 @@ const mega = computed(() => shared.value.mega)
                                     </li>
                                 </ul>
                                 <NavigationMenuLink as-child>
-                                    <Link href="/felgen" class="mega__all" prefetch>Alle Felgen ansehen <Icon name="arrow-right" :size="16" /></Link>
+                                    <Link href="/felgen" class="mega__all" prefetch>{{ tx('kopf.alle-felgen-ansehen') }} <Icon name="arrow-right" :size="16" /></Link>
                                 </NavigationMenuLink>
                             </div>
                         </div>

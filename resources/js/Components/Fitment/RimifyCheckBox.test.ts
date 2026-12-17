@@ -103,9 +103,21 @@ describe('RimifyCheckBox', () => {
         for (const other of ['Braucht eine Abnahme.', 'Nur als Test', '225/255 comb', 'Abnahme durch einen Prüfer', 'Eintragung in die Fahrzeugpapiere']) {
             expect(wrapper.text()).not.toContain(other)
         }
-        expect(wrapper.find('[data-tyre-bound]').text()).toBe('Je nach Reifen kommen Auflagen dazu – sie stehen weiter unten.')
+        expect(wrapper.find('[data-tyre-bound]').text()).toBe('Für einige Reifengrößen gelten Auflagen – siehe unten.')
+        expect(wrapper.find('[data-tyre-bound] a').attributes('href')).toBe('#auflagen')
         // The colour of the rim's own codes, the admin's green — not the combination's red.
         expect(wrapper.find('[data-rimify-check]').classes()).toContain('rcheck-panel--ok')
+    })
+
+    it('says the tyre line in the admin’s words, „siehe unten“ still the link to them (D-536)', () => {
+        const groups = { conditionGroups: BMW_GROUPS as never, detail: { sections: [], fasteners: [] } as never }
+        const own = box(verdict({ status: 'CONDITIONAL', wheelHint: 'green', ...groups }), { texts: { ...TEXTS, 'reifen.hinweis': 'Manche Reifengrößen bringen Auflagen mit – siehe unten.' } })
+        const plain = box(verdict({ status: 'CONDITIONAL', wheelHint: 'green', ...groups }), { texts: { ...TEXTS, 'reifen.hinweis': 'Manche Reifengrößen bringen Auflagen mit.' } })
+
+        expect(own.find('[data-tyre-bound]').text()).toBe('Manche Reifengrößen bringen Auflagen mit – siehe unten.')
+        expect(own.find('[data-tyre-bound] a').text()).toBe('siehe unten')
+        expect(plain.find('[data-tyre-bound]').text()).toBe('Manche Reifengrößen bringen Auflagen mit.')
+        expect(plain.find('[data-tyre-bound] a').exists()).toBe(false)
     })
 
     it('says the Abnahme where the wheel itself needs it, whatever the tyres', () => {

@@ -35,6 +35,10 @@ import { railResizing } from '../composables/admin/railResizing'
 import { isNavigationVisit, provideMobileShell } from '../composables/mobile/useMobileShell'
 import { stripSheetState } from '../composables/mobile/useSheetHistory'
 
+import { useShopText } from '../composables/useShopText'
+import TEXTS_KOPF from '../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 const admin = useAdmin()
 const page = usePage()
 
@@ -456,7 +460,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <a class="adm-skip" href="#inhalt">Zum Inhalt springen</a>
+    <a class="adm-skip" href="#inhalt">{{ tx('kopf.zum-inhalt-springen') }}</a>
 
     <!-- One custom property drives the rail's width (--rail-w); the stored width is in the first frame. -->
     <div
@@ -478,7 +482,7 @@ onBeforeUnmount(() => {
             <!-- Only for the shop closed or a queue dead for an hour; everything else is the rail's quiet line. -->
             <AdminHealthBanner />
             <!-- Stripe in Testmodus (Block G): said on every page, so a test order is never read as money. -->
-            <p v-if="admin.paymentsTestMode" class="adm-testmode" role="note">Testmodus – es wird kein Geld abgebucht.</p>
+            <p v-if="admin.paymentsTestMode" class="adm-testmode" role="note">{{ tx('kopf.testmodus-es-wird-kein') }}</p>
 
             <main id="inhalt" class="adm-page" tabindex="-1">
                 <slot />

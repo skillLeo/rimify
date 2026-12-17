@@ -1,0 +1,65 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<!-- The home page's alternation (#32, D-115): the pale blue band under the header, the results on white, a band to close. -->
+<section data-v-4e196ddc="" class="plp__top">
+  <div data-v-4e196ddc="" class="container">
+    <nav data-v-4e196ddc="" class="plp__crumbs t-small" aria-label="Brotkrumen"><a data-v-4e196ddc="" href="/">Startseite</a><span data-v-4e196ddc="" aria-hidden="true">/</span><span data-v-4e196ddc="" aria-current="page">Felgen</span></nav>
+    <div data-v-4e196ddc="" class="plp__head">
+      <h1 data-v-4e196ddc="" class="t-h1" tabindex="-1">Felgen für BMW 3er</h1><!-- With a filter set, what it narrowed from stands beside what it left: „0 von 44 Felgen“ (EIGENE-FUNDE 128). -->
+      <p data-v-4e196ddc="" class="plp__count">
+        <!-- The spaces stand inside the mustaches: a leading space in a <template> branch is dropped by the
+                             compiler, and „2Felgen“ is what a reader then saw (Human QA, TT.MM.). --><strong data-v-4e196ddc="" class="tabular">0</strong> Felgen mit gültigem Gutachten für dieses Fahrzeug
+</p><!-- The acceptance set is sold with the test payment (rimify:demo --abnahme): the product page's own words. -->
+      <!-- Seeded demonstration rows are on this page: it says so, once (OVERHAUL.md §2), beside the header's badge. -->
+      <!--v-if-->
+</div>
+    <!-- The chosen car lacks what the answers wait for: asked by name the moment it is chosen, answered
+                 in place — never a list of „Keine Freigabe hinterlegt“ with no way on (EF-01, §1.1). Once answered,
+                 or read from the name, what every answer below rests on stays said, one click from changing (G-01). -->
+    <!--v-if-->
+    <!-- The tyres wait for the car's papers (D-286): said once, for every wheel below, with the way on. -->
+    <!--v-if-->
+    <!-- No vehicle: honest about what the page is, and one step away from the real answer. -->
+    <!--v-if-->
+    <!--v-if-->
+</div>
+</section>
+<section data-v-4e196ddc="" class="plp__body">
+  <div data-v-4e196ddc="" class="container">
+    <!-- Below 1200px: one sticky bar that opens the filters. -->
+    <!--v-if-->
+    <div data-v-4e196ddc="" class="plp__layout">
+      <!--v-if-->
+      <div data-v-4e196ddc="" class="plp__results">
+        <!-- The tiles' names are third-level headings; this is the second level they stand under, on every
+                         width — on a phone „Filter“ is a button, not a heading (finding 112). -->
+        <h2 data-v-4e196ddc="" class="visually-hidden">Ergebnisse</h2><!-- The same card as the homepage (home-overhaul.md §1): one CTA, one checkbox. -->
+        <!-- Never an empty grid: the gap is named and two ways forward are offered. -->
+        <div data-v-4e196ddc="" class="state"><span data-v-f5e8f75d="" data-v-4e196ddc="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><path d="M12 7.8h.01"></path></svg></span>
+          <p data-v-4e196ddc="" class="state__title">Für dieses Fahrzeug haben wir noch keine freigegebenen Felgen.</p>
+          <p data-v-4e196ddc="" class="t-body">RIMIFY zeigt ausschließlich Felgen, für die ein gültiges Gutachten vorliegt.
+            <!--v-if-->
+</p><!-- F2's real endpoint, never the old contact form, which sent nothing (ACCURACY D5). -->
+          <div data-v-9e37b445="" data-v-4e196ddc="" class="vnotify">
+            <form data-v-9e37b445="" class="vnotify__form">
+              <p data-v-9e37b445="" class="t-body">Sag uns deine E-Mail-Adresse – wir melden uns, sobald ein Gutachten dein Fahrzeug nennt.</p><label data-v-9e37b445="" class="field-label vnotify__label" for="v-0-mail">E-Mail-Adresse</label>
+              <div data-v-9e37b445="" class="vnotify__row"><input data-v-9e37b445="" id="v-0-mail" class="field vnotify__input" type="email" inputmode="email" autocomplete="email" enterkeyhint="send" required="" aria-describedby="v-0-error"><button data-v-9e37b445="" class="btn btn--primary vnotify__send" type="submit">Benachrichtigen, sobald verfügbar</button></div>
+              <p data-v-9e37b445="" id="v-0-error" class="field-error" aria-live="polite"></p>
+              <p data-v-9e37b445="" class="t-small quiet">Du bekommst zuerst eine Bestätigungsmail. Abmelden geht jederzeit mit einem Klick.</p>
+</form>
+</div>
+          <div data-v-4e196ddc="" class="cluster">
+            <!--v-if--><a data-v-4e196ddc="" href="/felgen-suchen" class="btn btn--secondary">Anderes Fahrzeug wählen</a>
+</div>
+</div>
+        <!--v-if-->
+</div>
+</div>
+</div>
+</section>
+<!-- The way on from the end of the list, and the band that closes the page above the footer. Nothing to close without a list. -->
+<!--v-if-->
+<!-- The filter sheet: the same panel as the sidebar, with the live count on its button. -->
+<!--v-if-->"
+`;

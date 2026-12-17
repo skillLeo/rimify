@@ -29,6 +29,10 @@ import { useShared } from '../composables/useShared'
 import { useShopFeedback } from '../composables/useShopFeedback'
 import { useRemoveVehicle, useVehicleChangeHref } from '../lib/vehicleChange'
 
+import { useShopText } from '../composables/useShopText'
+import TEXTS_KOPF from '../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 withDefaults(defineProps<{ title?: string }>(), { title: undefined })
 
 const shared = useShared()
@@ -77,7 +81,7 @@ onBeforeUnmount(() => stopNavigate?.())
          (sticky elements, anchor margins) must add nothing. Decided by the server-side header
          mode, so the SSR frame and the client agree (R-08). -->
     <div class="shell" :class="{ 'shell--vbar': vehicle !== null && (shared.headerMode === 'WHITE_BOX' || shared.headerMode === 'BLUE_BAR') }">
-        <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+        <a class="skip-link" href="#inhalt">{{ tx('kopf.zum-inhalt-springen') }}</a>
 
         <CanonicalLink />
         <PageDescription />
@@ -99,13 +103,13 @@ onBeforeUnmount(() => stopNavigate?.())
         <SiteFooter />
 
         <!-- The vehicle on a phone: a sheet with the three things one does with it. -->
-        <Dialog v-if="vehicle" v-model:open="vehicleSheet" variant="sheet" title="Dein Fahrzeug">
+        <Dialog v-if="vehicle" v-model:open="vehicleSheet" variant="sheet" :title="tx('kopf.dein-fahrzeug-2')">
             <p class="h4">{{ vehicle.label }}</p>
             <p class="small muted num">{{ vehicle.approval ?? `${vehicle.buildWindow} · ${vehicle.keyNumbers}` }}</p>
             <div class="shell__vehicle-actions">
-                <Link href="/felgen" class="btn btn--primary btn--block" prefetch>Passende Felgen anzeigen</Link>
-                <Link :href="changeHref" class="btn btn--secondary btn--block">Fahrzeug ändern</Link>
-                <button class="btn btn--ghost btn--block" type="button" @click="removeVehicle">Fahrzeug entfernen</button>
+                <Link href="/felgen" class="btn btn--primary btn--block" prefetch>{{ tx('kopf.passende-felgen-anzeigen') }}</Link>
+                <Link :href="changeHref" class="btn btn--secondary btn--block">{{ tx('kopf.fahrzeug-aendern') }}</Link>
+                <button class="btn btn--ghost btn--block" type="button" @click="removeVehicle">{{ tx('kopf.fahrzeug-entfernen') }}</button>
             </div>
         </Dialog>
 

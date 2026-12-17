@@ -26,6 +26,10 @@ import { isIconName, type IconName } from '../../icons'
 import { useMenus, useShared } from '../../composables/useShared'
 import { formatNumber } from '../../lib/num'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 /*
  * DropdownMenuRoot renders no element of its own, so an attribute passed to this component has
  * nothing to land on and Vue drops it silently. `<MainMenu class="until-lg" />` therefore did
@@ -167,8 +171,7 @@ const cartCount = computed(() => shared.value.cartCount)
                         <div v-if="felgenOpen" class="mainmenu__sub">
                             <!-- First: a long list's rounded edge reads as its end, and this is the way out of choosing. -->
                             <DropdownMenuItem as-child>
-                                <Link href="/felgen" class="menu__item mainmenu__row mainmenu__all" prefetch>
-                                    Alle Felgen ansehen
+                                <Link href="/felgen" class="menu__item mainmenu__row mainmenu__all" prefetch>{{ ' ' + tx('kopf.alle-felgen-ansehen') }}
                                     <Icon name="arrow-right" :size="16" />
                                 </Link>
                             </DropdownMenuItem>

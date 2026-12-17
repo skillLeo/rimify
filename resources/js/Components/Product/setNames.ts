@@ -1,5 +1,3 @@
-import type { MischbereifungSetProp } from '../../types/pages'
-
 /**
  * How a set per axle is named (D-336): one maker's one line on both axles is one name; where the document lets the axles
  * differ — two profile types of one maker under V19, or two makers where nothing asks one — each axle names its own tyre,
@@ -18,7 +16,15 @@ export interface SetNames {
 const same = (a: string | undefined, b: string | undefined): boolean =>
     (a ?? '').trim().toLocaleLowerCase('de-DE') === (b ?? '').trim().toLocaleLowerCase('de-DE')
 
-export function setNames(set: MischbereifungSetProp): SetNames {
+/** Each axle's tyre by maker and line; the rear's left out where it is the front's. */
+export interface AxleTyres {
+    brandName: string
+    name: string
+    rearBrandName?: string
+    rearName?: string
+}
+
+export function setNames(set: AxleTyres): SetNames {
     const rearBrand = set.rearBrandName ?? set.brandName
     const rearLine = set.rearName ?? set.name
 

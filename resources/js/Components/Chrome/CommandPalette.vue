@@ -18,6 +18,10 @@ import { useShared } from '../../composables/useShared'
 import type { IconName } from '../../icons'
 import { useVehicleChangeHref, useVehicleChooseHref } from '../../lib/vehicleChange'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 interface Entry {
     id: string
     group: string
@@ -169,7 +173,7 @@ function useSuggestion(): void {
 </script>
 
 <template>
-    <Dialog v-model:open="shell.paletteOpen.value" title="Suche und Befehle" hide-title class="palette">
+    <Dialog v-model:open="shell.paletteOpen.value" :title="tx('kopf.suche-und-befehle')" hide-title class="palette">
         <div class="palette__field input-group">
             <span class="input-group__icon"><Icon name="search" :size="20" /></span>
             <input
@@ -183,7 +187,7 @@ function useSuggestion(): void {
                 aria-controls="palette-list"
                 :aria-expanded="entries.length > 0"
                 :aria-activedescendant="activeId"
-                placeholder="Felge, Marke, Größe oder Seite"
+                :placeholder="tx('kopf.felge-marke-groesse-oder-seite')"
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
@@ -216,18 +220,18 @@ function useSuggestion(): void {
                 </Link>
             </template>
 
-            <p v-if="search.loading.value && entries.length === 0" class="palette__empty">Suche läuft …</p>
+            <p v-if="search.loading.value && entries.length === 0" class="palette__empty">{{ tx('kopf.suche-laeuft') }}</p>
             <p v-else-if="query.trim() !== '' && search.result.value && search.result.value.total === 0" class="palette__empty">
-                Nichts gefunden für „{{ query.trim() }}“.
+                {{ tx('kopf.nichts-gefunden-fuer-suchbegriff', { suchbegriff: query.trim() }) }}
                 <button v-if="search.result.value.suggestion" class="link" type="button" @click="useSuggestion">
-                    Meintest du „{{ search.result.value.suggestion }}“?
+                    {{ tx('kopf.meintest-du-vorschlag', { vorschlag: search.result.value.suggestion }) }}
                 </button>
-                <template v-else>Versuch es mit einer Marke oder einer Größe, zum Beispiel „19 Zoll“ oder „8,5J“.</template>
+                <template v-else>{{ tx('kopf.versuch-es-mit-einer-marke') }}</template>
             </p>
-            <p v-if="search.failed.value" class="palette__empty">Die Suche ist gerade nicht erreichbar. Versuch es gleich noch einmal.</p>
+            <p v-if="search.failed.value" class="palette__empty">{{ tx('kopf.die-suche-ist-gerade-nicht') }}</p>
 
             <template v-if="query.trim() === '' && recent.length">
-                <p class="menu__label" role="presentation">Zuletzt gesucht</p>
+                <p class="menu__label" role="presentation">{{ tx('kopf.zuletzt-gesucht') }}</p>
                 <button v-for="term in recent" :key="term" class="menu__item palette__item" type="button" tabindex="-1" @click="query = term">
                     <Icon name="clock" :size="20" />
                     <span>{{ term }}</span>
@@ -236,7 +240,7 @@ function useSuggestion(): void {
         </div>
 
         <p class="palette__hints small quiet">
-            <Kbd :keys="['↑', '↓']" /> wählen <Kbd :keys="['↵']" /> öffnen <Kbd :keys="['Esc']" /> schließen
+            <Kbd :keys="['↑', '↓']" /> {{ tx('kopf.waehlen') }} <Kbd :keys="['↵']" /> {{ tx('kopf.oeffnen') }} <Kbd :keys="['Esc']" /> {{ tx('kopf.schliessen') }}
         </p>
     </Dialog>
 </template>

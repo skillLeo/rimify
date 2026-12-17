@@ -9,6 +9,10 @@
 
 import Icon from '../Ui/Icon.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_PRODUKT from '../../../texts/shop/produkt.json'
+
+const tx = useShopText(TEXTS_PRODUKT)
 defineProps<{
     /** `229,00 €` — one rim of the size on screen, or null before a size is known. */
     rimPrice?: string | null
@@ -27,11 +31,11 @@ const mode = defineModel<'felgen' | 'komplettrad'>({ default: 'felgen' })
 
 <template>
     <fieldset class="bmc">
-        <legend class="label bmc__legend">Was möchtest du bestellen?</legend>
+        <legend class="label bmc__legend">{{ tx('produkt.was-moechtest-du-bestellen') }}</legend>
         <div class="bmc__tiles">
             <label class="bmc-tile" :class="{ 'bmc-tile--on': mode === 'felgen' }">
                 <input v-model="mode" class="visually-hidden" type="radio" :name="name ?? 'pdp-mode'" value="felgen">
-                <span class="bmc-tile__name">Nur Felgen</span>
+                <span class="bmc-tile__name">{{ tx('produkt.nur-felgen') }}</span>
                 <span class="bmc-tile__sub">
                     Ohne Reifen
                     <span v-if="rimPrice" class="bmc-tile__price"><span class="num" translate="no">{{ rimPrice }}</span> {{ rimPriceUnit ?? 'pro Felge' }}</span>
@@ -40,7 +44,7 @@ const mode = defineModel<'felgen' | 'komplettrad'>({ default: 'felgen' })
             </label>
             <label class="bmc-tile" :class="{ 'bmc-tile--on': mode === 'komplettrad' }">
                 <input v-model="mode" class="visually-hidden" type="radio" :name="name ?? 'pdp-mode'" value="komplettrad">
-                <span class="bmc-tile__name">Kompletträder</span>
+                <span class="bmc-tile__name">{{ tx('produkt.komplettraeder') }}</span>
                 <span class="bmc-tile__sub">
                     Mit Reifen, fertig montiert
                     <span v-if="setFrom" class="bmc-tile__price">ab <span class="num" translate="no">{{ setFrom }}</span> {{ setFromUnit ?? 'pro Rad' }}</span>

@@ -43,6 +43,10 @@ import { useVehicleSearch, type VehicleSearchCar, type VehicleSearchGroup } from
 import type { LookupResult, VariantOption } from '../../types/pages'
 import type { ContactProp } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_FAHRZEUG from '../../../texts/shop/fahrzeug.json'
+
+const tx = useShopText(TEXTS_FAHRZEUG)
 const props = withDefaults(
     defineProps<{
         makes: { make: string; models: number }[]
@@ -675,7 +679,7 @@ function onTsn(event: Event): void {
             :aria-labelledby="tabs ? tabId('nummern') : 'vsel-keys-title'"
             :data-state="tabs ? (route === 'nummern' ? 'active' : 'inactive') : undefined"
         >
-            <component :is="`h${headingLevel}`" id="vsel-keys-title" class="t-h3 vsel__title" :class="{ 'visually-hidden': tabs }">Mit Schlüsselnummern</component>
+            <component :is="`h${headingLevel}`" id="vsel-keys-title" class="t-h3 vsel__title" :class="{ 'visually-hidden': tabs }">{{ tx('fahrzeug.mit-schluesselnummern') }}</component>
 
             <!-- No vehicle dataset yet (KeyNumberSearch): one sentence, and Marke & Modell beside it is the way that works. -->
             <p v-if="keysClosed" class="vsel__closed">{{ keysClosed }}</p>
@@ -683,7 +687,7 @@ function onTsn(event: Event): void {
             <form v-else @submit.prevent="submitKeys">
                 <div class="vsel__keys">
                     <div>
-                        <label class="field-label" :for="`hsn-${basePath}`">HSN</label>
+                        <label class="field-label" :for="`hsn-${basePath}`">{{ tx('fahrzeug.hsn') }}</label>
                         <input
                             :id="`hsn-${basePath}`"
                             class="field field--key"
@@ -700,7 +704,7 @@ function onTsn(event: Event): void {
                     </div>
 
                     <div>
-                        <label class="field-label" :for="`tsn-${basePath}`">TSN</label>
+                        <label class="field-label" :for="`tsn-${basePath}`">{{ tx('fahrzeug.tsn') }}</label>
                         <input
                             :id="`tsn-${basePath}`"
                             ref="tsnField"
@@ -747,7 +751,7 @@ function onTsn(event: Event): void {
                  differs between the candidates and nothing that does not. -->
             <div v-if="lookup?.status === 'ambiguous' && lookup.distinction" class="vsel__chooser">
                 <p class="t-h3 vsel__chooser-title">
-                    Zu dieser Schlüsselnummer gibt es mehrere Varianten.
+                    {{ tx('fahrzeug.zu-dieser-schluesselnummer-gibt-es') }}
                 </p>
 
                 <p v-if="lookup.distinction.indistinguishable" class="quiet vsel__chooser-note">
@@ -771,11 +775,11 @@ function onTsn(event: Event): void {
                                 :key="attribute"
                                 class="vsel__candidate-value"
                             >{{ lookup.distinction.labels[attribute] }}: {{ row.values[attribute] }}</span>
-                            <span v-if="row.vsn" class="vsel__candidate-value">VSN {{ row.vsn }}</span>
+                            <span v-if="row.vsn" class="vsel__candidate-value">{{ tx('fahrzeug.vsn-vsn', { vsn: row.vsn }) }}</span>
                         </span>
-                        <span v-if="row.number" class="data vsel__number">Datensatz-Nr. {{ row.number }}</span>
+                        <span v-if="row.number" class="data vsel__number">{{ tx('fahrzeug.datensatz-nr-nummer', { nummer: row.number }) }}</span>
                     </span>
-                    <span class="btn btn--secondary btn--sm vsel__candidate-cta">Das ist meins</span>
+                    <span class="btn btn--secondary btn--sm vsel__candidate-cta">{{ tx('fahrzeug.das-ist-meins') }}</span>
                 </button>
             </div>
 
@@ -783,18 +787,16 @@ function onTsn(event: Event): void {
             <div v-else-if="lookup?.status === 'not_found'" class="vsel__miss">
                 <p class="vsel__miss-title">
                     <Icon name="warning" :size="20" />
-                    Zu dieser Kombination haben wir die Daten für dieses Fahrzeug noch nicht hinterlegt.
+                    {{ tx('fahrzeug.zu-dieser-kombination-haben-wir') }}
                 </p>
                 <div class="vsel__miss-actions">
                     <button class="btn btn--secondary btn--sm" type="button" @click="helpOpen = true">
-                        Schlüsselnummern prüfen
+                        {{ tx('fahrzeug.schluesselnummern-pruefen') }}
                     </button>
-                    <Link :href="restartHref" class="btn btn--secondary btn--sm">
-                        Stattdessen Marke wählen
-                    </Link>
-                    <Link :href="missHref" class="btn btn--quiet btn--sm">Bei uns nachfragen</Link>
+                    <Link :href="restartHref" class="btn btn--secondary btn--sm">{{ ' ' + tx('fahrzeug.stattdessen-marke-waehlen') + ' ' }}</Link>
+                    <Link :href="missHref" class="btn btn--quiet btn--sm">{{ tx('fahrzeug.bei-uns-nachfragen') }}</Link>
                 </div>
-                <p class="field-help vsel__miss-note">Deine HSN und TSN stehen dann schon im Betreff.</p>
+                <p class="field-help vsel__miss-note">{{ tx('fahrzeug.deine-hsn-und-tsn-stehen') }}</p>
             </div>
 
             <div v-if="helpOpen" class="vsel__doc">
@@ -815,7 +817,7 @@ function onTsn(event: Event): void {
                         :aria-pressed="doc === 'alt'"
                         @click="doc = 'alt'"
                     >
-                        Alter Fahrzeugschein
+                        {{ tx('fahrzeug.alter-fahrzeugschein') }}
                     </button>
                 </div>
 
@@ -823,7 +825,7 @@ function onTsn(event: Event): void {
             </div>
         </section>
 
-        <div v-if="!tabs" class="vsel__divider" aria-hidden="true"><span>oder</span></div>
+        <div v-if="!tabs" class="vsel__divider" aria-hidden="true"><span>{{ tx('fahrzeug.oder') }}</span></div>
 
         <!-- As tabs, the scan is a route of its own; on a page it stands under the key numbers it fills. -->
         <section
@@ -854,7 +856,7 @@ function onTsn(event: Event): void {
                 <component :is="`h${headingLevel}`" id="vsel-drill-title" class="t-h3 vsel__title">{{ stepLabel }}</component>
             </div>
 
-            <label class="visually-hidden" :for="`vsel-q-${basePath}`">Fahrzeug suchen – Marke, Modell, Typ, Name oder HSN und TSN</label>
+            <label class="visually-hidden" :for="`vsel-q-${basePath}`">{{ tx('fahrzeug.fahrzeug-suchen-marke-modell') }}</label>
             <div class="vsel__search">
                 <Icon name="search" :size="20" />
                 <input
@@ -882,12 +884,10 @@ function onTsn(event: Event): void {
                     <span class="vsel__main">
                         <span class="vsel__label">
                             {{ row.label }}
-                            <span v-if="row.blocked" class="tag tag--unknown vsel__flag">
-                                Daten unvollständig
-                            </span>
+                            <span v-if="row.blocked" class="tag tag--unknown vsel__flag">{{ ' ' + tx('fahrzeug.daten-unvollstaendig') + ' ' }}</span>
                         </span>
                         <span v-if="row.sub" class="data vsel__sub">{{ row.sub }}</span>
-                        <span v-if="row.number" class="data vsel__number">Datensatz-Nr. {{ row.number }}</span>
+                        <span v-if="row.number" class="data vsel__number">{{ tx('fahrzeug.datensatz-nr-nummer', { nummer: row.number }) }}</span>
                     </span>
                     <span v-if="row.note" class="data vsel__note">{{ row.note }}</span>
                 </button>
@@ -895,10 +895,10 @@ function onTsn(event: Event): void {
                 <!-- The search over the list (D-531): how many, then the cars under where they stand — or the places. -->
                 <div v-if="asksServer" class="vsel__found" aria-live="polite">
                     <p v-if="remote.failed.value" class="quiet vsel__found-line">
-                        Die Suche lässt sich gerade nicht laden. Wähl die Marke aus der Liste oder nutze die Schlüsselnummern.
+                        {{ tx('fahrzeug.die-suche-laesst-sich-gerade') }}
                     </p>
                     <p v-else-if="foundLine" class="t-small quiet vsel__found-line">{{ foundLine }}</p>
-                    <p v-else-if="remote.loading.value" class="t-small quiet vsel__found-line">Suche läuft …</p>
+                    <p v-else-if="remote.loading.value" class="t-small quiet vsel__found-line">{{ tx('fahrzeug.suche-laeuft') }}</p>
 
                     <template v-for="block in foundBlocks" :key="block.key">
                         <p v-if="block.title" class="label vsel__found-head">{{ block.title }}</p>
@@ -914,12 +914,10 @@ function onTsn(event: Event): void {
                             <span class="vsel__main">
                                 <span class="vsel__label">
                                     {{ row.label }}
-                                    <span v-if="row.blocked" class="tag tag--unknown vsel__flag">
-                                        Daten unvollständig
-                                    </span>
+                                    <span v-if="row.blocked" class="tag tag--unknown vsel__flag">{{ ' ' + tx('fahrzeug.daten-unvollstaendig') + ' ' }}</span>
                                 </span>
                                 <span v-if="row.sub" class="data vsel__sub">{{ row.sub }}</span>
-                                <span v-if="row.number" class="data vsel__number">Datensatz-Nr. {{ row.number }}</span>
+                                <span v-if="row.number" class="data vsel__number">{{ tx('fahrzeug.datensatz-nr-nummer', { nummer: row.number }) }}</span>
                             </span>
                             <span v-if="row.note" class="data vsel__note">{{ row.note }}</span>
                         </button>
@@ -927,13 +925,13 @@ function onTsn(event: Event): void {
                 </div>
 
                 <p v-if="nothingFound" class="quiet vsel__empty">
-                    Kein Treffer. Prüfe die Schreibweise oder nutze die Schlüsselnummern.
+                    {{ tx('fahrzeug.kein-treffer-pruefe-die-schreibweise') }}
                 </p>
                 <!-- Nothing typed and still nothing: no car is in the shop yet (an emptied test environment) — said as
                      that, never as a miss the visitor caused, and with the one way on that works. -->
                 <p v-else-if="rows.length === 0 && query.trim() === ''" class="quiet vsel__empty">
-                    Hier ist noch kein Fahrzeug hinterlegt.
-                    <Link :href="emptyHref">Schreib uns, welches Auto du fährst</Link>.
+                    {{ tx('fahrzeug.hier-ist-noch-kein-fahrzeug') }}
+                    <Link :href="emptyHref">{{ tx('fahrzeug.schreib-uns-welches-auto-du') }}</Link>.
                 </p>
             </div>
         </section>

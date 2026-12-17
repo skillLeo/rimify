@@ -32,6 +32,10 @@ import { formatMoney } from '../../lib/num'
 import { COMPARE_CAP_TEXT, useCompare, type CompareEntry } from '../../stores/compare'
 import { compareKeyOf, type ProductCardProp, type VehicleProp, type VerdictStatus } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_LISTE from '../../../texts/shop/liste.json'
+
+const tx = useShopText(TEXTS_LISTE)
 const terms = usePriceTerms()
 
 const props = withDefaults(
@@ -315,10 +319,10 @@ function onCompareLabelClick(event: MouseEvent): void {
             <span v-else-if="sizesPlain" class="tile__sizes num" translate="no">{{ sizesPlain }}<span v-if="versionsText" class="tile__versions" translate="yes"><span class="tile__versions-sep"> · </span>{{ versionsText }}</span></span>
         </span>
 
-        <p v-if="card.fitment?.onlyAsSet" class="tile__set" data-only-set>Nur als Kompletträder: vorne und hinten verschieden</p>
+        <p v-if="card.fitment?.onlyAsSet" class="tile__set" data-only-set>{{ tx('liste.nur-als-komplettraeder-vorne-und') }}</p>
         <!-- The set is the only thing on sale here: its price, never one rim's. -->
-        <p v-if="card.fitment?.setPrice" class="tile__price"><template v-if="card.fitment.setPriceFrom">ab </template><ValueText :text="card.fitment.setPrice" whole /> <small>für 4 Felgen</small></p>
-        <p v-else class="tile__price">ab <ValueText :text="perWheel" whole /> <small>pro Felge</small></p>
+        <p v-if="card.fitment?.setPrice" class="tile__price"><template v-if="card.fitment.setPriceFrom">ab </template><ValueText :text="card.fitment.setPrice" whole /> <small>{{ tx('liste.fuer-4-felgen') }}</small></p>
+        <p v-else class="tile__price">ab <ValueText :text="perWheel" whole /> <small>{{ tx('liste.pro-felge') }}</small></p>
         <span class="tile__legal">{{ terms.note }}</span>
 
         <template v-if="verdict && verdict.conditions.length">
@@ -332,11 +336,11 @@ function onCompareLabelClick(event: MouseEvent): void {
         <p v-if="verdict && verdict.notesOnly" class="tile__vary">Mit Hinweisen aus dem Gutachten – auf der Produktseite.</p>
         <p v-if="verdict && verdict.tyresOpen" class="tile__vary" data-tyres="open">{{ verdict.tyresOpen }}</p>
 
-        <span v-if="!card.inStock" class="stock stock--out">Nicht verfügbar</span>
+        <span v-if="!card.inStock" class="stock stock--out">{{ tx('liste.nicht-verfuegbar') }}</span>
 
         <div class="tile__actions">
-            <Link v-if="enquiryHref" :href="enquiryHref" class="tile__enquiry btn btn--primary btn--sm" :aria-label="`${fullName}: Anfrage zur Verfügbarkeit`">Anfrage</Link>
-            <Link v-else :href="href" class="tile__cta btn btn--primary btn--sm" :aria-label="`${fullName}: Details ansehen`" prefetch>Details ansehen</Link>
+            <Link v-if="enquiryHref" :href="enquiryHref" class="tile__enquiry btn btn--primary btn--sm" :aria-label="`${fullName}: Anfrage zur Verfügbarkeit`">{{ tx('liste.anfrage') }}</Link>
+            <Link v-else :href="href" class="tile__cta btn btn--primary btn--sm" :aria-label="`${fullName}: Details ansehen`" prefetch>{{ tx('liste.details-ansehen') }}</Link>
 
             <label v-if="compare" class="tile__compare" :class="{ 'tile__compare--full': capped }" @click="onCompareLabelClick">
                 <input
@@ -349,8 +353,7 @@ function onCompareLabelClick(event: MouseEvent): void {
                     :aria-label="`${fullName} vergleichen`"
                     @change="onCompareChange"
                 >
-                Vergleichen
-            </label>
+                {{ tx('liste.vergleichen') + ' ' }}</label>
         </div>
     </article>
 </template>

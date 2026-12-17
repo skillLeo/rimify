@@ -12,6 +12,10 @@
 
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = withDefaults(defineProps<{ param: string; block?: boolean }>(), { block: false })
 
 const COPIED = 'Link kopiert.'
@@ -91,7 +95,7 @@ onBeforeUnmount(() => {
     <!-- One button and what it did (the look review of 29.10.2026): the address itself is the address bar's. -->
     <div class="share">
         <button :id="`${uid}-share`" class="btn btn--secondary share__button" :class="{ 'btn--block': block }" type="button" :data-href="href" :aria-busy="busy ? 'true' : undefined" @click="copy">
-            Link zu dieser Berechnung kopieren
+            {{ tx('startseite.link-zu-dieser-berechnung-kopieren') }}
         </button>
         <p class="small quiet share__status" role="status" aria-live="polite">{{ status }}</p>
     </div>

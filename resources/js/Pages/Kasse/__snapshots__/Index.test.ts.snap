@@ -1,0 +1,90 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-60da9d62="" class="section-dense">
+  <div data-v-60da9d62="" class="wrap">
+    <h1 data-v-60da9d62="" class="t-h1">Kasse</h1>
+    <!--v-if-->
+    <!-- The stepper mirrors the one step on screen. -->
+    <ol data-v-60da9d62="" class="steps ko__steps" aria-label="Fortschritt">
+      <li data-v-60da9d62="" class="steps__item steps__item--on" aria-current="step"><span data-v-60da9d62="" class="steps__num">1</span> Adresse</li>
+      <li data-v-60da9d62="" class="steps__item"><span data-v-60da9d62="" class="steps__num">2</span> Optionen &amp; Versand</li>
+      <li data-v-60da9d62="" class="steps__item"><span data-v-60da9d62="" class="steps__num">3</span> Zahlung</li>
+</ol>
+    <div data-v-60da9d62="" class="ko">
+      <!-- Summary: first on a phone and folded; beside the form from 1200px. -->
+      <aside data-v-60da9d62="" class="card ko__sum" aria-labelledby="ko-sum-title"><button data-v-60da9d62="" class="ko__sum-toggle" type="button" aria-expanded="false" aria-controls="ko-sum-body"><span data-v-60da9d62="">Bestellung ansehen</span><span data-v-60da9d62="" class="ko__sum-total tabular">796,00 €</span><span data-v-60da9d62="" class="ko__chev"><span data-v-f5e8f75d="" data-v-60da9d62="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="m6 9.5 6 6 6-6"></path></svg></span></span></button>
+        <div data-v-60da9d62="" id="ko-sum-body" class="ko__sum-body">
+          <!-- On the payment step the goods stand above the button (§312j); the aside keeps the sums only. -->
+          <h2 data-v-60da9d62="" id="ko-sum-title" class="t-h3 ko__sum-title">Deine Bestellung</h2><!-- The car the order is for, named where it is placed (D-526: without „Geprüft“ — the Kasse repeats no answer). -->
+          <!--v-if-->
+          <ul data-v-60da9d62="" class="ko__lines">
+            <li data-v-60da9d62="" class="ko__line">
+              <div data-v-60da9d62="" class="ko__line-top"><span data-v-60da9d62="" class="ko__line-name"><span data-v-60da9d62="" class="tabular">4 ×</span> MOTEC MCR4 Ultimate</span><span data-v-60da9d62="" class="ko__line-price tabular">796,00 €</span></div>
+              <p data-v-60da9d62="" class="ko__line-sub">Light Grey D5 · <span data-v-60da9d62="" class="data">8,5J × 19 · ET 45</span></p>
+              <p data-v-60da9d62="" class="ko__line-flag"><span data-v-60da9d62="" class="tag tag--unknown">Beispielsortiment</span></p>
+              <!-- No verdict, label or Auflage of the Gutachten on any step (D-526, the client's lists: Storefront 2.1
+                                         items 7, 9, 11): the customer read them before the add; the order's confirmation, its mail and its page
+                                         keep them. A line that may not be ordered stops the order above the button, in the server's words. -->
+              <!-- A Komplettrad repeats its components here: the last reading before paying. -->
+              <!--v-if-->
+</li><!-- The sensors, as the server priced them (§5.4): printed, never computed here. -->
+            <!--v-if-->
+</ul>
+          <dl data-v-60da9d62="" class="sum">
+            <div data-v-60da9d62="" class="sum__row">
+              <dt data-v-60da9d62="">Zwischensumme</dt>
+              <dd data-v-60da9d62="" class="tabular">796,00 €</dd>
+</div>
+            <div data-v-60da9d62="" class="sum__row">
+              <dt data-v-60da9d62="">Versand</dt>
+              <dd data-v-60da9d62="" class="tabular">wird noch festgelegt</dd>
+</div>
+            <div data-v-60da9d62="" class="sum__row sum__row--total">
+              <dt data-v-60da9d62="">Summe ohne Versand</dt>
+              <dd data-v-60da9d62="" class="tabular">796,00 €</dd>
+</div>
+          </dl>
+          <p data-v-60da9d62="" class="price-legal">inkl. 127,09 € MwSt. · Versandkosten werden noch festgelegt</p>
+</div>
+</aside>
+      <form data-v-60da9d62="" class="ko__form" novalidate="">
+        <!-- Step 1 · Adresse -->
+        <h2 data-v-60da9d62="" class="t-h2 ko__step-title" tabindex="-1" data-step-title="">Adresse</h2><!-- The asterisk explained once, before the first field that carries it. -->
+        <p data-v-60da9d62="" class="field-help"><span data-v-60da9d62="" class="field-label__req">*</span> Pflichtfeld</p>
+        <fieldset data-v-60da9d62="" class="ko__group">
+          <legend data-v-60da9d62="" class="t-h3">Kontakt</legend>
+          <div data-v-60da9d62="" class="ko__grid">
+            <div data-v-60da9d62="" class="ko__half"><label data-v-60da9d62="" class="field-label" for="ko-mail"> E-Mail <span data-v-60da9d62="" class="field-label__req">*</span></label><input data-v-60da9d62="" id="ko-mail" data-key="email" class="field" type="email" inputmode="email" autocomplete="email" aria-describedby="ko-mail-help ko-mail-err">
+              <p data-v-60da9d62="" id="ko-mail-help" class="field-help">An diese Adresse schicken wir dir die Bestellbestätigung.</p><span data-v-60da9d62="" id="ko-mail-err" class="field-error"></span>
+</div>
+            <div data-v-60da9d62="" class="ko__half"><label data-v-60da9d62="" class="field-label" for="ko-tel">Telefon</label><input data-v-60da9d62="" id="ko-tel" class="field" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="ko-tel-err"><span data-v-60da9d62="" id="ko-tel-err" class="field-error"></span></div>
+</div>
+</fieldset>
+        <fieldset data-v-60da9d62="" class="ko__group">
+          <legend data-v-60da9d62="" class="t-h3">Lieferadresse</legend>
+          <div data-v-60da9d62="" class="ko__grid">
+            <div data-v-60da9d62="" class="ko__wide"><label data-v-60da9d62="" class="field-label" for="ko-name"> Vor- und Nachname <span data-v-60da9d62="" class="field-label__req">*</span></label><input data-v-60da9d62="" id="ko-name" data-key="name" class="field" autocomplete="shipping name" aria-describedby="ko-name-err"><span data-v-60da9d62="" id="ko-name-err" class="field-error"></span></div>
+            <div data-v-60da9d62="" class="ko__street"><label data-v-60da9d62="" class="field-label" for="ko-street"> Straße <span data-v-60da9d62="" class="field-label__req">*</span></label><input data-v-60da9d62="" id="ko-street" data-key="street" class="field" autocomplete="shipping address-line1" aria-describedby="ko-street-err"><span data-v-60da9d62="" id="ko-street-err" class="field-error"></span></div>
+            <div data-v-60da9d62="" class="ko__nr"><label data-v-60da9d62="" class="field-label" for="ko-nr"> Hausnummer <span data-v-60da9d62="" class="field-label__req">*</span></label><input data-v-60da9d62="" id="ko-nr" data-key="houseNumber" class="field" inputmode="numeric" autocomplete="off" aria-describedby="ko-nr-err"><button data-v-60da9d62="" class="ko__letters" type="button">Buchstaben eingeben, z.&nbsp;B. 12a</button><span data-v-60da9d62="" id="ko-nr-err" class="field-error"></span></div>
+            <div data-v-60da9d62="" class="ko__zip"><label data-v-60da9d62="" class="field-label" for="ko-zip"> PLZ <span data-v-60da9d62="" class="field-label__req">*</span></label><input data-v-60da9d62="" id="ko-zip" data-key="zip" class="field tabular" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="shipping postal-code" aria-describedby="ko-zip-err"><span data-v-60da9d62="" id="ko-zip-err" class="field-error"></span></div>
+            <div data-v-60da9d62="" class="ko__city"><label data-v-60da9d62="" class="field-label" for="ko-city"> Ort <span data-v-60da9d62="" class="field-label__req">*</span></label><input data-v-60da9d62="" id="ko-city" data-key="city" class="field" autocomplete="shipping address-level2" aria-describedby="ko-city-err">
+              <!--v-if--><span data-v-60da9d62="" id="ko-city-err" class="field-error"></span>
+</div>
+            <div data-v-60da9d62="" class="ko__wide"><span data-v-60da9d62="" class="field-label">Land</span>
+              <p data-v-60da9d62="" class="ko__static">Deutschland</p>
+</div>
+</div>
+</fieldset>
+        <fieldset data-v-60da9d62="" class="ko__group">
+          <legend data-v-60da9d62="" class="t-h3">Rechnungsadresse</legend><label data-v-60da9d62="" class="ko__check"><input data-v-60da9d62="" type="checkbox"><span data-v-60da9d62="">Andere Rechnungsadresse</span></label>
+          <!--v-if-->
+</fieldset>
+        <!-- „Zurück“ first, the way on after it, as on „Optionen & Versand“ (D-490, D-499): the first step's way back is the
+                                 Warenkorb. On a phone the way on stays on top. -->
+        <div data-v-60da9d62="" class="ko__actions"><a data-v-60da9d62="" href="/warenkorb" class="btn btn--secondary btn--lg">Zurück</a><button data-v-60da9d62="" class="btn btn--primary btn--lg" type="submit">Weiter zu Optionen &amp; Versand</button></div>
+</form>
+</div>
+</div>
+</section>"
+`;

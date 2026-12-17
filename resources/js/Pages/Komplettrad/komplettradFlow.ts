@@ -9,10 +9,9 @@ import { setNames } from '../../Components/Product/setNames'
 import { formatMoney } from '../../lib/num'
 import type { ConditionGroupsView } from '../../types/rimify'
 import type { BasketWeightOption } from '../../types/rimify'
-import type { KomplettradOptionsProp, KomplettradTyreProp, MischbereifungPairProp, MischbereifungSetProp, ProduktConfig, TyreClass, TyreLabelProp } from '../../types/pages'
+import type { KomplettradOptionsProp, KomplettradTyreProp, MischbereifungPairProp, ProduktConfig, StepRowProp, StepTyreProp, TyreClass, TyreLabelProp } from '../../types/pages'
 
 export type TyreMode = 'same' | 'mixed'
-export type PriceBand = { value: string; label: string; from: number | null; to: number | null }
 export type TyreSort = 'preis-auf' | 'preis-ab' | 'marke'
 export type Rdks = 'ja' | 'nein' | null
 
@@ -64,10 +63,14 @@ export interface TyreCardView {
     photos: ImageManifest[]
     answer: ConditionGroupsView | null
     isDemo: boolean
+    /** A tyre of a combination's axle: what it must share with the other axle's (MixedPair::matchKey, D-532). */
+    match?: string | null
 }
 
 export interface PairView {
     key: string
+    /** The combination in the tyre step's address (D-532). */
+    slug: string
     number: number
     front: string
     rear: string
@@ -76,7 +79,10 @@ export interface PairView {
     minSentence: string | null
     noSet: string | null
     answer: ConditionGroupsView | null
-    cards: TyreCardView[]
+    /** A front and a rear that go together exist: the customer can choose a tyre per axle. */
+    hasSet: boolean
+    /** The cheapest set, two of each complete, with the free colour. */
+    from: { forFourCents: number; forFour: string } | null
 }
 
 export interface FlowOffer {
@@ -150,48 +156,10 @@ function tyreCard(tyre: KomplettradTyreProp, photos: Record<string, ImageManifes
     }
 }
 
-function setCard(set: MischbereifungSetProp, pair: MischbereifungPairProp, photos: Record<string, ImageManifest[]>): TyreCardView {
-    const names = setNames(set)
-    const one = set.frontTyreId === set.rearTyreId
-    const rearBrand = set.rearBrandName ?? set.brandName
-    const rearName = set.rearName ?? set.name
-    const sameSize = set.frontLabel === set.rearLabel
-    const axleTyre = (name: string, each: string | undefined, pair: string | undefined): CardSide['tyre'] =>
-        each === undefined || pair === undefined ? null : { name, each, pair }
-    const sides: CardSide[] = sameSize && one
-        ? [{ axle: 'vorne und hinten', line: null, size: set.frontLabel, facts: set.frontFacts ?? '', eu: euFrom(set.frontEu, `${set.brandName} ${set.name} · ${oneSize(set.frontLabel)}`) }]
-        : [
-              { axle: 'vorne', line: names.front, size: set.frontLabel, facts: set.frontFacts ?? '', eu: euFrom(set.frontEu, `${set.brandName} ${set.name} · ${oneSize(set.frontLabel)}`), tyre: axleTyre(`${set.brandName} ${set.name}`.trim(), set.frontTyrePrice, set.frontTyreSet) },
-              { axle: 'hinten', line: names.rear, size: set.rearLabel, facts: set.rearFacts ?? '', eu: euFrom(one ? set.frontEu : set.rearEu, `${rearBrand} ${rearName} · ${oneSize(set.rearLabel)}`), tyre: axleTyre(`${rearBrand} ${rearName}`.trim(), set.rearTyrePrice, set.rearTyreSet) },
-          ]
-
-    return {
-        key: `${pair.key}:${set.key}`,
-        mode: 'mixed',
-        frontTyreId: set.frontTyreId,
-        rearTyreId: set.rearTyreId,
-        brands: names.brands,
-        name: names.line,
-        season: set.season ?? '',
-        seasonLabel: set.seasonLabel,
-        sides,
-        setCents: set.tyreSetCents ?? 0,
-        set: set.tyreSet ?? '',
-        each: set.frontTyrePrice === set.rearTyrePrice ? `${set.frontTyrePrice} je Reifen` : `vorne ${set.frontTyrePrice}, hinten ${set.rearTyrePrice} je Reifen`,
-        unit: 'für 2 vorne und 2 hinten',
-        perWheel: null,
-        forFourCents: set.forFourCents,
-        forFour: set.forFour,
-        prices: (set.prices ?? []).map((p) => ({ colourId: p.colourId, forFourCents: p.forFourCents, forFour: p.forFour })),
-        photos: photos[String(set.frontTyreId)] ?? [],
-        answer: pair.answer ?? null,
-        isDemo: set.isDemo,
-    }
-}
-
-function pairView(pair: MischbereifungPairProp, photos: Record<string, ImageManifest[]>): PairView {
+function pairView(pair: MischbereifungPairProp): PairView {
     return {
         key: pair.key,
+        slug: pair.slug,
         number: pair.number,
         front: pair.front,
         rear: pair.rear,
@@ -199,7 +167,114 @@ function pairView(pair: MischbereifungPairProp, photos: Record<string, ImageMani
         minSentence: pair.minSentence,
         noSet: pair.noSet ?? null,
         answer: pair.answer ?? null,
-        cards: pair.sets.map((set) => setCard(set, pair, photos)),
+        // A set where the server found the cheapest one: no sentence why not, and a figure. Either missing, none.
+        hasSet: (pair.noSet ?? null) === null && (pair.from ?? null) !== null,
+        from: pair.from ?? null,
+    }
+}
+
+/** One tyre of a row of the tyre step as its tile shows it (D-532): `count` of it on its axle — two, or four alike. */
+export function stepCard(tyre: StepTyreProp, row: Pick<StepRowProp, 'axle'>, photos: Record<string, ImageManifest[]>): TyreCardView {
+    return {
+        key: `${row.axle}:${tyre.id}`,
+        mode: row.axle === 'alle' ? 'same' : 'mixed',
+        frontTyreId: tyre.id,
+        rearTyreId: null,
+        brands: [tyre.brandName],
+        name: tyre.name,
+        season: tyre.season,
+        seasonLabel: tyre.seasonLabel,
+        sides: [{ axle: null, line: null, size: tyre.sizeLabel, facts: tyre.facts, eu: euFrom(tyre.label, `${tyre.brandName} ${tyre.name} · ${oneSize(tyre.sizeLabel)}`) }],
+        setCents: tyre.tyresCents,
+        set: tyre.tyres,
+        each: `${tyre.tyrePrice} je Reifen`,
+        unit: `für ${tyre.count} Reifen`,
+        perWheel: tyre.perWheel,
+        forFourCents: tyre.wheelsCents,
+        forFour: tyre.wheels,
+        prices: tyre.prices.map((p) => ({ colourId: p.colourId, forFourCents: p.wheelsCents, forFour: p.wheels })),
+        photos: photos[String(tyre.id)] ?? [],
+        answer: tyre.answer ?? null,
+        isDemo: tyre.isDemo,
+        match: tyre.match,
+    }
+}
+
+/**
+ * Whether a rear tyre goes with the front one chosen (D-532), and if not, the difference in a few words: the season, or — where
+ * the document asks one on every tyre — the maker or the profile. The server's key decides; the words only name it.
+ */
+export function goesWith(front: StepTyreProp | null, rear: StepTyreProp): { ok: boolean; reason: string | null } {
+    if (front === null || (front.match !== null && front.match === rear.match)) {
+        return { ok: true, reason: null }
+    }
+
+    const fold = (value: string): string => value.trim().toLocaleLowerCase('de-DE')
+
+    if (fold(front.season) !== fold(rear.season)) {
+        return { ok: false, reason: 'Andere Saison als vorne' }
+    }
+
+    return { ok: false, reason: fold(front.brandName) !== fold(rear.brandName) ? 'Anderer Hersteller als vorne' : fold(front.name) !== fold(rear.name) ? 'Anderes Profil als vorne' : 'Passt nicht zum Reifen vorne' }
+}
+
+/**
+ * The set chosen as one card for the next steps and the basket: four alike, or each axle's two together (D-532) — the server's
+ * figures added in whole cents, each axle's on a line of its own (D-527). Null until every row has its tyre.
+ */
+export function chosenSet(rows: StepRowProp[], pair: PairView | null, photos: Record<string, ImageManifest[]>): TyreCardView | null {
+    if (rows.length === 0 || rows.some((row) => row.chosen === null)) {
+        return null
+    }
+
+    if (rows.length === 1) {
+        return stepCard(rows[0]!.chosen!, rows[0]!, photos)
+    }
+
+    const front = rows.find((row) => row.axle === 'vorne')?.chosen ?? null
+    const rear = rows.find((row) => row.axle === 'hinten')?.chosen ?? null
+
+    if (front === null || rear === null || !goesWith(front, rear).ok) {
+        return null
+    }
+
+    const names = setNames({ brandName: front.brandName, name: front.name, rearBrandName: rear.brandName, rearName: rear.name })
+    const one = front.id === rear.id
+    const axleTyre = (tyre: StepTyreProp): CardSide['tyre'] => ({ name: `${tyre.brandName} ${tyre.name}`.trim(), each: tyre.tyrePrice, pair: tyre.tyres })
+    const sides: CardSide[] = one && front.sizeLabel === rear.sizeLabel
+        ? [{ axle: 'vorne und hinten', line: null, size: front.sizeLabel, facts: front.facts, eu: euFrom(front.label, `${front.brandName} ${front.name} · ${oneSize(front.sizeLabel)}`) }]
+        : [
+              { axle: 'vorne', line: names.front, size: front.sizeLabel, facts: front.facts, eu: euFrom(front.label, `${front.brandName} ${front.name} · ${oneSize(front.sizeLabel)}`), tyre: axleTyre(front) },
+              { axle: 'hinten', line: names.rear, size: rear.sizeLabel, facts: rear.facts, eu: euFrom(rear.label, `${rear.brandName} ${rear.name} · ${oneSize(rear.sizeLabel)}`), tyre: axleTyre(rear) },
+          ]
+    const setCents = front.tyresCents + rear.tyresCents
+    const forFourCents = front.wheelsCents + rear.wheelsCents
+
+    return {
+        key: `${pair?.key ?? ''}:${front.id}-${rear.id}`,
+        mode: 'mixed',
+        frontTyreId: front.id,
+        rearTyreId: rear.id,
+        brands: names.brands,
+        name: names.line,
+        season: front.season,
+        seasonLabel: front.seasonLabel,
+        sides,
+        setCents,
+        set: formatMoney(setCents),
+        each: front.tyrePrice === rear.tyrePrice ? `${front.tyrePrice} je Reifen` : `vorne ${front.tyrePrice}, hinten ${rear.tyrePrice} je Reifen`,
+        unit: 'für 2 vorne und 2 hinten',
+        perWheel: null,
+        forFourCents,
+        forFour: formatMoney(forFourCents),
+        prices: front.prices.flatMap((p) => {
+            const other = rear.prices.find((q) => q.colourId === p.colourId)
+
+            return other === undefined ? [] : [{ colourId: p.colourId, forFourCents: p.wheelsCents + other.wheelsCents, forFour: formatMoney(p.wheelsCents + other.wheelsCents) }]
+        }),
+        photos: photos[String(front.id)] ?? [],
+        answer: pair?.answer ?? null,
+        isDemo: front.isDemo || rear.isDemo,
     }
 }
 
@@ -211,10 +286,10 @@ export function offerOf(config: ProduktConfig, photos: Record<string, ImageManif
     const offer = config.komplettrad
     const mixed = config.mischbereifung ?? null
     const listed = (offer?.combinations?.length ?? 0) > 0
-    const pairs = (listed ? (offer?.combinations ?? []) : (mixed?.pairs ?? [])).map((pair) => pairView(pair, photos))
+    const pairs = (listed ? (offer?.combinations ?? []) : (mixed?.pairs ?? [])).map((pair) => pairView(pair))
     const same = (offer?.tyres ?? []).map((tyre) => tyreCard(tyre, photos))
     // Four alike refused while the table has its pairs: the pairs are what there is (#20), and no refusal stands over them.
-    const none = same.length === 0 && pairs.every((pair) => pair.cards.length === 0)
+    const none = same.length === 0 && pairs.every((pair) => !pair.hasSet)
 
     return {
         // Pairs without a tyre: what is missing, never „four alike do not exist“ above a dead button (#20).
@@ -244,9 +319,10 @@ export function setSummary(config: ProduktConfig | null): { ready: boolean; refu
     }
 
     const offer = offerOf(config, {})
-    const lowest = (cards: TyreCardView[]): TyreCardView | null => cards.reduce<TyreCardView | null>((low, card) => (low === null || card.forFourCents < low.forFourCents ? card : low), null)
-    const same = lowest(offer.same)
-    const pair = lowest(offer.pairs.flatMap((item) => item.cards))
+    const same = offer.same.reduce<TyreCardView | null>((low, card) => (low === null || card.forFourCents < low.forFourCents ? card : low), null)
+    // A tyre per axle (D-532): each combination's cheapest set, worked out on the server.
+    const pair = offer.pairs.reduce<PairView['from']>((low, item) => (item.from !== null && (low === null || item.from.forFourCents < low.forFourCents) ? item.from : low), null)
+    const four = [same === null ? null : { forFourCents: same.forFourCents, forFour: same.forFour }, pair].filter((item): item is NonNullable<PairView['from']> => item !== null)
 
     return {
         ready: offer.refusal === null,
@@ -255,75 +331,10 @@ export function setSummary(config: ProduktConfig | null): { ready: boolean; refu
         from: same?.perWheel ?? pair?.forFour ?? null,
         fromUnit: same !== null ? 'pro Rad' : 'für 2 + 2',
         // The lowest set of four, whichever kind: where versions stand side by side, one unit for all (A1, D-515).
-        fromForFour: lowest([same, pair].filter((card): card is TyreCardView => card !== null))?.forFour ?? null,
+        fromForFour: four.reduce<NonNullable<PairView['from']> | null>((low, item) => (low === null || item.forFourCents < low.forFourCents ? item : low), null)?.forFour ?? null,
         // The fee nobody has named: the page then promises no mounting in its figure.
         priceOpen: offer.priceOpen,
     }
-}
-
-export interface TyreFilter {
-    seasons: string[]
-    brands: string[]
-    band: string
-}
-
-export function filterCards(cards: TyreCardView[], filter: TyreFilter, bands: PriceBand[]): TyreCardView[] {
-    const band = bands.find((b) => b.value === filter.band) ?? null
-
-    return cards.filter(
-        (card) =>
-            (filter.seasons.length === 0 || filter.seasons.includes(card.season)) &&
-            (filter.brands.length === 0 || card.brands.some((brand) => filter.brands.includes(brand))) &&
-            (band === null || ((band.from === null || card.setCents > band.from) && (band.to === null || card.setCents <= band.to))),
-    )
-}
-
-export function sortCards(cards: TyreCardView[], sort: TyreSort): TyreCardView[] {
-    return [...cards].sort((a, b) => {
-        if (sort === 'marke') {
-            return (a.brands[0] ?? '').localeCompare(b.brands[0] ?? '', 'de') || (a.name ?? '').localeCompare(b.name ?? '', 'de') || a.setCents - b.setCents
-        }
-
-        return sort === 'preis-ab' ? b.setCents - a.setCents : a.setCents - b.setCents
-    })
-}
-
-/* In euros, whole fifties: a price range reads as one, and a limit never cuts between two tyres a cent apart. */
-function roundedDown(cents: number): number {
-    return cents - (cents % 5000)
-}
-
-/**
- * Up to three price ranges for the tyres on the page, cut at their thirds and rounded. None where a choice would say nothing: three
- * tyres or fewer, or ranges of one price. Never a range nothing falls in.
- */
-export function priceBands(cards: TyreCardView[]): PriceBand[] {
-    const prices = [...cards.map((card) => card.setCents)].sort((a, b) => a - b)
-
-    if (prices.length < 4) {
-        return []
-    }
-
-    const low = roundedDown(prices[Math.floor(prices.length / 3)] ?? 0)
-    const high = roundedDown(prices[Math.floor((prices.length * 2) / 3)] ?? 0)
-    const within = (from: number | null, to: number | null): boolean => prices.some((p) => (from === null || p > from) && (to === null || p <= to))
-    const bands: PriceBand[] = []
-
-    if (low > 0 && within(null, low)) {
-        bands.push({ value: `bis-${low}`, label: `bis ${formatMoney(low, true)}`, from: null, to: low })
-    }
-
-    if (high > low && within(low, high)) {
-        bands.push({ value: `${low}-${high}`, label: `${formatMoney(low, true)} bis ${formatMoney(high, true)}`, from: low, to: high })
-    }
-
-    const top = high > low ? high : low
-
-    if (top > 0 && within(top, null)) {
-        bands.push({ value: `ueber-${top}`, label: `über ${formatMoney(top, true)}`, from: top, to: null })
-    }
-
-    return bands.length > 1 ? bands : []
 }
 
 /** The extras start empty: nothing chosen for the customer (§ 312a Abs. 3 BGB, D-355), and the sensors asked, never assumed. */

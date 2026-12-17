@@ -41,6 +41,10 @@ import { isNavigationVisit, provideMobileShell } from '../composables/mobile/use
 import { installNavigationDirection, markNext } from '../composables/mobile/useNavigationDirection'
 import { stripSheetState } from '../composables/mobile/useSheetHistory'
 
+import { useShopText } from '../composables/useShopText'
+import TEXTS_KOPF from '../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 withDefaults(
     defineProps<{
         /** The page's title. Shown only with `large`; the header names no page since #35. */
@@ -174,7 +178,7 @@ function fromVehicleSheet(href: string | undefined): void {
             'mshell--vbar': vehicle !== null && (shared.headerMode === 'WHITE_BOX' || shared.headerMode === 'BLUE_BAR'),
         }"
     >
-        <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+        <a class="skip-link" href="#inhalt">{{ tx('kopf.zum-inhalt-springen') }}</a>
 
         <CanonicalLink />
         <PageDescription />
@@ -201,13 +205,13 @@ function fromVehicleSheet(href: string | undefined): void {
         <SiteFooter v-if="footer" />
 
         <!-- The vehicle: its name and key numbers, then the three things one does with it. -->
-        <BottomSheet v-if="vehicle" id="fahrzeug" v-model:open="vehicleSheet" title="Dein Fahrzeug">
+        <BottomSheet v-if="vehicle" id="fahrzeug" v-model:open="vehicleSheet" :title="tx('kopf.dein-fahrzeug-2')">
             <p class="h4">{{ vehicle.label }}</p>
             <p class="small muted num">{{ vehicle.approval ?? `${vehicle.buildWindow} · ${vehicle.keyNumbers}` }}</p>
             <div class="mshell__vehicle-rows">
-                <ListRow icon="wheel" title="Passende Felgen anzeigen" href="/felgen" manual @activate="fromVehicleSheet" />
-                <ListRow icon="car" title="Fahrzeug ändern" :href="changeHref" manual @activate="fromVehicleSheet" />
-                <ListRow icon="close" title="Fahrzeug entfernen" :chevron="false" @activate="removeVehicle" />
+                <ListRow icon="wheel" :title="tx('kopf.passende-felgen-anzeigen')" href="/felgen" manual @activate="fromVehicleSheet" />
+                <ListRow icon="car" :title="tx('kopf.fahrzeug-aendern')" :href="changeHref" manual @activate="fromVehicleSheet" />
+                <ListRow icon="close" :title="tx('kopf.fahrzeug-entfernen')" :chevron="false" @activate="removeVehicle" />
             </div>
         </BottomSheet>
 

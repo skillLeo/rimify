@@ -77,6 +77,8 @@ export interface CarView {
     copiedFrom: string | null
     unsourced: boolean
     sourceLabel: string | null
+    /** A car a person added — typed by hand or from a Gutachten: its details are corrected on its own page (B3, D-537). */
+    added?: boolean
     axle: string
     finish: string | null
     conflict: boolean
@@ -164,6 +166,7 @@ export function refusedOf(line: Pick<ServerLine, 'front' | 'rear' | 'frontWhy' |
 const NOT_SAVED = 'Das wurde nicht gespeichert. Prüf die Verbindung und versuch es noch einmal.'
 const SIGNED_OUT = 'Das wurde nicht gespeichert: Deine Anmeldung ist abgelaufen. Melde dich in einem neuen Tab wieder an und versuch es dann noch einmal. Deine Eingaben bleiben hier stehen.'
 const FORBIDDEN = 'Das wurde nicht gespeichert: Dafür fehlt deinem Konto die Berechtigung.'
+const READ_ONLY = 'Das wurde nicht gespeichert: Diese Fassung ist hier nur zum Lesen geöffnet.'
 
 /** Sends a save or asks a question, as JSON, with the admin's XSRF header. */
 export async function send<T>(method: string, url: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
@@ -294,6 +297,20 @@ export function carSummary(car: Pick<CarView, 'lines' | 'unread'>): string {
     return car.unread > 0 ? `${lines}, ${car.unread} nicht vollständig` : lines
 }
 
+/** In how many wheel combinations of this paper a car stands: removing it takes it out of all of them (B3, D-537). */
+export function combinationCount(cars: CarView[], vehicleId: number): number {
+    return new Set(cars.filter((car) => car.vehicleId === vehicleId).map((car) => car.combinationId)).size
+}
+
+/** The question before a car leaves the paper — with the number of combinations it leaves where it stands in more than one. */
+export function removeCarLine(cars: CarView[], car: CarView): string {
+    const count = combinationCount(cars, car.vehicleId)
+
+    return count > 1
+        ? `${car.label} wird aus dieser Erfassung entfernt – aus allen ${decimal(count, 0)} Kombinationen, in denen es steht, mit seinen eingetragenen Reifen.`
+        : `${car.label} wird aus dieser Erfassung entfernt, mit seinen eingetragenen Reifen.`
+}
+
 /** Every car once, however many wheel combinations it stands in: what step 3 lists and what its question counts. */
 export function distinctCars(cars: CarView[]): CarView[] {
     const out = new Map<number, CarView>()
@@ -413,6 +430,11 @@ export function createEntryStore(options: EntryStoreOptions) {
      * whoever asked says why, where it happened.
      */
     function save<T>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+        // A Fassung opened to read sends nothing (D-533): no control there writes, and this holds should one slip through.
+        if (!state.editable) {
+            return Promise.reject(new Error(READ_ONLY))
+        }
+
         const run = async (): Promise<T> => {
             state.save = 'saving'
 

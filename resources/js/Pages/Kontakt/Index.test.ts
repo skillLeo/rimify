@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 import type { ContactProp, VehicleProp } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 const current: { props: Record<string, unknown> } = { props: {} }
 
@@ -387,5 +388,12 @@ describe('Kontakt — the contact form (#12)', () => {
         const wrapper = mountPage({ contact: { ...CONTACT, phone: '0800-555-0100', phoneIntl: '+49-800-5550100' } })
 
         expect(wrapper.find('a[href^="tel:"]').attributes('href')).toBe('tel:+49-800-5550100')
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountPage().html())).toMatchSnapshot()
     })
 })

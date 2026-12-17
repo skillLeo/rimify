@@ -1,0 +1,111 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-b0ba0ce7="" class="section err">
+  <div data-v-b0ba0ce7="" class="wrap err__wrap">
+    <div data-v-b0ba0ce7="" class="err__text">
+      <p data-v-b0ba0ce7="" class="micro err__code"><span data-v-f5e8f75d="" data-v-b0ba0ce7="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg></span><span data-v-b0ba0ce7="">Fehler <span data-v-b0ba0ce7="" class="tabular" translate="no">404</span></span></p>
+      <h1 data-v-b0ba0ce7="" class="t-h1 err__title">Diese Seite haben wir nicht gefunden.</h1>
+      <p data-v-b0ba0ce7="" class="err__lead">Der Link führt ins Leere – vielleicht wurde die Seite verschoben oder entfernt, etwa weil eine Felge nicht mehr im Sortiment ist.</p>
+      <!--v-if-->
+      <p data-v-b0ba0ce7="" class="t-body err__detail">RIMIFY zeigt ausschließlich Felgen, für die ein gültiges Gutachten vorliegt. Sag uns dein Fahrzeug, dann zeigen wir dir genau diese.</p>
+      <!--v-if-->
+      <!-- Three ways on, every time (R-09). -->
+      <nav data-v-b0ba0ce7="" class="err__routes" aria-label="Wie es weitergeht"><a data-v-b0ba0ce7="" href="/felgen-suchen" class="btn btn--primary">Fahrzeug wählen</a><a data-v-b0ba0ce7="" href="/" class="btn btn--secondary">Zur Startseite</a><a data-v-b0ba0ce7="" href="/faq" class="btn btn--ghost">Häufige Fragen</a></nav>
+      <p data-v-b0ba0ce7="" class="t-small err__note">Du erreichst uns unter <a data-v-b0ba0ce7="" href="/kontakt?betreff=Fehler+404&amp;von=%2Ffelgen%2Fkaputt" class="err__mail" translate="no">hilfe@example.test</a>, <span data-v-b0ba0ce7="" translate="no">Mo–Fr 9:00–17:00 Uhr</span>.</p>
+</div><!-- The shop's own drawn wheel, quietly. From 900px up, where it costs the copy nothing. -->
+    <div data-v-b0ba0ce7="" class="err__art" aria-hidden="true"><span data-v-f5e8f75d="" data-v-b0ba0ce7="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="240" height="240" role="presentation" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="lip-ap0pqi" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(-45 .5 .5)">
+    <stop offset="0" stop-color="#3A3E45"></stop>
+    <stop offset="1" stop-color="#1C1F24"></stop>
+  </linearGradient>
+  <radialGradient id="face-ap0pqi" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#565B63" stop-opacity=".55"></stop>
+    <stop offset=".45" stop-color="#2A2E34"></stop>
+    <stop offset="1" stop-color="#2A2E34" stop-opacity=".92"></stop>
+  </radialGradient>
+  <radialGradient id="cap-ap0pqi" cx="36%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#565B63"></stop>
+    <stop offset="1" stop-color="#1C1F24"></stop>
+  </radialGradient>
+  <filter id="soft-ap0pqi" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="10"></feGaussianBlur>
+  </filter>
+</defs>
+<ellipse cx="200" cy="378" rx="150" ry="14" fill="#0E1116" opacity=".16" filter="url(#soft-ap0pqi)"></ellipse>
+
+<circle cx="200" cy="200" r="150" fill="url(#lip-ap0pqi)"></circle>
+<circle cx="200" cy="200" r="138" fill="#000" opacity=".35"></circle>
+<circle cx="200" cy="200" r="132" fill="url(#face-ap0pqi)"></circle>
+<g transform="rotate(0 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(51.429 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(102.857 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(154.286 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(205.714 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(257.143 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(308.571 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<circle cx="200" cy="148" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M208.457 151.078 A9 9 0 0 1 191.543 151.078" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="249.455" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M257.912 187.009 A9 9 0 0 1 240.998 187.009" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="230.565" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M239.022 245.147 A9 9 0 0 1 222.108 245.147" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="169.435" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M177.892 245.147 A9 9 0 0 1 160.978 245.147" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="150.545" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M159.002 187.009 A9 9 0 0 1 142.088 187.009" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path>
+<circle cx="200" cy="200" r="34" fill="url(#cap-ap0pqi)"></circle>
+<circle cx="200" cy="200" r="34" fill="none" stroke="#565B63" stroke-width="1" opacity=".5"></circle>
+<text x="200" y="208" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFF" opacity=".85">R</text>
+<path d="M63.745 150.407 A145 145 0 0 1 311.076 106.796" stroke="#FFF" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"></path>
+</svg></span></div>
+</div>
+</section>"
+`;
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 2`] = `
+"<section data-v-b0ba0ce7="" class="section err">
+  <div data-v-b0ba0ce7="" class="wrap err__wrap">
+    <div data-v-b0ba0ce7="" class="err__text">
+      <p data-v-b0ba0ce7="" class="micro err__code"><span data-v-f5e8f75d="" data-v-b0ba0ce7="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M12 4 21 19.5H3Z"></path><path d="M12 10v4.5"></path><path d="M12 17h.01"></path></svg></span><span data-v-b0ba0ce7="">Fehler <span data-v-b0ba0ce7="" class="tabular" translate="no">500</span></span></p>
+      <h1 data-v-b0ba0ce7="" class="t-h1 err__title">Da ist etwas schiefgelaufen.</h1>
+      <p data-v-b0ba0ce7="" class="err__lead">Nicht bei dir, sondern bei uns: Diese Seite konnte der Server nicht fertig ausliefern.</p>
+      <!--v-if-->
+      <p data-v-b0ba0ce7="" class="t-body err__detail">Der Fehler steht in unserem Protokoll. Benachrichtigt wird davon aber niemand automatisch – wenn du nicht weiterkommst, schreib uns kurz, dann sehen wir nach.</p>
+      <!--v-if-->
+      <!-- Three ways on, every time (R-09). -->
+      <nav data-v-b0ba0ce7="" class="err__routes" aria-label="Wie es weitergeht"><a data-v-b0ba0ce7="" class="btn btn--primary" href="">Diese Seite neu laden</a><a data-v-b0ba0ce7="" href="/felgen-suchen" class="btn btn--secondary">Fahrzeug wählen</a><a data-v-b0ba0ce7="" href="/kontakt?betreff=Fehler+500&amp;von=%2Ffelgen%2Fkaputt" class="btn btn--ghost">Bei uns nachfragen</a></nav>
+      <p data-v-b0ba0ce7="" class="t-small err__note">Du erreichst uns unter <a data-v-b0ba0ce7="" href="/kontakt?betreff=Fehler+500&amp;von=%2Ffelgen%2Fkaputt" class="err__mail" translate="no">hilfe@example.test</a>, <span data-v-b0ba0ce7="" translate="no">Mo–Fr 9:00–17:00 Uhr</span>.</p>
+</div><!-- The shop's own drawn wheel, quietly. From 900px up, where it costs the copy nothing. -->
+    <div data-v-b0ba0ce7="" class="err__art" aria-hidden="true"><span data-v-f5e8f75d="" data-v-b0ba0ce7="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="240" height="240" role="presentation" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="lip-ap0pqi" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(-45 .5 .5)">
+    <stop offset="0" stop-color="#3A3E45"></stop>
+    <stop offset="1" stop-color="#1C1F24"></stop>
+  </linearGradient>
+  <radialGradient id="face-ap0pqi" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#565B63" stop-opacity=".55"></stop>
+    <stop offset=".45" stop-color="#2A2E34"></stop>
+    <stop offset="1" stop-color="#2A2E34" stop-opacity=".92"></stop>
+  </radialGradient>
+  <radialGradient id="cap-ap0pqi" cx="36%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#565B63"></stop>
+    <stop offset="1" stop-color="#1C1F24"></stop>
+  </radialGradient>
+  <filter id="soft-ap0pqi" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="10"></feGaussianBlur>
+  </filter>
+</defs>
+<ellipse cx="200" cy="378" rx="150" ry="14" fill="#0E1116" opacity=".16" filter="url(#soft-ap0pqi)"></ellipse>
+
+<circle cx="200" cy="200" r="150" fill="url(#lip-ap0pqi)"></circle>
+<circle cx="200" cy="200" r="138" fill="#000" opacity=".35"></circle>
+<circle cx="200" cy="200" r="132" fill="url(#face-ap0pqi)"></circle>
+<g transform="rotate(0 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(51.429 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(102.857 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(154.286 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(205.714 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(257.143 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(308.571 200 200)"><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="url(#face-ap0pqi)"></path><path d="M192.922 156.573 L163.738 77.244 A128 128 0 0 1 236.262 77.244 L207.078 156.573 A44 44 0 0 0 192.922 156.573 Z" fill="#565B63" opacity=".10"></path><path d="M192.922 156.573 L163.738 77.244" stroke="#565B63" stroke-width="1" fill="none" opacity=".55"></path><path d="M207.078 156.573 L236.262 77.244" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<circle cx="200" cy="148" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M208.457 151.078 A9 9 0 0 1 191.543 151.078" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="249.455" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M257.912 187.009 A9 9 0 0 1 240.998 187.009" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="230.565" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M239.022 245.147 A9 9 0 0 1 222.108 245.147" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="169.435" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M177.892 245.147 A9 9 0 0 1 160.978 245.147" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path><circle cx="150.545" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M159.002 187.009 A9 9 0 0 1 142.088 187.009" stroke="#565B63" stroke-width="1" fill="none" opacity=".45"></path>
+<circle cx="200" cy="200" r="34" fill="url(#cap-ap0pqi)"></circle>
+<circle cx="200" cy="200" r="34" fill="none" stroke="#565B63" stroke-width="1" opacity=".5"></circle>
+<text x="200" y="208" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFF" opacity=".85">R</text>
+<path d="M63.745 150.407 A145 145 0 0 1 311.076 106.796" stroke="#FFF" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"></path>
+</svg></span></div>
+</div>
+</section>"
+`;

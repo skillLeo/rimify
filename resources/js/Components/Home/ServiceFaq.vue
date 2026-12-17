@@ -17,6 +17,10 @@ import { useShared } from '../../composables/useShared'
 import { contactHref } from '../../lib/contact'
 import type { FaqPreview } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = defineProps<{ faq: FaqPreview[] }>()
 
 const REFRESH_MS = 60_000
@@ -52,7 +56,7 @@ onBeforeUnmount(() => {
     <section id="h11" class="service" data-section="H11" aria-labelledby="h11-heading">
         <div class="container grid service__grid">
             <div class="service__contact">
-                <h2 id="h11-heading" class="h2 service__title">Fragen zu einer Felge? Wir schauen mit dir drauf.</h2>
+                <h2 id="h11-heading" class="h2 service__title">{{ tx('startseite.fragen-zu-einer-felge-wir') }}</h2>
 
                 <p class="small status" :class="status.open ? 'status--open' : 'status--closed'">{{ status.label }}</p>
 
@@ -64,7 +68,7 @@ onBeforeUnmount(() => {
                     <li v-if="contact.whatsapp" class="contacts__row">
                         <!-- The official WhatsApp mark is never redrawn; until the brand kit is in, the slot keeps the rows aligned. -->
                         <span class="contacts__slot" aria-hidden="true" />
-                        <a :href="waHref" class="num contacts__link" rel="noopener" target="_blank">WhatsApp: {{ contact.whatsapp }}</a>
+                        <a :href="waHref" class="num contacts__link" rel="noopener" target="_blank">{{ tx('startseite.whatsapp-whatsapp', { whatsapp: contact.whatsapp }) }}</a>
                     </li>
                     <li class="contacts__row">
                         <Icon name="mail" :size="20" />
@@ -84,9 +88,9 @@ onBeforeUnmount(() => {
                         <p v-for="(paragraph, p) in paragraphs(item.body)" :key="p" class="service__para">{{ paragraph }}</p>
                     </template>
                 </Accordion>
-                <p v-else class="body muted">Die häufigsten Fragen beantworten wir gerade neu.</p>
+                <p v-else class="body muted">{{ tx('startseite.die-haeufigsten-fragen-beantworten-wir') }}</p>
 
-                <Link href="/faq" class="link service__all" prefetch>Alle Fragen ansehen</Link>
+                <Link href="/faq" class="link service__all" prefetch>{{ tx('startseite.alle-fragen-ansehen') }}</Link>
             </div>
         </div>
     </section>

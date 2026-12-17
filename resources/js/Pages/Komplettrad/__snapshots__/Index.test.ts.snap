@@ -1,0 +1,136 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-b1283c1b="" class="section--tight">
+  <div data-v-b1283c1b="" class="container kf">
+    <header data-v-b1283c1b="" class="kf-head">
+      <h1 data-v-b1283c1b="" class="h1">Komplettrad für BMW X3</h1>
+      <nav data-v-09b65f56="" data-v-b1283c1b="" class="sk-steps" aria-label="Schritte zum Komplettrad">
+        <ol data-v-09b65f56="" class="sk-steps__list">
+          <li data-v-09b65f56="" class="sk-steps__item sk-steps__item--current"><button data-v-09b65f56="" type="button" class="sk-steps__button" aria-current="step"><span data-v-09b65f56="" class="sk-steps__n" aria-hidden="true">1</span><span data-v-09b65f56="" class="sk-steps__label">Reifen</span>
+              <!--v-if-->
+</button></li>
+          <li data-v-09b65f56="" class="sk-steps__item"><button data-v-09b65f56="" type="button" class="sk-steps__button" disabled=""><span data-v-09b65f56="" class="sk-steps__n" aria-hidden="true">2</span><span data-v-09b65f56="" class="sk-steps__label">Extras</span>
+              <!--v-if-->
+</button></li>
+          <li data-v-09b65f56="" class="sk-steps__item"><button data-v-09b65f56="" type="button" class="sk-steps__button" disabled=""><span data-v-09b65f56="" class="sk-steps__n" aria-hidden="true">3</span><span data-v-09b65f56="" class="sk-steps__label">Warenkorb</span>
+              <!--v-if-->
+</button></li>
+</ol>
+</nav>
+</header><!-- A refusal of the add that came back to another step than the last. -->
+    <!--v-if-->
+    <!-- 1 Reifen: since D-489 the first step, with the rim from the product page in one line above it. -->
+    <section data-v-b1283c1b="" class="kf-step" aria-labelledby="kf-tyres-h">
+      <div data-v-b1283c1b="" class="kf-rim" data-kf-rim="">
+        <div data-v-b1283c1b="" class="well kf-rim__well"><span data-v-98dfb4ae="" data-v-b1283c1b="" class="pphoto"><span data-v-98dfb4ae="" class="pphoto__art"><span data-v-f5e8f75d="" data-v-98dfb4ae="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="64" height="64" role="presentation" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="lip-o8y2xp" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(-45 .5 .5)">
+    <stop offset="0" stop-color="#D8DBE0"></stop>
+    <stop offset="1" stop-color="#9BA1AA"></stop>
+  </linearGradient>
+  <radialGradient id="face-o8y2xp" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#F1F3F6" stop-opacity=".55"></stop>
+    <stop offset=".45" stop-color="#C3C8CF"></stop>
+    <stop offset="1" stop-color="#C3C8CF" stop-opacity=".92"></stop>
+  </radialGradient>
+  <radialGradient id="cap-o8y2xp" cx="36%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#F1F3F6"></stop>
+    <stop offset="1" stop-color="#9BA1AA"></stop>
+  </radialGradient>
+  <filter id="soft-o8y2xp" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="10"></feGaussianBlur>
+  </filter>
+</defs>
+<ellipse cx="200" cy="378" rx="150" ry="14" fill="#0E1116" opacity=".16" filter="url(#soft-o8y2xp)"></ellipse>
+
+<circle cx="200" cy="200" r="150" fill="url(#lip-o8y2xp)"></circle>
+<circle cx="200" cy="200" r="138" fill="#000" opacity=".35"></circle>
+<circle cx="200" cy="200" r="132" fill="url(#face-o8y2xp)"></circle>
+<g transform="rotate(0 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(72 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(144 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(216 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<g transform="rotate(288 200 200)"><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="url(#face-o8y2xp)"></path><path d="M190.132 157.121 L149.904 82.21 A128 128 0 0 1 250.096 82.21 L209.868 157.121 A44 44 0 0 0 190.132 157.121 Z" fill="#F1F3F6" opacity=".10"></path><path d="M190.132 157.121 L149.904 82.21" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".55"></path><path d="M209.868 157.121 L250.096 82.21" stroke="#000" stroke-width="1" fill="none" opacity=".35"></path></g>
+<circle cx="200" cy="148" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M208.457 151.078 A9 9 0 0 1 191.543 151.078" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="249.455" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M257.912 187.009 A9 9 0 0 1 240.998 187.009" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="230.565" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M239.022 245.147 A9 9 0 0 1 222.108 245.147" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="169.435" cy="242.069" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M177.892 245.147 A9 9 0 0 1 160.978 245.147" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path><circle cx="150.545" cy="183.931" r="9" fill="#0A0B0D" opacity=".85"></circle><path d="M159.002 187.009 A9 9 0 0 1 142.088 187.009" stroke="#F1F3F6" stroke-width="1" fill="none" opacity=".45"></path>
+<circle cx="200" cy="200" r="34" fill="url(#cap-o8y2xp)"></circle>
+<circle cx="200" cy="200" r="34" fill="none" stroke="#F1F3F6" stroke-width="1" opacity=".5"></circle>
+<text x="200" y="208" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFF" opacity=".85">R</text>
+<path d="M63.745 150.407 A145 145 0 0 1 311.076 106.796" stroke="#FFF" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"></path>
+</svg></span></span>
+          <!--v-if--></span>
+</div>
+        <div data-v-b1283c1b="" class="kf-rim__facts">
+          <p data-v-b1283c1b="" class="kf-rim__name" translate="no">Motec MCR4 · Grau</p><!-- The other dimensions of this rim the car may have, sizes and sets, one press away (D-488). -->
+          <p data-v-b1283c1b="" class="kf-rim__spec" translate="no">8,5J × 19 · ET 45 · 5 × 112 · 66,5 mm</p>
+          <p data-v-b1283c1b="" class="kf-rim__spec"><span data-v-b1283c1b="" translate="no">3.200,00 €</span> für 4 Felgen
+            <!--v-if-->
+</p>
+</div><a data-v-b1283c1b="" href="/felgen/motec-mcr4?ausfuehrung=1&amp;groesse=11&amp;modus=komplettrad" class="link kf-link kf-rim__other">Andere Ausführung wählen</a>
+</div>
+      <div data-v-b1283c1b="" class="kf-step__head">
+        <h2 data-v-b1283c1b="" id="kf-tyres-h" class="h3 kf-step__title" tabindex="-1">Reifen wählen</h2>
+</div><!-- Why there is no Komplettrad on this rim, with the way on — what the step „Felge“ said before D-489. -->
+      <!--v-if-->
+      <!--v-if-->
+      <!-- Four alike or two and two, where the paper allows both; where it lists its combinations, one of those. -->
+      <!--v-if-->
+      <!-- The combinations, each with whether the Gutachten asks anything of it (the client's lists: Storefront 2.1 item 3). -->
+      <!--v-if-->
+      <!--v-if-->
+      <!-- The RIMIFY-Check for the sizes chosen, right under the combinations (the client's lists: Storefront 2.1 items 3 and 5;
+                     D-532): that combination's Auflagen alone, or „Keine Auflagen.“, in the colour the admin gave its codes. -->
+      <!--v-if-->
+      <!--v-if-->
+      <!--v-if-->
+      <!-- On a phone the button folds the filters away, never the order: with one maker and one season there is no button (D-539). -->
+      <div data-v-b1283c1b="" class="kf-filters">
+        <!--v-if--><label data-v-b1283c1b="" class="kf-sort"><span data-v-b1283c1b="" class="kf-sort__label">Sortieren</span><select data-v-b1283c1b="" class="input kf-sort__select" value="preis-auf">
+            <option data-v-b1283c1b="" value="preis-auf">Preis aufsteigend</option>
+            <option data-v-b1283c1b="" value="preis-ab">Preis absteigend</option>
+            <option data-v-b1283c1b="" value="marke">Marke A–Z</option>
+          </select></label>
+</div><!-- A row per axle, sideways (the client's lists: Storefront 2.1 item 4): never every front with every rear. -->
+      <div data-v-b1283c1b="" id="kf-rows" class="kf-rows" tabindex="-1">
+        <section data-v-b69b79a1="" data-v-b1283c1b="" class="ar" aria-labelledby="kf-axle-alle-h" data-axle-row="alle">
+          <header data-v-b69b79a1="" class="ar__head">
+            <h3 data-v-b69b79a1="" id="kf-axle-alle-h" class="ar__title">
+              <!-- The space in the text, not in the margin: a reader says „Vorderachse 225/35 R19“, never one word. --> Vorder- und Hinterachse
+              <!--v-if-->
+</h3>
+            <p data-v-b69b79a1="" class="ar__count">1 Reifen</p>
+            <!--v-if-->
+</header>
+          <div data-v-b69b79a1="" id="kf-axle-alle" class="ar__track" role="radiogroup" aria-labelledby="kf-axle-alle-h">
+            <div data-v-84344c60="" data-v-b69b79a1="" class="tc" data-tyre-card="alle:7"><label data-v-84344c60="" class="tc__pick"><input data-v-84344c60="" class="visually-hidden" type="radio" name="kf-tyre-alle" value="7"><span data-v-84344c60="" class="tc__picture"><svg data-v-d67875a7="" data-v-84344c60="" class="tyre-silhouette" viewBox="0 0 120 120" aria-hidden="true" focusable="false" data-qa-ignore=""><circle data-v-d67875a7="" cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></circle><circle data-v-d67875a7="" cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></circle><circle data-v-d67875a7="" cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></circle><circle data-v-d67875a7="" cx="60" cy="60" r="6" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></circle><line data-v-d67875a7="" x1="110" y1="60" x2="116" y2="60" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="109.2403876506104" y1="68.68240888334651" x2="115.14923416868365" y2="69.7242979493481" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="106.98463103929542" y1="77.10100716628344" x2="112.62278676401087" y2="79.15312802623745" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="103.30127018922194" y1="85" x2="108.49742261192857" y2="88" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="98.3022221559489" y1="92.13938048432696" x2="102.89848881466277" y2="95.9961061424462" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="92.13938048432698" y1="98.3022221559489" x2="95.9961061424462" y2="102.89848881466277" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="85" y1="103.30127018922192" x2="88" y2="108.49742261192856" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="77.10100716628344" y1="106.98463103929541" x2="79.15312802623745" y2="112.62278676401087" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="68.68240888334653" y1="109.2403876506104" x2="69.7242979493481" y2="115.14923416868365" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="60" y1="110" x2="60" y2="116" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="51.31759111665349" y1="109.2403876506104" x2="50.2757020506519" y2="115.14923416868365" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="42.89899283371658" y1="106.98463103929542" x2="40.84687197376256" y2="112.62278676401087" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="35.000000000000014" y1="103.30127018922194" x2="32.000000000000014" y2="108.49742261192857" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="27.86061951567303" y1="98.3022221559489" x2="24.0038938575538" y2="102.89848881466277" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="21.697777844051103" y1="92.13938048432698" x2="17.101511185337237" y2="95.99610614244621" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="16.698729810778076" y1="85.00000000000001" x2="11.502577388071444" y2="88.00000000000001" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="13.015368960704585" y1="77.10100716628344" x2="7.377213235989132" y2="79.15312802623745" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="10.759612349389599" y1="68.68240888334651" x2="4.850765831316352" y2="69.7242979493481" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="10" y1="60.00000000000001" x2="4" y2="60.00000000000001" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="10.759612349389592" y1="51.3175911166535" x2="4.850765831316345" y2="50.275702050651915" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="13.015368960704578" y1="42.89899283371656" x2="7.377213235989132" y2="40.84687197376255" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="16.69872981077807" y1="34.99999999999999" x2="11.502577388071437" y2="31.999999999999993" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="21.697777844051082" y1="27.86061951567305" x2="17.101511185337216" y2="24.00389385755382" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="27.86061951567303" y1="21.697777844051103" x2="24.00389385755379" y2="17.101511185337237" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="34.99999999999998" y1="16.698729810778076" x2="31.999999999999975" y2="11.502577388071444" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="42.89899283371658" y1="13.015368960704578" x2="40.84687197376256" y2="7.377213235989132" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="51.31759111665348" y1="10.759612349389599" x2="50.2757020506519" y2="4.850765831316352" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="59.99999999999999" y1="10" x2="59.99999999999999" y2="4" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="68.6824088833465" y1="10.759612349389592" x2="69.72429794934808" y2="4.850765831316345" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="77.10100716628345" y1="13.015368960704585" x2="79.15312802623747" y2="7.377213235989132" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="84.99999999999997" y1="16.698729810778048" x2="87.99999999999997" y2="11.502577388071415" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="92.13938048432696" y1="21.697777844051096" x2="95.9961061424462" y2="17.101511185337223" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="98.3022221559489" y1="27.860619515673022" x2="102.89848881466276" y2="24.003893857553784" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="103.30127018922194" y1="35.000000000000014" x2="108.49742261192857" y2="32.000000000000014" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="106.98463103929542" y1="42.89899283371657" x2="112.62278676401087" y2="40.84687197376256" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line><line data-v-d67875a7="" x1="109.2403876506104" y1="51.31759111665348" x2="115.14923416868365" y2="50.2757020506519" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></line></svg></span><span data-v-84344c60="" class="tc__body"><span data-v-84344c60="" class="tc__brand" translate="no">Bridgestone</span><span data-v-84344c60="" class="tc__model" translate="no">Potenza Sport</span><span data-v-233e1e22="" data-v-84344c60="" class="season-mark"><svg data-v-ffac53b9="" data-v-233e1e22="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon season-mark__sign"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"></path></svg><!--v-if--> Sommer</span><span data-v-84344c60="" class="tc__sizes"><!-- The spaces said out loud: Vue drops one that ends a template, and „vorne225/35“ is no size. --><span data-v-84344c60="" class="tc__size"><!--v-if--><!--v-if--><span data-v-84344c60="" class="tc__figure" translate="no">245/45 R19 100Y</span></span></span><span data-v-84344c60="" class="tc__label"><!--v-if--><span data-v-84344c60="" class="tc__label-item"><svg data-v-ffac53b9="" data-v-84344c60="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="M4.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 13.5 5v15.5"></path><path d="M4.5 10h9"></path><path d="M13.5 9H16a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"></path><path d="M3 20.5h12"></path></svg> Kraftstoff B</span><span data-v-84344c60="" class="tc__label-item"><svg data-v-ffac53b9="" data-v-84344c60="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="M7 15.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.5 3.3 3.3 0 0 1-.5 6.5"></path><path d="m9 17.5-1 2.5M13 17.5l-1 2.5M17 17.5l-1 2.5"></path></svg> Nässe A</span><span data-v-84344c60="" class="tc__label-item"><svg data-v-ffac53b9="" data-v-84344c60="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg> 71 dB</span>
+                <!--v-if--></span>
+                <!--v-if--><span data-v-84344c60="" class="tc__price"><span data-v-84344c60="" class="tc__set" translate="no">600,00 €</span><span data-v-84344c60="" class="tc__each">für 4 Reifen · 150,00 € je Reifen</span></span><span data-v-84344c60="" class="tc__stock">Verfügbar</span><span data-v-84344c60="" class="btn btn--secondary tc__choice">Auswählen</span></span><span data-v-84344c60="" class="tc__check" aria-hidden="true"><svg data-v-ffac53b9="" data-v-84344c60="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="m4.5 12.5 5 5 10-11"></path></svg></span>
+              </label><button data-v-84344c60="" class="link tc__details" type="button">Details<span data-v-84344c60="" class="visually-hidden"> zu Bridgestone Potenza Sport</span></button></div>
+            <!--v-if-->
+</div>
+</section>
+</div>
+      <!--v-if-->
+      <!-- What is chosen, per axle, and what it comes to: the server's figures, each its own. -->
+      <div data-v-b1283c1b="" class="kf-sum" data-step-summary="">
+        <dl data-v-b1283c1b="" class="kf-sum__rows">
+          <div data-v-b1283c1b="" class="kf-sum__row">
+            <dt data-v-b1283c1b="">Reifen</dt>
+            <dd data-v-b1283c1b="" class="quiet">noch nicht gewählt</dd>
+            <dd data-v-b1283c1b="" class="kf-sum__price"></dd>
+</div>
+        </dl>
+        <!--v-if-->
+</div><!-- The table's own conditions, quoted: what the customer must keep in the car. -->
+      <!--v-if-->
+      <div data-v-b1283c1b="" class="kf-actions">
+        <!-- The first step's way back: the product page, the rim in the address (D-489). --><a data-v-b1283c1b="" href="/felgen/motec-mcr4?ausfuehrung=1&amp;groesse=11&amp;modus=komplettrad" class="btn btn--secondary kf-actions__left">Zurück</a><span data-v-b1283c1b="" id="kf-pick" class="kf-pick small" role="status">Wähl zuerst einen Reifen.</span><button data-v-b1283c1b="" class="btn btn--primary" type="button" disabled="" aria-describedby="kf-pick">Weiter: Extras <svg data-v-ffac53b9="" data-v-b1283c1b="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon">
+            <path d="M4 12h15.5"></path>
+            <path d="m13.5 6 6 6-6 6"></path>
+          </svg></button>
+</div>
+      <!--v-if-->
+</section>
+</div>
+</section>"
+`;

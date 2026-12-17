@@ -16,6 +16,7 @@ use App\Models\WheelModel;
 use App\Payments\Payments;
 use App\Services\Reset\BaselineState;
 use App\Services\Reset\TestEnvironment;
+use App\Services\Smoke\HtmlSection;
 use App\Services\Smoke\PrivateFilesProbe;
 use App\Services\Smoke\ResetScreenProbe;
 use App\Services\Storage\MediaDisks;
@@ -136,7 +137,8 @@ final class Smoke extends Command
         // since the client archived the wheel in the photograph on the preview and it waited (D-444).
         $this->check('Startseite: Felgenfoto und Zahlen', function (): string {
             $html = self::rendered($this->get('/')->body());
-            $hero = preg_match('#<section[^>]*data-section="H2".*?</section>#s', $html, $section) === 1 ? $section[0] : '';
+            // Cut whole: the hero holds the vehicle selector's own sections (D-535).
+            $hero = HtmlSection::cut($html, 'H2');
             $this->expect($hero !== '', 'kein Hero im gerenderten HTML');
             $this->expect(
                 preg_match('#<img\b[^>]*\bsrc="([^"]+)"#', $hero, $img) === 1,

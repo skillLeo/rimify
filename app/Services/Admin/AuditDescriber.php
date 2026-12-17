@@ -15,6 +15,7 @@ use App\Services\Admin\Approvals\DocumentConditions;
 use App\Services\Admin\Approvals\DocumentRelease;
 use App\Services\Admin\Orders\OrderList;
 use App\Services\Content\NavigationSchema;
+use App\Services\Content\ShopTexts;
 use App\Services\Demo\DemoTables;
 use App\Services\Reset\ResetLevel;
 use App\Services\Reset\TestEnvironment;
@@ -144,6 +145,8 @@ final class AuditDescriber
         'demand.marked' => 'gutachten',
         'demand.unmarked' => 'gutachten',
         'page.created' => 'inhalte',
+        'shop_text.updated' => 'inhalte',
+        'shop_text.restored' => 'inhalte',
         'page.draft_saved' => 'inhalte',
         'page.image_uploaded' => 'inhalte',
         'page.draft_discarded' => 'inhalte',
@@ -253,6 +256,7 @@ final class AuditDescriber
         'vehicle.created_manually' => 'fahrzeuge',
         'vehicle.import_applied' => 'fahrzeuge',
         'vehicle.corrected' => 'fahrzeuge',
+        'vehicle.removed' => 'fahrzeuge',
         'vehicle.test_data_removed' => 'fahrzeuge',
         'vehicle.test_data_purged' => 'fahrzeuge',
         'vehicle.import_rows_purged' => 'fahrzeuge',
@@ -351,6 +355,8 @@ final class AuditDescriber
         'make' => 'Hersteller', 'model' => 'Handelsbezeichnung', 'variant' => 'Variante', 'type_designation' => 'Fahrzeugtyp',
         'hsn' => 'HSN', 'tsn' => 'TSN', 'eg_nummer_raw' => 'EG-Typgenehmigungsnummer', 'power_kw' => 'Leistung in kW',
         'build_from' => 'Gebaut ab', 'build_to' => 'Gebaut bis', 'body_form' => 'Karosserie', 'drive_axle' => 'Antrieb',
+        // A car typed from a Gutachten: the page it stands on (B3, D-537).
+        'source_page' => 'Seite im Gutachten',
     ];
 
     /** @var array<int, string|null> */
@@ -620,6 +626,8 @@ final class AuditDescriber
             'demand.marked' => [self::demandMarked($p), []],
             'demand.unmarked' => ['Die Markierung der Nachfrage-Lücke '.self::q(self::text($p, 'gap') ?? 'ohne Namen').' wurde aufgehoben. Sie ist wieder offen.', []],
             'page.created' => ['Der Blog-Artikel '.self::page($p).' wurde angelegt. Er ist noch nicht veröffentlicht.', []],
+            // Inhalte › Texte (D-528, D-538): one standard text, its page and kind, the old and the new wording.
+            'shop_text.updated', 'shop_text.restored' => self::shopText($p, $event === 'shop_text.restored'),
             'page.draft_saved' => ['Für die Seite '.self::page($p).' wurde ein Entwurf gespeichert.', []],
             'page.image_uploaded' => ['Für den Blog-Artikel '.self::page($p).' wurde ein Bild hochgeladen ('.self::q(self::text($p, 'file') ?? 'ohne Namen').'). Im Shop erscheint es erst, wenn ein Entwurf mit diesem Bild veröffentlicht wird.', []],
             'page.draft_discarded' => ['Der Entwurf der Seite '.self::page($p).' wurde verworfen.', []],
@@ -844,6 +852,12 @@ final class AuditDescriber
             ],
             'vehicle.import_applied' => [self::vehicleImport($p), []],
             'vehicle.corrected' => self::vehicleCorrected($p),
+            // B3, D-537: a car a person added, taken out softly (R-04) while nothing rested on it.
+            'vehicle.removed' => [
+                'Das Fahrzeug '.self::q(self::text($p, 'vehicle') ?? 'ohne Namen').' wurde entfernt: Es steht nicht mehr in der Fahrzeugauswahl und in der Fahrzeugliste; '
+                    .(self::text($p, 'source') === 'gutachten' ? 'es war aus einem Gutachten angelegt.' : 'es war von Hand angelegt.'),
+                [],
+            ],
             // D-462, D-476, D-477: the cars and rows of test imports, written on the preview by hand — and the indexes the
             // host adds on its own, removed by every release.
             'vehicle.test_data_removed' => [
@@ -2199,6 +2213,21 @@ final class AuditDescriber
     private static function change(string $label, string $before, string $after): array
     {
         return ['label' => $label, 'before' => $before, 'after' => $after];
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $p
+     * @return array{0: string, 1: list<Change>}
+     */
+    private static function shopText(array $p, bool $restored): array
+    {
+        $key = self::text($p, 'key') ?? '';
+        $where = ShopTexts::knows($key) ? ShopTexts::definition($key)['page'].' · '.ShopTexts::definition($key)['label'] : $key;
+
+        return [
+            ($restored ? 'Der Standardtext für „'.$where.'“ steht wieder.' : 'Der Text für „'.$where.'“ wurde geändert.'),
+            [self::change('Wortlaut', self::text($p, 'old') ?? self::NOTHING, self::text($p, 'new') ?? self::NOTHING)],
+        ];
     }
 
     /** @param  array<array-key, mixed>  $p */

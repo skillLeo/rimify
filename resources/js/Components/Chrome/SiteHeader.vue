@@ -26,6 +26,10 @@ import { useShell } from '../../composables/useShell'
 import { useShared } from '../../composables/useShared'
 import { useRemoveVehicle, useVehicleChangeHref, useVehicleChooseHref } from '../../lib/vehicleChange'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 const shared = useShared()
 const shell = useShell()
 const changeHref = useVehicleChangeHref()
@@ -67,7 +71,7 @@ onBeforeUnmount(() => observer?.disconnect())
             <!-- The Demodaten badge beside the wordmark — beneath it below 420 px: beside it, the row ran 27 px past a 390 px
                  screen once the basket stood in every header (#35), and the menu was out of reach (D-366). -->
             <div class="sh__mark" :class="{ 'sh__mark--demo': shared.demoBadge === true }">
-                <Link href="/" class="brand" aria-label="RIMIFY – Startseite" prefetch>RIMIFY</Link>
+                <Link href="/" class="brand" aria-label="RIMIFY – Startseite" prefetch>{{ tx('kopf.rimify') }}</Link>
                 <DemoBadge class="sh__demo" />
             </div>
 
@@ -94,22 +98,20 @@ onBeforeUnmount(() => observer?.disconnect())
                         <DropdownMenuContent class="popover sh__vmenu" align="end" :side-offset="8">
                             <p class="menu__label num">{{ vehicle.label }} · {{ vehicle.approval ?? vehicle.keyNumbers }}</p>
                             <DropdownMenuItem as-child>
-                                <Link href="/felgen" class="menu__item" prefetch><Icon name="wheel" :size="20" />Passende Felgen anzeigen</Link>
+                                <Link href="/felgen" class="menu__item" prefetch><Icon name="wheel" :size="20" />{{ tx('kopf.passende-felgen-anzeigen') }}</Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem as-child>
-                                <Link :href="changeHref" class="menu__item"><Icon name="car" :size="20" />Fahrzeug ändern</Link>
+                                <Link :href="changeHref" class="menu__item"><Icon name="car" :size="20" />{{ tx('kopf.fahrzeug-aendern') }}</Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator class="menu__separator" />
                             <DropdownMenuItem class="menu__item" @select="removeVehicle">
-                                <Icon name="close" :size="20" />Fahrzeug entfernen
-                            </DropdownMenuItem>
+                                <Icon name="close" :size="20" />{{ tx('kopf.fahrzeug-entfernen') + ' ' }}</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenuPortal>
                 </DropdownMenuRoot>
                 <Link v-else :href="chooseHref" class="chip sh__vchip from-lg">
                     <Icon name="car" :size="20" />
-                    Fahrzeug wählen
-                </Link>
+                    {{ tx('kopf.fahrzeug-waehlen') + ' ' }}</Link>
 
                 <!-- On a phone: the search and the vehicle as icons. -->
                 <button class="icon-btn until-lg" type="button" aria-label="Suche" @click="shell.paletteOpen.value = true">
@@ -146,7 +148,7 @@ onBeforeUnmount(() => observer?.disconnect())
                         <Icon name="cart" :size="24" />
                         <span v-if="shared.cartCount > 0" class="badge badge--count sh__badge" aria-hidden="true">{{ shared.cartCount }}</span>
                     </span>
-                    <span class="sh__cart-label">Warenkorb</span>
+                    <span class="sh__cart-label">{{ tx('kopf.warenkorb') }}</span>
                 </Link>
             </div>
         </div>
