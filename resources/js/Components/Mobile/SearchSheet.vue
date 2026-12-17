@@ -19,6 +19,10 @@ import { useSheetHistory } from '../../composables/mobile/useSheetHistory'
 import type { IconName } from '../../icons'
 import { useVehicleChangeHref, useVehicleChooseHref } from '../../lib/vehicleChange'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 const shared = useShared()
 const shell = useMobileShell()
 const search = useSearch()
@@ -130,7 +134,7 @@ function useSuggestion(): void {
         <DialogPortal>
             <DialogOverlay class="overlay" />
             <DialogContent class="msearch" aria-describedby="">
-                <DialogTitle class="visually-hidden">Suche</DialogTitle>
+                <DialogTitle class="visually-hidden">{{ tx('kopf.suche') }}</DialogTitle>
 
                 <form class="msearch__bar" role="search" @submit.prevent="submit">
                     <div class="input-group msearch__field">
@@ -142,7 +146,7 @@ function useSuggestion(): void {
                             type="search"
                             name="q"
                             aria-label="Suche"
-                            placeholder="Felge, Marke oder Größe"
+                            :placeholder="tx('kopf.felge-marke-oder-groesse')"
                             autocomplete="off"
                             autocapitalize="off"
                             autocorrect="off"
@@ -151,17 +155,17 @@ function useSuggestion(): void {
                             enterkeyhint="search"
                         />
                     </div>
-                    <button class="btn btn--ghost msearch__cancel" type="button" @click="open = false">Abbrechen</button>
+                    <button class="btn btn--ghost msearch__cancel" type="button" @click="open = false">{{ tx('kopf.abbrechen') }}</button>
                 </form>
 
                 <div class="msearch__list" :aria-busy="search.loading.value ? 'true' : undefined">
                     <template v-if="query.trim() === ''">
                         <template v-if="recent.length">
-                            <p class="menu__label">Zuletzt gesucht</p>
+                            <p class="menu__label">{{ tx('kopf.zuletzt-gesucht') }}</p>
                             <ListRow v-for="term in recent" :key="term" icon="clock" :title="term" @activate="query = term" />
                         </template>
 
-                        <p class="menu__label">Direkt zu</p>
+                        <p class="menu__label">{{ tx('kopf.direkt-zu') }}</p>
                         <ListRow v-for="item in quick" :key="item.href" :icon="item.icon" :title="item.label" :sub="item.sub ?? undefined" :href="item.href" manual @activate="go" />
                     </template>
 
@@ -188,14 +192,14 @@ function useSuggestion(): void {
                         </template>
 
                         <div v-if="nothingFound" class="msearch__empty">
-                            <p>Nichts gefunden für „{{ query.trim() }}“.</p>
+                            <p>{{ tx('kopf.nichts-gefunden-fuer-suchbegriff', { suchbegriff: query.trim() }) }}</p>
                             <button v-if="search.result.value?.suggestion" class="link" type="button" @click="useSuggestion">
-                                Meintest du „{{ search.result.value.suggestion }}“?
+                                {{ tx('kopf.meintest-du-vorschlag', { vorschlag: search.result.value.suggestion }) }}
                             </button>
-                            <p v-else class="small muted">Versuch es mit einer Marke oder einer Größe, zum Beispiel „19 Zoll“ oder „8,5J“.</p>
+                            <p v-else class="small muted">{{ tx('kopf.versuch-es-mit-einer-marke') }}</p>
                         </div>
 
-                        <p v-if="search.failed.value" class="msearch__empty">Die Suche ist gerade nicht erreichbar. Versuch es gleich noch einmal.</p>
+                        <p v-if="search.failed.value" class="msearch__empty">{{ tx('kopf.die-suche-ist-gerade-nicht') }}</p>
                     </template>
                 </div>
             </DialogContent>

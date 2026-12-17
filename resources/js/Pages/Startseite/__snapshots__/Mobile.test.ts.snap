@@ -1,0 +1,109 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<!-- H2 · The question, and the panel that answers it. -->
+<section data-v-5a466ed4="" id="h2" data-section="H2" class="home-hero band" aria-labelledby="h2-title">
+  <div data-v-5a466ed4="" class="container">
+    <h1 data-v-5a466ed4="" id="h2-title" class="h1 home-hero__title">Felgen mit Gutachten</h1>
+    <p data-v-5a466ed4="" class="body-l muted home-hero__sub">Nur Felgen, deren Gutachten dein Fahrzeug nennt – mit Reifengrößen und Auflagen.</p>
+    <div data-v-5a466ed4="" class="home-hero__panel">
+      <vehicle-panel-stub data-v-5a466ed4="" selector="[object Object]" shopempty="false" garage=""></vehicle-panel-stub><!-- Where to ask, as on the desktop (#3, D-107). -->
+      <p data-v-cc5d6722="" data-v-5a466ed4="" class="hero-help home-hero__help"><svg data-v-ffac53b9="" data-v-cc5d6722="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon hero-help__icon">
+          <rect x="3" y="5.5" width="18" height="13"></rect>
+          <path d="m3.5 6.5 8.5 6.2 8.5-6.2"></path>
+        </svg><span data-v-cc5d6722=""> Fragen zu deinem Fahrzeug? <a data-v-cc5d6722="" href="/kontakt" class="hero-help__link">Schreib uns</a>  <span data-v-cc5d6722="" class="hero-help__sep" aria-hidden="true">·&nbsp;</span><span data-v-cc5d6722="" class="hero-help__hours">Mo–Fr 9:00–17:00 Uhr</span></span></p>
+</div><!-- Always: the brand's photograph stands with or without a catalogue (PROTECTED.md P1, the brief of TT.MM. §2). -->
+    <div data-v-5a466ed4="" class="home-hero__frame">
+      <hero-frame-stub data-v-5a466ed4=""></hero-frame-stub>
+</div>
+</div>
+</section>
+<!-- H3 · Four facts, promising nothing beyond their titles. -->
+<!--v-if-->
+<!-- H4 · How RIMIFY reads the Gutachten. -->
+<section data-v-5a466ed4="" id="h4" data-section="H4" class="band section home-below" aria-labelledby="h4-title">
+  <div data-v-5a466ed4="" class="container">
+    <h2 data-v-5a466ed4="" id="h4-title" class="h2 home-h2">Wir lesen das Gutachten. Du bekommst die Antwort.</h2>
+    <gutachten-story-stub data-v-5a466ed4="" stats="[object Object]"></gutachten-story-stub>
+</div>
+</section>
+<!-- H5 · The shelf — „Meistgekaufte Felgen“ or „Neu im Shop“, from four wheels on sale (the client's #5) — and what
+         the visitor looked at last. -->
+<section data-v-5a466ed4="" id="h5" data-section="H5" data-ranking="neu" class="surface section--tight home-below" aria-labelledby="h5-title">
+  <div data-v-5a466ed4="" class="container">
+    <h2 data-v-5a466ed4="" id="h5-title" class="h2 home-h2">Neu im Shop</h2>
+    <!--v-if-->
+</div>
+  <div data-v-5a466ed4="" class="container empty">
+    <p data-v-5a466ed4="" class="empty__title">Für dein Fahrzeug ist hier gerade keine dabei.</p>
+    <p data-v-5a466ed4="" class="empty__text">In der Felgenliste siehst du jede Felge, deren Freigabe für dein Fahrzeug bei uns hinterlegt ist.</p>
+</div>
+  <div data-v-5a466ed4="" class="container home-h5__foot"><a data-v-5a466ed4="" href="/felgen" class="btn btn--secondary btn--block" prefetch="">Alle Felgen ansehen</a></div><!-- H5b · Only when the session has history. -->
+  <!--v-if-->
+</section>
+<!-- H6 · Two shortcuts into the catalogue. -->
+<section data-v-5a466ed4="" id="h6" data-section="H6" class="band section home-below" aria-labelledby="h6-title">
+  <div data-v-5a466ed4="" class="container">
+    <h2 data-v-5a466ed4="" id="h6-title" class="h2 home-h2">Nach Marke</h2>
+</div>
+  <!--v-if-->
+  <div data-v-5a466ed4="" class="container home-brands">
+    <!--v-if-->
+    <ul data-v-373b89fb="" class="brand-wall brand-wall--flush" style="--wall-cols-s: 2; --wall-span-s: 2; --wall-cols-m: 2; --wall-span-m: 2; --wall-cols-l: 2; --wall-span-l: 2; --wall-cols-xl: 2; --wall-span-xl: 2;" aria-label="Felgen nach Marke" data-brands="2">
+      <li data-v-373b89fb="" class="brand-wall__item">
+        <!--
+                    A link, named by content and never by an aria-label: the visible count is part of
+                    the name (WCAG TT.MM.3). Without stock the same cell is a plain span — greyed, in
+                    place, not a link — and its foot says so instead of counting.
+                --><a data-v-373b89fb="" href="/felgen?marke=motec" class="brand-cell" data-kind="name" prefetch="true"><span data-v-373b89fb="" class="brand-cell__stage"><!-- A brand is a name, wherever it stands: the wordmark, the text behind a
+                             logo, the one beside the sample range. A translator would turn it into
+                             a word. The count is a figure: the brand's models in stock (\`17 Modelle\`). --><span data-v-373b89fb="" class="brand-cell__name" data-len="s" translate="no">MOTEC</span></span><span data-v-373b89fb="" class="brand-cell__foot brand-cell__count small num" translate="no">18 Modelle</span></a>
+</li>
+      <li data-v-373b89fb="" class="brand-wall__item">
+        <!--
+                    A link, named by content and never by an aria-label: the visible count is part of
+                    the name (WCAG TT.MM.3). Without stock the same cell is a plain span — greyed, in
+                    place, not a link — and its foot says so instead of counting.
+                --><a data-v-373b89fb="" href="/felgen?marke=demo" class="brand-cell" data-kind="sample" prefetch="true"><span data-v-373b89fb="" class="brand-cell__stage"><!-- A brand is a name, wherever it stands: the wordmark, the text behind a
+                             logo, the one beside the sample range. A translator would turn it into
+                             a word. The count is a figure: the brand's models in stock (\`17 Modelle\`). --><span data-v-373b89fb="" class="brand-cell__sample">Beispiel­sortiment</span><span data-v-373b89fb="" class="visually-hidden" translate="no"> (Demo) </span></span><span data-v-373b89fb="" class="brand-cell__foot brand-cell__count small num" translate="no">20 Modelle</span></a>
+</li>
+      <li data-v-373b89fb="" class="brand-wall__item brand-wall__item--all"><a data-v-373b89fb="" href="/felgen" class="brand-cell brand-cell--all" data-kind="all" prefetch=""><span data-v-373b89fb="" class="brand-cell__foot brand-cell__all">Alle Felgen ansehen<svg data-v-ffac53b9="" data-v-373b89fb="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="M4 12h15.5"></path><path d="m13.5 6 6 6-6 6"></path></svg></span></a></li>
+</ul>
+    <p data-v-373b89fb="" class="small brand-wall__note">Nur Marken, von denen gerade Felgen lieferbar sind.</p>
+</div>
+</section>
+<!-- H7 · The one dark band: what a Komplettrad is, and its tyre's regulated facts. -->
+<section data-v-5a466ed4="" id="h7" data-section="H7" class="dark section--tight home-below" aria-labelledby="h7-title">
+  <div data-v-5a466ed4="" class="container home-komplett">
+    <!-- „montiert und gewuchtet“ once on the page: here; the line under it and the promise row do not repeat it. -->
+    <h2 data-v-5a466ed4="" id="h7-title" class="h2 home-h2">Kompletträder&nbsp;– <br data-v-5a466ed4="">montiert und gewuchtet.</h2>
+    <p data-v-5a466ed4="" class="body-l home-komplett__text">Felge und Reifen kommen zusammen bei dir an.</p>
+    <komplettrad-wheel-stub data-v-5a466ed4="" class="home-komplett__wheel"></komplettrad-wheel-stub>
+    <!--v-if--><a data-v-5a466ed4="" href="/felgen-suchen" class="btn btn--light btn--block" prefetch="">Kompletträder für dein Fahrzeug anzeigen</a>
+</div>
+</section>
+<!-- H8 · What the numbers on a wheel mean, and the way to the Felgenrechner. -->
+<!--v-if-->
+<!-- H9 · Fitting partners, behind the flag. -->
+<!--v-if-->
+<!-- H10 · Three real articles. -->
+<!--v-if-->
+<!-- H11 · A person to ask, and the five questions most people ask. -->
+<section data-v-5a466ed4="" id="h11" data-section="H11" class="surface section home-below" aria-labelledby="h11-title">
+  <div data-v-5a466ed4="" class="container">
+    <h2 data-v-5a466ed4="" id="h11-title" class="h2 home-h2">Fragen zu einer Felge? Wir schauen mit dir drauf.</h2>
+    <p data-v-5a466ed4="" class="small home-status">Mo–Fr 9:00–17:00 Uhr</p>
+</div>
+  <div data-v-5a466ed4="" class="home-contact">
+    <!--v-if-->
+    <!--v-if-->
+    <!-- The address, to read and copy; the row opens the contact form (#26). -->
+    <list-row-stub data-v-5a466ed4="" title="service@example.com" sub="Nachricht schreiben" icon="mail" href="/kontakt?betreff=Frage+zu+einer+Felge&amp;von=%2F" external="false" static="false" disabled="false" manual="false"></list-row-stub>
+    <list-row-stub data-v-5a466ed4="" title="Mo–Fr 9:00–17:00 Uhr" icon="clock" external="false" static="true" disabled="false" manual="false"></list-row-stub>
+</div>
+  <div data-v-5a466ed4="" class="container home-faq">
+    <p data-v-5a466ed4="" class="body muted">Die häufigsten Fragen beantworten wir gerade neu.</p><a data-v-5a466ed4="" href="/faq" class="btn btn--secondary btn--block home-faq__all" prefetch="">Alle Fragen ansehen</a>
+</div>
+</section>"
+`;

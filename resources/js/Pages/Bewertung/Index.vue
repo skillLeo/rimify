@@ -11,6 +11,10 @@ import { computed } from 'vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 import Icon from '../../Components/Ui/Icon.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_BEWERTUNG from '../../../texts/shop/bewertung.json'
+
+const tx = useShopText(TEXTS_BEWERTUNG)
 defineOptions({ layout: AppLayout })
 
 interface Line {
@@ -48,11 +52,11 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Felgen bewerten" />
+    <Head :title="tx('bewertung.felgen-bewerten')" />
 
     <section class="section-dense">
         <div class="wrap bw">
-            <h1 class="t-h1">Wie zufrieden bist du mit deinen Felgen?</h1>
+            <h1 class="t-h1">{{ tx('bewertung.wie-zufrieden-bist-du-mit') }}</h1>
             <p class="t-lead bw__lead">
                 Bestellung <span class="num" translate="no">{{ number }}</span>. Ein paar Sterne genügen, ein Satz dazu ist freiwillig.
             </p>
@@ -69,12 +73,12 @@ function submit(): void {
                                 <Icon v-for="n in 5" :key="n" name="star" :size="24" :class="n <= line.review.rating ? 'bw__on' : 'bw__off'" />
                             </p>
                             <p v-if="line.review.body" class="bw__body">„{{ line.review.body }}“</p>
-                            <p class="t-small quiet">Danke, diese Felge hast du schon bewertet.</p>
+                            <p class="t-small quiet">{{ tx('bewertung.danke-diese-felge-hast-du') }}</p>
                         </template>
 
                         <template v-else-if="form.reviews[line.line]">
                             <fieldset class="bw__stars">
-                                <legend class="visually-hidden">Sterne für {{ line.label }}</legend>
+                                <legend class="visually-hidden">{{ tx('bewertung.sterne-fuer-artikel', { artikel: line.label }) }}</legend>
                                 <label v-for="n in 5" :key="n" class="bw__star" :class="{ 'bw__on': n <= form.reviews[line.line]!.rating }">
                                     <input
                                         v-model="form.reviews[line.line]!.rating"
@@ -88,7 +92,7 @@ function submit(): void {
                                 </label>
                             </fieldset>
                             <div class="form-field bw__field">
-                                <label class="form-field__label" :for="`bw-text-${line.line}`">Was möchtest du anderen dazu sagen? (freiwillig)</label>
+                                <label class="form-field__label" :for="`bw-text-${line.line}`">{{ tx('bewertung.was-moechtest-du-anderen-dazu') }}</label>
                                 <textarea :id="`bw-text-${line.line}`" v-model="form.reviews[line.line]!.body" class="input bw__area" rows="3" maxlength="1000" />
                             </div>
                         </template>
@@ -96,17 +100,17 @@ function submit(): void {
                 </ul>
 
                 <p class="t-small quiet bw__note">
-                    Deine Bewertung erscheint auf der Seite der Felge – ohne deinen Namen, als Bewertung eines geprüften Kaufs.
+                    {{ tx('bewertung.deine-bewertung-erscheint-auf-der') }}
                 </p>
                 <p v-if="form.errors.reviews" class="form-field__error" role="alert">{{ form.errors.reviews }}</p>
 
                 <button class="btn btn--primary btn--lg bw__go" type="submit" :disabled="!ready || form.processing" :aria-busy="form.processing ? 'true' : undefined">
-                    Bewertung abschicken
+                    {{ tx('bewertung.bewertung-abschicken') }}
                 </button>
             </form>
 
             <div v-else class="card bw__done">
-                <p class="t-body">Danke! Du hast alle Felgen dieser Bestellung bewertet.</p>
+                <p class="t-body">{{ tx('bewertung.danke-du-hast-alle-felgen') }}</p>
                 <ul class="bw__lines">
                     <li v-for="line in lines" :key="line.line" class="bw__done-line">
                         <span>{{ line.label }}</span>
@@ -115,7 +119,7 @@ function submit(): void {
                         </span>
                     </li>
                 </ul>
-                <Link href="/felgen" class="btn btn--secondary">Zu den Felgen</Link>
+                <Link href="/felgen" class="btn btn--secondary">{{ tx('bewertung.zu-den-felgen') }}</Link>
             </div>
         </div>
     </section>

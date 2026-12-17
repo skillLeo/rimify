@@ -30,6 +30,10 @@ import { useShared } from '../../composables/useShared'
 import { contactHref } from '../../lib/contact'
 import type { ContactProp, VehicleProp } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_FEHLER from '../../../texts/shop/fehler.json'
+
+const tx = useShopText(TEXTS_FEHLER)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = withDefaults(
@@ -84,25 +88,25 @@ const mailHref = computed<string>(() =>
 /** Where the vehicle already chosen leads, and where its absence leads instead. */
 const felgen = (tone: Tone): Route =>
     vehicle.value !== null
-        ? { key: 'felgen', label: 'Passende Felgen anzeigen', href: '/felgen', tone }
-        : { key: 'felgen', label: 'Fahrzeug wählen', href: '/felgen-suchen', tone }
+        ? { key: 'felgen', label: tx('fehler.weg.felgen'), href: '/felgen', tone }
+        : { key: 'felgen', label: tx('fehler.weg.fahrzeug'), href: '/felgen-suchen', tone }
 
-const home = (tone: Tone): Route => ({ key: 'home', label: 'Zur Startseite', href: '/', tone })
-const faq = (tone: Tone): Route => ({ key: 'faq', label: 'Häufige Fragen', href: '/faq', tone })
-const basket = (tone: Tone): Route => ({ key: 'basket', label: 'Zum Warenkorb', href: '/warenkorb', tone })
+const home = (tone: Tone): Route => ({ key: 'home', label: tx('fehler.weg.startseite'), href: '/', tone })
+const faq = (tone: Tone): Route => ({ key: 'faq', label: tx('fehler.weg.faq'), href: '/faq', tone })
+const basket = (tone: Tone): Route => ({ key: 'basket', label: tx('fehler.weg.warenkorb'), href: '/warenkorb', tone })
 
 const signIn = (tone: Tone): Route => ({
     key: 'anmelden',
-    label: 'Mit einem anderen Konto anmelden',
+    label: tx('fehler.weg.anmelden'),
     href: '/admin/anmelden',
     tone,
 })
 
 /* An empty href is the current document: "try this again" with no JavaScript and no guesswork. After a form was
    sent, the server names the page it came from: the form's own address would answer a GET with a 405. */
-const reload = (tone: Tone): Route => ({ key: 'reload', label: 'Diese Seite neu laden', href: props.reloadHref, tone, plain: true })
+const reload = (tone: Tone): Route => ({ key: 'reload', label: tx('fehler.weg.neu-laden'), href: props.reloadHref, tone, plain: true })
 
-const ask = (tone: Tone): Route => ({ key: 'kontakt', label: 'Bei uns nachfragen', href: mailHref.value, tone })
+const ask = (tone: Tone): Route => ({ key: 'kontakt', label: tx('fehler.weg.nachfragen'), href: mailHref.value, tone })
 
 /**
  * Only ever the figure the server named, phrased as a wait and never as a promise.
@@ -136,9 +140,9 @@ const view = computed<View>(() => {
     if (props.status === 403 && props.reason === 'link') {
         return {
             icon: 'clock',
-            title: 'Dieser Link gilt nicht mehr.',
-            lead: 'Links aus unseren Mails gelten nur eine Zeit lang. Dieser ist abgelaufen – oder beim Kopieren ist ein Teil davon verloren gegangen.',
-            detail: 'Öffne ihn noch einmal direkt aus der Mail. Hilft das nicht, schreib uns kurz, worum es geht.',
+            title: tx('fehler.link.titel'),
+            lead: tx('fehler.link.text'),
+            detail: tx('fehler.link.hinweis'),
             routes: [home('primary'), felgen('secondary'), ask('ghost')],
         }
     }
@@ -146,9 +150,9 @@ const view = computed<View>(() => {
     if (props.status === 403) {
         return {
             icon: 'lock',
-            title: 'Dafür fehlt dir die Berechtigung.',
-            lead: 'Am Link liegt es nicht: Die Seite gibt es, dein Konto darf sie nur nicht öffnen.',
-            detail: 'Wenn du in diesem Bereich arbeiten sollst, lass dein Konto dafür freischalten.',
+            title: tx('fehler.403.titel'),
+            lead: tx('fehler.403.text'),
+            detail: tx('fehler.403.hinweis'),
             routes: [signIn('primary'), home('secondary'), ask('ghost')],
         }
     }
@@ -156,9 +160,9 @@ const view = computed<View>(() => {
     if (props.status === 419) {
         return {
             icon: 'clock',
-            title: 'Deine Sitzung ist abgelaufen.',
-            lead: 'Das Formular stand zu lange offen, deshalb hat der Server es abgelehnt – so kann niemand sonst in deinem Namen etwas abschicken.',
-            detail: 'Gespeichert wurde nichts, bestellt hast du nichts. Wir haben deine Sitzung gerade erneuert: Geh im Browser einen Schritt zurück und schick das Formular noch einmal ab.',
+            title: tx('fehler.419.titel'),
+            lead: tx('fehler.419.text'),
+            detail: tx('fehler.419.hinweis'),
             routes: [basket('primary'), felgen('secondary'), ask('ghost')],
         }
     }
@@ -166,9 +170,9 @@ const view = computed<View>(() => {
     if (props.status === 429) {
         return {
             icon: 'clock',
-            title: 'Zu viele Anfragen in kurzer Zeit.',
-            lead: 'Wir bremsen deine Anfragen gerade ab, damit die Fahrzeugsuche für alle schnell bleibt.',
-            detail: wait.value === null ? 'Warte einen Moment und versuche es dann noch einmal.' : null,
+            title: tx('fehler.429.titel'),
+            lead: tx('fehler.429.text'),
+            detail: wait.value === null ? tx('fehler.429.hinweis') : null,
             routes: [home('primary'), reload('secondary'), ask('ghost')],
         }
     }
@@ -176,8 +180,8 @@ const view = computed<View>(() => {
     if (props.status === 404) {
         return {
             icon: 'search',
-            title: 'Diese Seite haben wir nicht gefunden.',
-            lead: 'Der Link führt ins Leere – vielleicht wurde die Seite verschoben oder entfernt, etwa weil eine Felge nicht mehr im Sortiment ist.',
+            title: tx('fehler.404.titel'),
+            lead: tx('fehler.404.text'),
             detail: 'RIMIFY zeigt ausschließlich Felgen, für die ein gültiges Gutachten vorliegt. Sag uns dein Fahrzeug, dann zeigen wir dir genau diese.',
             routes: [felgen('primary'), home('secondary'), faq('ghost')],
         }
@@ -186,9 +190,9 @@ const view = computed<View>(() => {
     if (props.status >= 500) {
         return {
             icon: 'warning',
-            title: 'Da ist etwas schiefgelaufen.',
-            lead: 'Nicht bei dir, sondern bei uns: Diese Seite konnte der Server nicht fertig ausliefern.',
-            detail: 'Der Fehler steht in unserem Protokoll. Benachrichtigt wird davon aber niemand automatisch – wenn du nicht weiterkommst, schreib uns kurz, dann sehen wir nach.',
+            title: tx('fehler.500.titel'),
+            lead: tx('fehler.500.text'),
+            detail: tx('fehler.500.hinweis'),
             routes: [reload('primary'), felgen('secondary'), ask('ghost')],
         }
     }
@@ -200,9 +204,9 @@ const view = computed<View>(() => {
      */
     return {
         icon: 'info',
-        title: 'Diese Seite können wir gerade nicht anzeigen.',
-        lead: 'Der Server hat den Aufruf mit dem Code oben abgelehnt. Was genau dahintersteckt, wissen wir an dieser Stelle nicht – und raten wollen wir lieber nicht.',
-        detail: 'Sag uns kurz, was du vorhattest, dann sehen wir nach.',
+        title: tx('fehler.andere.titel'),
+        lead: tx('fehler.andere.text'),
+        detail: tx('fehler.andere.hinweis'),
         routes: [home('primary'), felgen('secondary'), ask('ghost')],
     }
 })
@@ -228,7 +232,7 @@ const view = computed<View>(() => {
                 <p v-if="view.detail" class="t-body err__detail">{{ view.detail }}</p>
 
                 <p v-if="vehicle" class="t-body err__detail">
-                    Dein Fahrzeug bleibt gewählt:
+                    {{ tx('fehler.dein-fahrzeug-bleibt-gewaehlt') }}
                     <span translate="no">{{ vehicle.label }}</span>.
                 </p>
 

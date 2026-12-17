@@ -1,4 +1,8 @@
-<script setup lang="ts">
+<script setup lang="ts">import { useShopText } from '../../composables/useShopText'
+import TEXTS_PRODUKT from '../../../texts/shop/produkt.json'
+
+const tx = useShopText(TEXTS_PRODUKT)
+
 /**
  * A1 of the operator's brief of 22.11.2026 (D-509), behind the D6 switch: one dropdown in place of the diameter chips, the
  * set tiles and the version tiles — „Ausführung“ for Nur Felgen, „Kombination“ for Kompletträder. A native select, so the
@@ -35,7 +39,7 @@ function onChange(event: Event): void {
     <div class="form-field dimension-select" data-d6-select>
         <label class="form-field__label" :for="id">{{ label }}</label>
         <select :id="id" class="input dimension-select__input" :value="modelValue ?? ''" @change="onChange">
-            <option v-if="modelValue === null" value="" disabled>Bitte wählen</option>
+            <option v-if="modelValue === null" value="" disabled>{{ tx('produkt.bitte-waehlen') }}</option>
             <optgroup v-for="group in groups" :key="group.label" :label="group.label">
                 <option v-for="option in group.options" :key="option.value" :value="option.value" :disabled="option.disabled" translate="no">{{ option.text }}</option>
             </optgroup>

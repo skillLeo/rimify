@@ -18,6 +18,7 @@ use App\Services\Admin\AdminAlerts;
 use App\Services\Admin\AdminNavigation;
 use App\Services\Admin\QuickActions;
 use App\Services\Admin\SystemHealth;
+use App\Services\Content\ShopTexts;
 use App\Services\Demo\DemoTables;
 use App\Services\Storefront\Chrome;
 use App\Support\CatalogueVersion;
@@ -102,6 +103,8 @@ class HandleInertiaRequests extends Middleware
             // The shop's frame — its header, menus, basket, garage — only where the shop is drawn: an admin page never shows
             // it, and carried 3,4 KB of it and three queries on every admin request (D-283).
             ...(self::isAdmin($request) ? [] : $this->chrome->share($request)),
+            // The shop's standard texts an admin changed (B4, D-538) — nothing while nobody did, so a page prints its defaults.
+            ...(self::isAdmin($request) ? [] : ['shopTexts' => static fn (): array => app(ShopTexts::class)->shared()]),
             'isMobile' => (bool) $request->attributes->get(DetectDevice::ATTRIBUTE, false),
             'locale' => 'de',
             // The page's one address (the client's #8): the shop's own host and the address the browser shows — with the

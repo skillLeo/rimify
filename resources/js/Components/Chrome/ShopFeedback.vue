@@ -16,6 +16,10 @@ import FeedbackDialog from '../Admin/FeedbackDialog.vue'
 import Icon from '../Ui/Icon.vue'
 import { feedback, startFeedback } from '../../composables/admin/useFeedback'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 /*
  * What holds the bottom edge — a product's price bar, the phone's action bar, the compare tray — is measured, not
  * assumed: the tray on a narrow window wraps onto two lines and is twice the price bar's height (SHOP-FEEDBACK-03).
@@ -88,7 +92,7 @@ onBeforeUnmount(() => {
     >
         <span v-if="feedback.capturing" class="shop-fb__spin" aria-hidden="true" />
         <Icon v-else name="feedback" :size="20" />
-        <span class="shop-fb__label" aria-hidden="true">Rückmeldung geben</span>
+        <span class="shop-fb__label" aria-hidden="true">{{ tx('kopf.rueckmeldung-geben') }}</span>
     </button>
     <FeedbackDialog surface="shop" />
 </template>

@@ -4,6 +4,7 @@ import { defineComponent, h, nextTick, reactive } from 'vue'
 import { NNBSP } from '../../format'
 import type { ImageManifest } from '../../Components/Ui/Picture.vue'
 import type { AmountPrice, ConfigVerdict, KomplettradOfferProp, ProduktConfig, ProduktProps } from '../../types/pages'
+import { stableHtml } from '../../texts/stableHtml'
 
 /*
  * The product page's own states (ACCURACY.md D4, finding #48/#59): a demo model shows
@@ -1327,5 +1328,12 @@ describe('A1: one dropdown of dimensions and combinations, behind the D6 switch 
 
         expect(last?.[0]).toBe('Nicht für dein Fahrzeug')
         expect(last?.[1]).toEqual([{ text: '20 Zoll · Breite 9J · ET 30 · Lochkreis 5 × 112 – nicht freigegeben', disabled: true }])
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountPage().html())).toMatchSnapshot()
     })
 })

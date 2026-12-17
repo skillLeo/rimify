@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 import type { LookupResult } from '../../types/pages'
 import type { ContactProp } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 const current: { props: Record<string, unknown>; url: string } = { props: {}, url: '/felgen-suchen' }
 const forms: Array<Record<string, unknown> & { post: ReturnType<typeof vi.fn> }> = []
@@ -633,5 +634,12 @@ describe('VehicleSelector — the scan and the homepage (#15)', () => {
         expect(wrapper.find('.vsel__miss').exists()).toBe(true)
         expect(scrolled).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
         expect(scrolled.mock.contexts[0]).toBe(wrapper.find('.vsel__col--keys').element)
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountSelector({}).html())).toMatchSnapshot()
     })
 })

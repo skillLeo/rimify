@@ -14,6 +14,10 @@ import type { StepRowProp, StepTyreProp } from '../../../types/pages'
 import { goesWith, stepCard, type TyreCardView } from '../komplettradFlow'
 import TyreCard from './TyreCard.vue'
 
+import { useShopText } from '../../../composables/useShopText'
+import TEXTS_KOMPLETTRAD from '../../../../texts/shop/komplettrad.json'
+
+const tx = useShopText(TEXTS_KOMPLETTRAD)
 const props = withDefaults(
     defineProps<{
         row: StepRowProp
@@ -82,10 +86,10 @@ onMounted(measure)
             <p class="ar__count">{{ countLine }}</p>
             <div v-if="!(atStart && atEnd)" class="ar__nav">
                 <button class="btn btn--ghost ar__step" type="button" :disabled="atStart" :aria-controls="`kf-axle-${row.axle}`" @click="page(-1)">
-                    <Icon name="chevron-left" :size="20" /><span class="visually-hidden">Vorherige Reifen</span>
+                    <Icon name="chevron-left" :size="20" /><span class="visually-hidden">{{ tx('komplettrad.vorherige-reifen') }}</span>
                 </button>
                 <button class="btn btn--ghost ar__step" type="button" :disabled="atEnd" :aria-controls="`kf-axle-${row.axle}`" @click="page(1)">
-                    <Icon name="chevron-right" :size="20" /><span class="visually-hidden">Nächste Reifen</span>
+                    <Icon name="chevron-right" :size="20" /><span class="visually-hidden">{{ tx('komplettrad.naechste-reifen') }}</span>
                 </button>
             </div>
         </header>
@@ -113,12 +117,12 @@ onMounted(measure)
             />
             <div v-if="left > 0" class="ar__more">
                 <button class="btn btn--secondary" type="button" :aria-busy="loading ? 'true' : undefined" :disabled="loading" @click="emit('more')">
-                    Weitere {{ Math.min(pageSize, left) }} Reifen <span class="visually-hidden">für die {{ row.title }}</span>
+                    Weitere {{ Math.min(pageSize, left) }} Reifen <span class="visually-hidden">{{ tx('komplettrad.fuer-die-achse', { achse: row.title }) }}</span>
                 </button>
-                <span class="ar__left">noch {{ left }}</span>
+                <span class="ar__left">{{ tx('komplettrad.noch-anzahl', { anzahl: left }) }}</span>
             </div>
         </div>
-        <p v-else class="ar__empty">Für diese Achse passt kein Reifen zu deinen Filtern.</p>
+        <p v-else class="ar__empty">{{ tx('komplettrad.fuer-diese-achse-passt-kein') }}</p>
     </section>
 </template>
 

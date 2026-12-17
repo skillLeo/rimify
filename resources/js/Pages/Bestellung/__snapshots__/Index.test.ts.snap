@@ -1,0 +1,105 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-0ebe3220="" class="section-dense">
+  <div data-v-0ebe3220="" class="wrap">
+    <header data-v-0ebe3220="" class="ord__head"><span data-v-0ebe3220="" class="ord__tick"><span data-v-f5e8f75d="" data-v-0ebe3220="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="m8 12.3 2.8 2.7 5.2-5.7"></path></svg></span></span>
+      <div data-v-0ebe3220="" role="status" aria-live="polite" class="ord__state">
+        <h1 data-v-0ebe3220="" class="t-h1">Vielen Dank für deine Bestellung.</h1>
+        <p data-v-0ebe3220="" class="t-lead ord__lead">Heb dir die Bestellnummer auf – mit ihr beantworten wir deine Fragen.</p>
+        <!--v-if-->
+</div>
+</header>
+    <!--v-if-->
+    <dl data-v-0ebe3220="" class="ord__facts">
+      <div data-v-0ebe3220="">
+        <dt data-v-0ebe3220="" class="micro">Bestellnummer</dt>
+        <dd data-v-0ebe3220="" class="ord__number">2611-10487</dd>
+</div>
+      <div data-v-0ebe3220="">
+        <dt data-v-0ebe3220="" class="micro">Bestellt am</dt>
+        <dd data-v-0ebe3220="" class="data">TT.MM., 10:00 Uhr</dd>
+</div>
+      <div data-v-0ebe3220="">
+        <dt data-v-0ebe3220="" class="micro">Status</dt>
+        <dd data-v-0ebe3220="">Versendet</dd>
+</div>
+      <div data-v-0ebe3220="">
+        <dt data-v-0ebe3220="" class="micro">Fahrzeug</dt>
+        <dd data-v-0ebe3220="">BMW 3er <span data-v-0ebe3220="" class="data">(HSN 0005 · TSN CKT)</span></dd>
+</div>
+    </dl>
+    <div data-v-0ebe3220="" class="ord">
+      <section data-v-0ebe3220="" class="ord__lines" aria-labelledby="ord-lines">
+        <h2 data-v-0ebe3220="" id="ord-lines" class="t-h2">Positionen und Freigaben</h2>
+        <p data-v-0ebe3220="" class="t-small quiet ord__frozen">Die Freigabe jeder Position ist mit dem Stand vom Bestelltag gespeichert.</p>
+        <ul data-v-0ebe3220="" class="ord__list">
+          <li data-v-0ebe3220="" class="ord__line">
+            <div data-v-0ebe3220="" class="ord__line-top">
+              <div data-v-0ebe3220="" class="ord__line-name">
+                <p data-v-0ebe3220="" class="ord__kind">Felge</p>
+                <p data-v-0ebe3220="" class="ord__label">Demo Fünfspeiche F-01 · Silber · 8J × 18</p>
+</div>
+              <div data-v-0ebe3220="" class="ord__line-price">
+                <p data-v-0ebe3220="" class="ord__total tabular">796,00 €</p>
+                <p data-v-0ebe3220="" class="ord__unit tabular">4 × 199,00 €</p>
+</div>
+</div><!-- A Komplettrad's rows, each its own line, as the basket and the checkout showed them (#15, D-355). -->
+            <!--v-if-->
+            <div data-v-0ebe3220="" class="ord__verdict">
+              <p data-v-0ebe3220="" class="ord__verdict-row">
+                <!-- Every Auflage a Hinweis (#23, D-104): „Freigegeben“, as the product page said it. --><span data-v-0ebe3220="" class="tag tag--ok">Freigegeben</span><span data-v-0ebe3220="" class="data"><!--v-if-->Fassung 1</span>
+                <!--v-if-->
+</p><!-- One size needs the Abnahme, another does not: the line names them. A Komplettrad says its tyre's. -->
+              <!--v-if-->
+              <!--v-if-->
+              <!-- A rim sold alone (D-289): the sizes it may only be fitted with, as said at the purchase — ours. -->
+              <!--v-if-->
+              <!-- As the customer read them at the purchase: each tyre size's Auflagen with that size. -->
+              <!--v-if-->
+</div>
+</li>
+</ul>
+</section>
+      <aside data-v-0ebe3220="" class="ord__side">
+        <div data-v-0ebe3220="" class="card">
+          <h2 data-v-0ebe3220="" class="t-h3">Summe</h2>
+          <dl data-v-0ebe3220="" class="sum">
+            <div data-v-0ebe3220="" class="sum__row">
+              <dt data-v-0ebe3220="">Zwischensumme</dt>
+              <dd data-v-0ebe3220="" class="tabular">796,00 €</dd>
+</div>
+            <div data-v-0ebe3220="" class="sum__row">
+              <dt data-v-0ebe3220="">Versand</dt>
+              <dd data-v-0ebe3220="" class="tabular">0,00 €</dd>
+</div>
+            <!--v-if-->
+            <div data-v-0ebe3220="" class="sum__row sum__row--total">
+              <dt data-v-0ebe3220="">Gesamt</dt>
+              <dd data-v-0ebe3220="" class="tabular">796,00 €</dd>
+</div>
+          </dl>
+          <p data-v-0ebe3220="" class="price-legal">inkl. 127,09 € MwSt. und Versand</p><!-- The invoice as issued, by a signed link (Invoices::link). -->
+          <!--v-if-->
+</div><!-- Guest by default; the account is offered once, after the order, in one click (Block G §2). -->
+        <!--v-if-->
+        <!-- What happens next, as rows with a real destination each. -->
+        <ul data-v-0ebe3220="" class="ord__next">
+          <li data-v-0ebe3220="" class="ord__next-row"><span data-v-f5e8f75d="" data-v-0ebe3220="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 6.5h10.5v10H3z"></path><path d="M13.5 10h4l3 3.2v3.3h-7z"></path><circle cx="7.5" cy="18" r="1.8"></circle><circle cx="17" cy="18" r="1.8"></circle></svg></span>
+            <div data-v-0ebe3220="">
+              <p data-v-0ebe3220="" class="ord__next-title">Bestellung verfolgen</p>
+              <p data-v-0ebe3220="" class="ord__next-text">Die Sendungsnummer steht hier, sobald dein Paket unterwegs ist.</p>
+</div>
+</li>
+          <li data-v-0ebe3220=""><a data-v-0ebe3220="" href="/kontakt?betreff=Bestellung+2611-10487&amp;von=%2Fbestellung%2F42" class="ord__next-row ord__next-link"><span data-v-f5e8f75d="" data-v-0ebe3220="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13"></rect><path d="m3.5 6.5 8.5 6.2 8.5-6.2"></path></svg></span>
+              <div data-v-0ebe3220="">
+                <p data-v-0ebe3220="" class="ord__next-title">Fragen zur Bestellung</p>
+                <p data-v-0ebe3220="" class="ord__next-text"><span data-v-0ebe3220="">Schreib uns</span> · Mo–Fr 9:00–17:00 Uhr</p>
+</div><span data-v-f5e8f75d="" data-v-0ebe3220="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="m9.5 6 6 6-6 6"></path></svg></span>
+            </a></li>
+</ul>
+</aside>
+</div>
+</div>
+</section>"
+`;

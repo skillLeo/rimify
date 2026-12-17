@@ -16,6 +16,10 @@ import { computed, ref, useId } from 'vue'
 import { useShared } from '../../composables/useShared'
 import { contactHref } from '../../lib/contact'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 defineProps<{ demo: boolean }>()
 
 const shared = useShared()
@@ -90,14 +94,14 @@ const border = `M ${BORDER.map(project).join(' L ')} Z`
         <div class="container grid partners__grid">
             <div class="partners__main">
                 <div class="partners__title">
-                    <h2 id="h9-heading" class="h2">Montage in deiner Nähe</h2>
-                    <span v-if="demo" class="badge">Beispieldaten</span>
+                    <h2 id="h9-heading" class="h2">{{ tx('startseite.montage-in-deiner-naehe') }}</h2>
+                    <span v-if="demo" class="badge">{{ tx('startseite.beispieldaten') }}</span>
                 </div>
 
                 <form class="partners__form" novalidate @submit.prevent="submit">
                     <div class="partners__row">
                         <div class="form-field partners__field">
-                            <label class="form-field__label" :for="`${uid}-plz`">Postleitzahl</label>
+                            <label class="form-field__label" :for="`${uid}-plz`">{{ tx('startseite.postleitzahl') }}</label>
                             <input
                                 :id="`${uid}-plz`"
                                 v-model="plz"
@@ -119,15 +123,15 @@ const border = `M ${BORDER.map(project).join(' L ')} Z`
                 </form>
 
                 <div class="partners__result">
-                    <p v-if="searched === null" class="body muted">Gib deine Postleitzahl ein – wir zeigen dir die drei nächsten Montagepartner.</p>
+                    <p v-if="searched === null" class="body muted">{{ tx('startseite.gib-deine-postleitzahl-ein') }}</p>
                     <div v-else class="empty partners__empty" role="status">
-                        <p class="empty__title">Noch keine Partner in deiner Nähe.</p>
+                        <p class="empty__title">{{ tx('startseite.noch-keine-partner-in-deiner') }}</p>
                         <p v-if="contact.phone" class="empty__text">
-                            Ruf uns an, wir finden einen Weg:
+                            {{ tx('startseite.ruf-uns-an-wir-finden') }}
                             <a :href="telHref" class="num">{{ contact.phone }}</a>
                         </p>
                         <p v-else class="empty__text">
-                            <Link :href="contactHref({ subject: `Montagepartner gesucht (PLZ ${searched})`, from: '/' })">Schreib uns</Link>, wir finden einen Weg.
+                            <Link :href="contactHref({ subject: `Montagepartner gesucht (PLZ ${searched})`, from: '/' })">{{ tx('startseite.schreib-uns') }}</Link>, wir finden einen Weg.
                         </p>
                     </div>
                 </div>

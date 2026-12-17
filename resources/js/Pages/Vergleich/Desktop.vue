@@ -9,13 +9,17 @@ import AppLayout from '../../Layouts/AppLayout.vue'
 import CompareTable from '../../Components/Compare/CompareTable.vue'
 import type { VergleichProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_VERGLEICH from '../../../texts/shop/vergleich.json'
+
+const tx = useShopText(TEXTS_VERGLEICH)
 defineOptions({ layout: AppLayout })
 
 const props = defineProps<VergleichProps>()
 </script>
 
 <template>
-    <Head title="Felgen vergleichen">
+    <Head :title="tx('vergleich.felgen-vergleichen')">
         <meta head-key="robots" name="robots" content="noindex" />
     </Head>
 

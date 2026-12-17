@@ -9,9 +9,10 @@
  */
 
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, expect, it, vi } from 'vitest'
+import { describe, afterEach, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { ContactProp, VehicleProp } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 const current: { props: Record<string, unknown> } = { props: {} }
 
@@ -227,4 +228,12 @@ it('offers the reload as a plain link, so it works before the bundle has hydrate
 
     expect(reload?.text()).toBe('Diese Seite neu laden')
     expect(reload?.attributes('href')).toBe('')
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(page(404).html())).toMatchSnapshot()
+        expect(stableHtml(page(500).html())).toMatchSnapshot()
+    })
 })

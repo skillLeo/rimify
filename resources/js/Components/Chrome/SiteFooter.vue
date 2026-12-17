@@ -14,6 +14,10 @@ import { usePriceTerms } from '../../composables/usePriceTerms'
 import { useShell } from '../../composables/useShell'
 import { useMenus, useShared } from '../../composables/useShared'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_FUSS from '../../../texts/shop/fuss.json'
+
+const tx = useShopText(TEXTS_FUSS)
 const shared = useShared()
 const terms = usePriceTerms()
 const menus = useMenus()
@@ -34,7 +38,7 @@ const year = new Date().getFullYear()
         <div class="container">
             <div class="footer__grid">
                 <div class="footer__brand">
-                    <span class="brand">RIMIFY</span>
+                    <span class="brand">{{ tx('fuss.rimify') }}</span>
                     <p class="footer__claim">Felgen, deren Gutachten dein Fahrzeug nennt.</p>
                     <ul class="footer__contact">
                         <li v-if="contact.phone">
@@ -43,7 +47,7 @@ const year = new Date().getFullYear()
                         <li v-if="contact.whatsapp">
                             <!-- The official WhatsApp mark is never redrawn (DIRECTION §7); until the
                                  brand kit is in, the slot keeps the rows aligned. -->
-                            <a :href="waHref" class="footer__contact-link num" rel="noopener" target="_blank"><span class="footer__icon-slot" aria-hidden="true" />WhatsApp {{ contact.whatsapp }}</a>
+                            <a :href="waHref" class="footer__contact-link num" rel="noopener" target="_blank"><span class="footer__icon-slot" aria-hidden="true" />{{ tx('fuss.whatsapp-whatsapp', { whatsapp: contact.whatsapp }) }}</a>
                         </li>
                         <li>
                             <!-- The address, to read and copy; the link opens the contact form (#26). -->
@@ -54,7 +58,7 @@ const year = new Date().getFullYear()
                 </div>
 
                 <nav class="footer__col" aria-labelledby="ftr-shop">
-                    <p id="ftr-shop" class="footer__title">Shop</p>
+                    <p id="ftr-shop" class="footer__title">{{ tx('fuss.shop') }}</p>
                     <ul>
                         <li v-for="item in menus.footer_shop" :key="item.label">
                             <Link :href="item.href" class="footer__link">{{ item.label }}</Link>
@@ -63,30 +67,30 @@ const year = new Date().getFullYear()
                 </nav>
 
                 <nav class="footer__col" aria-labelledby="ftr-service">
-                    <p id="ftr-service" class="footer__title">Service</p>
+                    <p id="ftr-service" class="footer__title">{{ tx('fuss.service') }}</p>
                     <ul>
                         <li v-for="item in menus.footer_service" :key="item.label">
                             <Link :href="item.href" class="footer__link">{{ item.label }}</Link>
                         </li>
                         <!-- Keyboard shortcuts mean nothing under a finger, and the phone layout has no dialog for them (#29, D-113). -->
-                        <li class="footer__keys"><button class="footer__link footer__button" type="button" @click="shell.helpOpen.value = true">Tastenkürzel</button></li>
+                        <li class="footer__keys"><button class="footer__link footer__button" type="button" @click="shell.helpOpen.value = true">{{ tx('fuss.tastenkuerzel') }}</button></li>
                     </ul>
                 </nav>
 
                 <nav class="footer__col" aria-labelledby="ftr-legal">
-                    <p id="ftr-legal" class="footer__title">Rechtliches</p>
+                    <p id="ftr-legal" class="footer__title">{{ tx('fuss.rechtliches') }}</p>
                     <ul>
                         <li v-for="item in menus.footer_legal" :key="item.label">
                             <Link :href="item.href" class="footer__link">{{ item.label }}</Link>
                         </li>
-                        <li><button class="footer__link footer__button" type="button" @click="consent.openSettings()">Cookie-Einstellungen</button></li>
+                        <li><button class="footer__link footer__button" type="button" @click="consent.openSettings()">{{ tx('fuss.cookie-einstellungen') }}</button></li>
                     </ul>
                 </nav>
             </div>
 
             <div class="footer__base">
                 <span>{{ terms.footer }}</span>
-                <span class="num">© RIMIFY {{ year }}</span>
+                <span class="num">{{ tx('fuss.rimify-jahr', { jahr: year }) }}</span>
                 <!-- Staging only: which build this is, so a reviewer can tell a new version from an old one. -->
                 <span v-if="shared.release" class="num footer__release" data-release>{{ shared.release }}</span>
             </div>

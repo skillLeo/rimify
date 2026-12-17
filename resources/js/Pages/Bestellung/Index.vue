@@ -33,6 +33,10 @@ import ConditionGroups from '../../Components/Fitment/ConditionGroups.vue'
 import { PAPERS_EXEMPT, entryBySize, entryLine } from '../../fitment/papers'
 import type { BestellungProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_BESTELLUNG from '../../../texts/shop/bestellung.json'
+
+const tx = useShopText(TEXTS_BESTELLUNG)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 /** `ownInvoices`: whether the shop issues its own invoices (D-348) — off, no line here mentions one. Absent in older fixtures: on. */
@@ -261,9 +265,9 @@ function openAccount(): void {
             <header v-if="demo && !testPurchase" class="ord__head">
                 <span class="ord__tick ord__tick--demo"><Icon name="info" :size="24" /></span>
                 <div>
-                    <h1 class="t-h1">Beispielbestellung</h1>
+                    <h1 class="t-h1">{{ tx('bestellung.beispielbestellung') }}</h1>
                     <p class="t-lead ord__lead">
-                        <span class="tag tag--unknown ord__demo-tag">Demodaten</span>
+                        <span class="tag tag--unknown ord__demo-tag">{{ tx('bestellung.demodaten') }}</span>
                         Diese Bestellung stammt aus unseren Beispieldaten – niemand hat sie aufgegeben.
                         Auch die Freigaben unten sind Beispieldaten: Sie sagen nichts darüber aus, ob
                         eine Felge an das genannte Fahrzeug darf.
@@ -275,35 +279,31 @@ function openAccount(): void {
                 <div role="status" aria-live="polite" class="ord__state">
                     <h1 class="t-h1">{{ heading }}</h1>
                     <p class="t-lead ord__lead">{{ lead }}</p>
-                    <Link v-if="state === 'failed'" href="/kasse" class="btn btn--primary ord__retry">
-                        Zurück zur Kasse und noch einmal bezahlen
-                    </Link>
-                    <Link v-else-if="state === 'closed'" href="/warenkorb" class="btn btn--secondary ord__retry">
-                        Zum Warenkorb
-                    </Link>
+                    <Link v-if="state === 'failed'" href="/kasse" class="btn btn--primary ord__retry">{{ ' ' + tx('bestellung.zurueck-zur-kasse-und-noch') + ' ' }}</Link>
+                    <Link v-else-if="state === 'closed'" href="/warenkorb" class="btn btn--secondary ord__retry">{{ ' ' + tx('bestellung.zum-warenkorb') + ' ' }}</Link>
                 </div>
             </header>
             <p v-if="testPurchase" class="ord__lead ord__test-purchase">
-                <span class="tag tag--unknown ord__demo-tag">Demodaten</span>
+                <span class="tag tag--unknown ord__demo-tag">{{ tx('bestellung.demodaten') }}</span>
                 Ein Testkauf mit Beispieldaten: Er {{ invoicesOwn ? 'bekommt keine Rechnung, zählt' : 'zählt' }} in keiner echten Zahl des
                 Shops, und „Zurücksetzen“ nimmt ihn mit allen anderen Beispieldaten wieder heraus.
             </p>
 
             <dl class="ord__facts">
                 <div>
-                    <dt class="micro">Bestellnummer</dt>
+                    <dt class="micro">{{ tx('bestellung.bestellnummer') }}</dt>
                     <dd class="ord__number">{{ order.number }}</dd>
                 </div>
                 <div v-if="order.placedAt">
-                    <dt class="micro">Bestellt am</dt>
+                    <dt class="micro">{{ tx('bestellung.bestellt-am') }}</dt>
                     <dd class="data">{{ order.placedAt }}</dd>
                 </div>
                 <div>
-                    <dt class="micro">Status</dt>
+                    <dt class="micro">{{ tx('bestellung.status') }}</dt>
                     <dd>{{ order.statusLabel }}</dd>
                 </div>
                 <div v-if="order.vehicleLabel">
-                    <dt class="micro">Fahrzeug</dt>
+                    <dt class="micro">{{ tx('bestellung.fahrzeug') }}</dt>
                     <dd>
                         {{ order.vehicleLabel }}
                         <span v-if="order.keyNumbers" class="data">({{ order.keyNumbers }})</span>
@@ -333,7 +333,7 @@ function openAccount(): void {
 
                             <!-- A Komplettrad's rows, each its own line, as the basket and the checkout showed them (#15, D-355). -->
                             <table v-if="line.components?.length" class="ord__parts">
-                                <caption class="visually-hidden">Bestandteile</caption>
+                                <caption class="visually-hidden">{{ tx('bestellung.bestandteile') }}</caption>
                                 <tbody>
                                     <tr v-for="part in line.components" :key="part.label">
                                         <th scope="row">{{ part.label }}</th>
@@ -352,7 +352,7 @@ function openAccount(): void {
                                     <span class="data">
                                         <template v-if="line.documentNumber">Gutachten {{ line.documentNumber }} · </template>Fassung {{ line.verdict.documentRevision }}
                                     </span>
-                                    <span v-if="line.documentExample" class="tag tag--unknown">Beispieldaten</span>
+                                    <span v-if="line.documentExample" class="tag tag--unknown">{{ tx('bestellung.beispieldaten') }}</span>
                                 </p>
                                 <!-- One size needs the Abnahme, another does not: the line names them. A Komplettrad says its tyre's. -->
                                 <p v-if="entryBySize(line.verdict.conditionGroups?.sizes, line.verdict.papersExempt === true)" class="ord__entry">
@@ -379,10 +379,10 @@ function openAccount(): void {
 
                 <aside class="ord__side">
                     <div class="card">
-                        <h2 class="t-h3">Summe</h2>
+                        <h2 class="t-h3">{{ tx('bestellung.summe') }}</h2>
                         <dl class="sum">
                             <div class="sum__row">
-                                <dt>Zwischensumme</dt>
+                                <dt>{{ tx('bestellung.zwischensumme') }}</dt>
                                 <dd class="tabular">{{ order.subtotal }}</dd>
                             </div>
                             <div class="sum__row">
@@ -390,35 +390,33 @@ function openAccount(): void {
                                 <dd class="tabular">{{ order.shipping }}</dd>
                             </div>
                             <div v-if="order.deliveryTime" class="sum__row">
-                                <dt>Lieferzeit</dt>
+                                <dt>{{ tx('bestellung.lieferzeit') }}</dt>
                                 <dd>{{ order.deliveryTime }}</dd>
                             </div>
                             <div class="sum__row sum__row--total">
-                                <dt>Gesamt</dt>
+                                <dt>{{ tx('bestellung.gesamt') }}</dt>
                                 <dd class="tabular">{{ order.total }}</dd>
                             </div>
                         </dl>
                         <p class="price-legal">{{ totalNote(order.smallBusiness === true, order.tax, false) }}</p>
                         <!-- The invoice as issued, by a signed link (Invoices::link). -->
-                        <a v-if="invoice" class="ord__invoice" :href="invoice.href" target="_blank" rel="noopener">
-                            Rechnung {{ invoice.number }} herunterladen
-                        </a>
+                        <a v-if="invoice" class="ord__invoice" :href="invoice.href" target="_blank" rel="noopener">{{ ' ' + tx('bestellung.rechnung-nummer-herunterladen', { nummer: invoice.number }) + ' ' }}</a>
                     </div>
 
                     <!-- Guest by default; the account is offered once, after the order, in one click (Block G §2). -->
                     <div v-if="accountOffer" class="ord__account">
                         <template v-if="!accountSent">
-                            <h2 class="t-h3">Konto anlegen?</h2>
+                            <h2 class="t-h3">{{ tx('bestellung.konto-anlegen') }}</h2>
                             <p class="t-small ord__account-text">
                                 Wir schicken dir einen Link an {{ payment?.email ?? 'deine E-Mail-Adresse' }}, mit dem
                                 du dein Passwort festlegst – dann siehst du deine Bestellungen, Freigaben und Rechnungen jederzeit.
                             </p>
                             <button class="btn btn--secondary btn--block" type="button" :disabled="accountBusy" :aria-busy="accountBusy ? 'true' : undefined" @click="openAccount">
-                                Konto anlegen
+                                {{ tx('bestellung.konto-anlegen-2') }}
                             </button>
                         </template>
                         <p v-else class="t-small ord__account-text" role="status">
-                            Der Link ist unterwegs. Mit ihm legst du dein Passwort fest.
+                            {{ tx('bestellung.der-link-ist-unterwegs-mit') }}
                         </p>
                     </div>
 
@@ -427,12 +425,12 @@ function openAccount(): void {
                         <li class="ord__next-row">
                             <Icon name="truck" :size="20" />
                             <div>
-                                <p class="ord__next-title">Bestellung verfolgen</p>
+                                <p class="ord__next-title">{{ tx('bestellung.bestellung-verfolgen') }}</p>
                                 <p v-if="order.trackingCode" class="ord__next-text">
                                     Sendungsnummer <span class="data">{{ order.trackingCode }}</span>
                                 </p>
                                 <p v-else class="ord__next-text">
-                                    Die Sendungsnummer steht hier, sobald dein Paket unterwegs ist.
+                                    {{ tx('bestellung.die-sendungsnummer-steht-hier-sobald') }}
                                 </p>
                             </div>
                         </li>
@@ -440,10 +438,10 @@ function openAccount(): void {
                             <component :is="contact.phone ? 'a' : Link" class="ord__next-row ord__next-link" :href="questionHref">
                                 <Icon :name="contact.phone ? 'phone' : 'mail'" :size="20" />
                                 <div>
-                                    <p class="ord__next-title">Fragen zur Bestellung</p>
+                                    <p class="ord__next-title">{{ tx('bestellung.fragen-zur-bestellung') }}</p>
                                     <p class="ord__next-text">
                                         <span v-if="contact.phone" class="tabular">{{ contact.phone }}</span>
-                                        <span v-else>Schreib uns</span> · {{ contact.hours }}
+                                        <span v-else>{{ tx('bestellung.schreib-uns') }}</span> · {{ contact.hours }}
                                     </p>
                                 </div>
                                 <Icon name="chevron-right" :size="20" />

@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 import { ABNAHME_REQUIRED, PAPERS_EXEMPT } from '../../fitment/papers'
 import type { CheckResultView } from '../../types/pages'
 import type { VerdictStatus } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 const current: { props: Record<string, unknown>; url?: string } = { props: {} }
 
@@ -207,5 +208,14 @@ describe('the PDFs of the Gutachten', () => {
         expect(links.map((a) => a.text().replace(/\s+/g, ' '))).toEqual(['Gutachten vom 16.07.2025 (PDF, Seite 4)', 'Nachtrag 1 (PDF)'])
         expect(links.every((a) => a.attributes('target') === '_blank')).toBe(true)
         expect(mountResult('PERMITTED').find('[data-document-files]').exists()).toBe(false)
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountResult('PERMITTED').html())).toMatchSnapshot()
+        expect(stableHtml(mountResult('CONDITIONAL').html())).toMatchSnapshot()
+        expect(stableHtml(mountResult(null).html())).toMatchSnapshot()
     })
 })

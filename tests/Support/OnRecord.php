@@ -19,7 +19,7 @@ use RecursiveIteratorIterator;
 final class OnRecord
 {
     /** Everything that can hold a sentence someone reads: the engine, the shop, the admin, mails, PDFs, messages. */
-    public const SOURCES = ['app', 'resources/js', 'resources/views', 'lang'];
+    public const SOURCES = ['app', 'resources/js', 'resources/texts', 'resources/views', 'lang'];
 
     /** Tests, fixtures and the design specimen quote sentences on purpose. */
     private const SKIPPED = '#\.test\.ts$|\.spec\.ts$|\.fixture\.ts$|/__fixtures__/|/Design/|/Console/#';

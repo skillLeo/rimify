@@ -7,6 +7,10 @@
 
 import Icon from './Icon.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_ALLGEMEIN from '../../../texts/shop/allgemein.json'
+
+const tx = useShopText(TEXTS_ALLGEMEIN)
 defineProps<{
     steps: string[]
     /** The step on screen, from 0. */
@@ -41,7 +45,7 @@ const emit = defineEmits<{ go: [index: number] }>()
                         <template v-else>{{ index + 1 }}</template>
                     </span>
                     <span class="sk-steps__label">{{ step }}</span>
-                    <span v-if="index < current" class="visually-hidden">(erledigt)</span>
+                    <span v-if="index < current" class="visually-hidden">{{ tx('allgemein.erledigt') }}</span>
                 </button>
             </li>
         </ol>

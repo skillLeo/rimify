@@ -18,6 +18,10 @@ import { paragraphs } from '../../format'
 import { COOKIES } from '../../legal/cookies'
 import type { RechtlichesProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_RECHTLICHES from '../../../texts/shop/rechtliches.json'
+
+const tx = useShopText(TEXTS_RECHTLICHES)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<RechtlichesProps>()
@@ -73,13 +77,13 @@ const blocks = computed(() =>
                     given yet says so, visibly: never a guess, never the brand name standing in for the legal one.
                 -->
                 <section v-if="provider" class="rec__block rec__provider" aria-labelledby="rec-provider">
-                    <h2 id="rec-provider" class="t-h3">Angaben gemäß § 5 DDG</h2>
+                    <h2 id="rec-provider" class="t-h3">{{ tx('rechtliches.angaben-gemaess-5-ddg') }}</h2>
                     <p v-if="provider.notice" class="t-body rec__placeholder">{{ provider.notice }}</p>
                     <p v-else-if="provider.placeholder" class="t-body rec__placeholder">
-                        Platzhalter: Die folgenden Angaben sind Beispielwerte, nicht die des Betreibers. Sie werden vor dem Start ersetzt.
+                        {{ tx('rechtliches.platzhalter-die-folgenden-angaben-sind') }}
                     </p>
                     <p v-else-if="!provider.complete" class="t-body rec__placeholder">
-                        Vorläufig: Die Angaben zum Betreiber liegen noch nicht vollständig vor und werden vor dem Start ergänzt.
+                        {{ tx('rechtliches.vorlaeufig-die-angaben-zum-betreiber') }}
                     </p>
                     <dl class="rec__facts">
                         <div v-for="row in provider.rows" :key="row.label" class="rec__fact">
@@ -87,7 +91,7 @@ const blocks = computed(() =>
                             <!-- A field not given shows its marker, „[FIRMENNAME]“: never a guess (D-319). -->
                             <dd v-if="row.missing" class="rec__para rec__marker">{{ row.value }}</dd>
                             <dd v-else-if="row.value" class="rec__para">{{ row.value }}</dd>
-                            <dd v-else class="rec__missing">noch nicht angegeben</dd>
+                            <dd v-else class="rec__missing">{{ tx('rechtliches.noch-nicht-angegeben') }}</dd>
                         </div>
                     </dl>
                 </section>
@@ -106,16 +110,16 @@ const blocks = computed(() =>
                     Kanzlei's text, never instead of it (D-024).
                 -->
                 <section v-if="active === 'datenschutz'" id="cookies" class="rec__block rec__cookies" aria-labelledby="rec-cookies">
-                    <h2 id="rec-cookies" class="t-h3">Cookies bei RIMIFY</h2>
+                    <h2 id="rec-cookies" class="t-h3">{{ tx('rechtliches.cookies-bei-rimify') }}</h2>
                     <div class="rec__table">
                         <table>
                             <thead>
                                 <tr>
-                                    <th scope="col">Cookie</th>
-                                    <th scope="col">Art</th>
-                                    <th scope="col">Was es speichert</th>
-                                    <th scope="col">Laufzeit</th>
-                                    <th scope="col">So löschst du es</th>
+                                    <th scope="col">{{ tx('rechtliches.cookie') }}</th>
+                                    <th scope="col">{{ tx('rechtliches.art') }}</th>
+                                    <th scope="col">{{ tx('rechtliches.was-es-speichert') }}</th>
+                                    <th scope="col">{{ tx('rechtliches.laufzeit') }}</th>
+                                    <th scope="col">{{ tx('rechtliches.so-loeschst-du-es') }}</th>
                                 </tr>
                             </thead>
                             <tbody>

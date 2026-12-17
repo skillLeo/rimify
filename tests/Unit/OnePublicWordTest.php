@@ -17,14 +17,15 @@ function publicSourceFiles(): array
     $root = dirname(__DIR__, 2);
     $files = [];
 
-    foreach (['resources/js', 'app/Mail', 'app/Domain', 'resources/views'] as $dir) {
+    // resources/texts/shop: the pages' standard texts as they stand until an admin words them otherwise (B4, D-538).
+    foreach (['resources/js', 'resources/texts/shop', 'app/Mail', 'app/Domain', 'resources/views'] as $dir) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$dir, FilesystemIterator::SKIP_DOTS));
 
         foreach ($iterator as $file) {
             $path = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
 
             // The admin, the design specimen and the tests are not the shop.
-            if (in_array($file->getExtension(), ['php', 'vue', 'ts'], true)
+            if (in_array($file->getExtension(), ['php', 'vue', 'ts', 'json'], true)
                 && preg_match('#/Admin/|/admin/|/Design/|\.test\.ts$|\.spec\.ts$#', '/'.$path) !== 1) {
                 $files[] = $path;
             }
@@ -39,6 +40,9 @@ it('names the fourth answer „Noch nicht bestätigt“', function (): void {
 });
 
 it('says none of its three old names anywhere a customer reads', function (): void {
+    // The precondition: the pages' standard texts are read too, not only the code around them.
+    expect(array_filter(publicSourceFiles(), static fn (string $path): bool => str_starts_with($path, 'resources/texts/shop/')))->not->toBeEmpty();
+
     $root = dirname(__DIR__, 2);
     $found = [];
 

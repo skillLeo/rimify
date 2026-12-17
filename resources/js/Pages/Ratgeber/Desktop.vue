@@ -14,6 +14,10 @@ import Icon from '../../Components/Ui/Icon.vue'
 import { useShared } from '../../composables/useShared'
 import { paragraphs } from '../../format'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_RATGEBER from '../../../texts/shop/ratgeber.json'
+
+const tx = useShopText(TEXTS_RATGEBER)
 defineOptions({ layout: AppLayout })
 
 type Block =
@@ -78,7 +82,7 @@ onMounted(() => {
 
 <template>
     <Head>
-        <title>{{ guide.title }} – Blog</title>
+        <title>{{ tx('ratgeber.titel-blog', { titel: guide.title }) }}</title>
         <meta name="description" :content="description">
         <meta property="og:type" content="article" head-key="og:type">
         <meta property="og:site_name" content="RIMIFY" head-key="og:site_name">
@@ -92,11 +96,11 @@ onMounted(() => {
 
     <article class="container guide" aria-labelledby="guide-title">
         <header class="guide__head">
-            <Link href="/blog" class="label guide__back">Blog</Link>
+            <Link href="/blog" class="label guide__back">{{ tx('ratgeber.blog') }}</Link>
             <h1 id="guide-title" class="h1 guide__title">{{ guide.title }}</h1>
             <p class="small muted num guide__meta">
                 <Icon name="clock" :size="16" />
-                {{ guide.minutes }} Min. Lesezeit
+                {{ tx('ratgeber.minuten-min-lesezeit-2', { minuten: guide.minutes }) }}
             </p>
             <p v-if="guide.teaser" class="body-l guide__lead">{{ guide.teaser }}</p>
         </header>
@@ -154,7 +158,7 @@ onMounted(() => {
             </p>
 
             <nav v-if="others.length > 0" class="guide__more" aria-labelledby="guide-more">
-                <p id="guide-more" class="label">Weitere Artikel</p>
+                <p id="guide-more" class="label">{{ tx('ratgeber.weitere-artikel') }}</p>
                 <ul class="guide__list">
                     <li v-for="other in others" :key="other.slug">
                         <Link :href="other.href" class="link">{{ other.title }}</Link>

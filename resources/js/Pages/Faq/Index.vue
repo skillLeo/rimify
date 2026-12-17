@@ -18,6 +18,10 @@ import { paragraphs } from '../../format'
 import { contactHref } from '../../lib/contact'
 import type { FaqProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_FAQ from '../../../texts/shop/faq.json'
+
+const tx = useShopText(TEXTS_FAQ)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<FaqProps>()
@@ -55,22 +59,22 @@ const waHref = computed(() => `https://wa.me/${(props.contact.whatsapp ?? '').re
 </script>
 
 <template>
-    <Head title="Häufige Fragen" />
+    <Head :title="tx('faq.haeufige-fragen')" />
 
     <section class="section-dense">
         <div class="wrap faq">
             <div class="faq__main">
-                <h1 class="t-h1">Häufige Fragen</h1>
+                <h1 class="t-h1">{{ tx('faq.haeufige-fragen') }}</h1>
 
                 <form class="faq__search" role="search" @submit.prevent>
-                    <label class="visually-hidden" for="faq-q">Fragen durchsuchen</label>
+                    <label class="visually-hidden" for="faq-q">{{ tx('faq.fragen-durchsuchen') }}</label>
                     <Icon name="search" :size="20" />
                     <input
                         id="faq-q"
                         v-model="query"
                         class="field faq__input"
                         type="search"
-                        placeholder="Suchen"
+                        :placeholder="tx('faq.suchen')"
                         autocomplete="off"
                     >
                 </form>
@@ -101,16 +105,16 @@ const waHref = computed(() => `https://wa.me/${(props.contact.whatsapp ?? '').re
                 <!-- Nothing matched: name the term, offer the way back. -->
                 <div v-if="visibleGroups.length === 0" class="state faq__empty">
                     <Icon name="search" :size="24" />
-                    <p class="state__title">Keine Antwort zu „{{ query.trim() }}“ gefunden.</p>
+                    <p class="state__title">{{ tx('faq.keine-antwort-zu-suchbegriff-gefunden', { suchbegriff: query.trim() }) }}</p>
                     <p class="t-body">Versuche einen anderen Begriff, etwa „Eintragung“ oder „HSN“.</p>
-                    <button class="btn btn--primary" type="button" @click="query = ''">Suche löschen</button>
+                    <button class="btn btn--primary" type="button" @click="query = ''">{{ tx('faq.suche-loeschen') }}</button>
                 </div>
             </div>
 
             <aside class="card faq__help" aria-labelledby="faq-help-title">
-                <h2 id="faq-help-title" class="t-h3">Nicht gefunden, was du suchst?</h2>
+                <h2 id="faq-help-title" class="t-h3">{{ tx('faq.nicht-gefunden-was-du-suchst') }}</h2>
                 <!-- No reply-time promise: the client gave hours, and the hours are printed below. -->
-                <p class="t-body faq__help-sub">Schreib uns – wir helfen dir gern weiter.</p>
+                <p class="t-body faq__help-sub">{{ tx('faq.schreib-uns-wir-helfen') }}</p>
 
                 <ul class="faq__ways">
                     <li v-if="phone">
@@ -127,7 +131,7 @@ const waHref = computed(() => `https://wa.me/${(props.contact.whatsapp ?? '').re
                             <Icon name="phone" :size="20" />
                             <span>
                                 <span class="faq__way-value tabular">{{ contact.whatsapp }}</span>
-                                <span class="faq__way-note">WhatsApp</span>
+                                <span class="faq__way-note">{{ tx('faq.whatsapp') }}</span>
                             </span>
                         </a>
                     </li>
@@ -145,8 +149,8 @@ const waHref = computed(() => `https://wa.me/${(props.contact.whatsapp ?? '').re
 
                 <hr class="hr faq__rule">
 
-                <p class="faq__promo">Eine bestimmte Felge prüfen</p>
-                <Link href="/rimify-check" class="btn btn--secondary btn--block">RIMIFY-Check öffnen</Link>
+                <p class="faq__promo">{{ tx('faq.eine-bestimmte-felge-pruefen') }}</p>
+                <Link href="/rimify-check" class="btn btn--secondary btn--block">{{ tx('faq.rimify-check-oeffnen') }}</Link>
             </aside>
         </div>
     </section>

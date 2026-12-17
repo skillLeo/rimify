@@ -19,6 +19,10 @@ import { useShared } from '../../composables/useShared'
 import { DISCLAIMER } from '../../lib/rechner'
 import type { FelgenrechnerProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_RECHNER from '../../../texts/shop/rechner.json'
+
+const tx = useShopText(TEXTS_RECHNER)
 /* Inertia hands the rendered page as a VNode at runtime; its type names it a Component. */
 defineOptions({
     layout: (_: unknown, page: Component): VNode =>
@@ -41,7 +45,7 @@ const { state, update, sentences, shareParam, prefillLine } = useEtRechner({
 </script>
 
 <template>
-    <Head title="Felgenrechner">
+    <Head :title="tx('rechner.felgenrechner')">
         <meta name="description" :content="LEAD" head-key="description" />
     </Head>
 
@@ -65,11 +69,11 @@ const { state, update, sentences, shareParam, prefillLine } = useEtRechner({
         <RechnerShare :param="shareParam" block />
 
         <div class="rechner__about">
-            <h2 class="h4">So rechnest du</h2>
+            <h2 class="h4">{{ tx('rechner.so-rechnest-du') }}</h2>
             <ol class="rechner__steps">
-                <li>Gib Breite und Einpresstiefe deiner aktuellen Felge ein – und die Stärke der Distanzscheibe je Rad, wenn du eine fährst.</li>
-                <li>Gib dann die Werte der neuen Felge ein.</li>
-                <li>Die zwei Zeilen über der Zeichnung und die Zeichnung selbst zeigen, wie weit sich die Innen- und die Außenkante der neuen Felge gegenüber deiner aktuellen verschieben.</li>
+                <li>{{ tx('rechner.gib-breite-und-einpresstiefe-deiner') }}</li>
+                <li>{{ tx('rechner.gib-dann-die-werte-der') }}</li>
+                <li>{{ tx('rechner.die-zwei-zeilen-ueber-der') }}</li>
             </ol>
             <p class="small muted rechner__disclaimer"><ValueText :text="DISCLAIMER" /></p>
         </div>

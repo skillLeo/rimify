@@ -28,6 +28,10 @@ import { bandWheelAlt, bandWheelCaption, bandWheelStyle } from '../../lib/bandWh
 import type { BandWheel, EuTyreLabel } from '../../types/pages'
 import type { VehicleProp } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = withDefaults(
     defineProps<{
         tyre: EuTyreLabel | null
@@ -82,11 +86,11 @@ const wheelFailed = ref(false)
     <section id="h7" class="komplett dark" data-section="H7" aria-labelledby="h7-heading">
         <div class="container grid komplett__grid">
             <div class="komplett__text">
-                <h2 id="h7-heading" class="h2">Kompletträder – montiert und gewuchtet.</h2>
+                <h2 id="h7-heading" class="h2">{{ tx('startseite.komplettraeder-montiert-und-gewuchtet') }}</h2>
                 <!-- No promise that the Gutachten is delivered: nothing delivers it yet (ACCURACY D7). The heading says
                      „montiert und gewuchtet“; the line under it does not say it again (once per page). -->
-                <p class="body-l komplett__lead">Felge und Reifen kommen zusammen bei dir an.</p>
-                <Link :href="href" class="btn btn--light komplett__button">Kompletträder für dein Fahrzeug anzeigen</Link>
+                <p class="body-l komplett__lead">{{ tx('startseite.felge-und-reifen-kommen-zusammen') }}</p>
+                <Link :href="href" class="btn btn--light komplett__button">{{ tx('startseite.komplettraeder-fuer-dein-fahrzeug-anzeig') }}</Link>
             </div>
 
             <figure class="komplett__stage">

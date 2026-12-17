@@ -15,6 +15,10 @@ import { entryLine } from '../../../fitment/papers'
 import { withUnit } from '../../../format'
 import type { TyreCardView } from '../komplettradFlow'
 
+import { useShopText } from '../../../composables/useShopText'
+import TEXTS_KOMPLETTRAD from '../../../../texts/shop/komplettrad.json'
+
+const tx = useShopText(TEXTS_KOMPLETTRAD)
 /*
  * `papersExempt`: where the document frees the papers (§ 15 FZV) the size asks for the Abnahme alone, and the card says so, as the verdict does.
  * `group`: the radio group of its row — one per axle (D-532). `blocked`: a tyre that does not go with the other axle's choice, and why.
@@ -53,7 +57,7 @@ const failed = ref(false)
                     <span class="tc__label-item"><Icon name="fuel" :size="16" /> Kraftstoff {{ side.eu!.fuel }}</span>
                     <span class="tc__label-item"><Icon name="rain" :size="16" /> Nässe {{ side.eu!.wet }}</span>
                     <span class="tc__label-item"><Icon name="sound" :size="16" /> {{ withUnit(side.eu!.noiseDb, 'dB') }}</span>
-                    <span v-if="side.eu!.snowGrip" class="tc__label-item"><Icon name="snow" :size="16" /> Schnee</span>
+                    <span v-if="side.eu!.snowGrip" class="tc__label-item"><Icon name="snow" :size="16" /> {{ tx('komplettrad.schnee') }}</span>
                 </span>
 
                 <span v-if="card.answer?.entry" class="tc__entry">{{ entryLine(true, papersExempt === true) }}</span>

@@ -15,6 +15,10 @@ import { Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import type { GuideTeaser } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = defineProps<{ guides: GuideTeaser[] }>()
 
 const lead = computed(() => props.guides[0] ?? null)
@@ -29,7 +33,7 @@ function readingTime(minutes: number): string {
 <template>
     <section id="h10" class="guides" data-section="H10" aria-labelledby="h10-heading">
         <div class="container">
-            <h2 id="h10-heading" class="h2">Wissen, bevor du kaufst</h2>
+            <h2 id="h10-heading" class="h2">{{ tx('startseite.wissen-bevor-du-kaufst') }}</h2>
 
             <div class="grid guides__grid" :class="{ 'guides__grid--pair': pair }">
                 <article v-if="lead" class="guide guide--lead">

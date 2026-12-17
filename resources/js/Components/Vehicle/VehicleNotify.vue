@@ -15,6 +15,10 @@ import { computed, ref, useId } from 'vue'
 import { useShared } from '../../composables/useShared'
 import { contactHref } from '../../lib/contact'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_FAHRZEUG from '../../../texts/shop/fahrzeug.json'
+
+const tx = useShopText(TEXTS_FAHRZEUG)
 const props = defineProps<{
     vehicleId: number
     /** `BMW 3er` — how the sentence names the car. */
@@ -92,19 +96,19 @@ async function send(): Promise<void> {
 <template>
     <div class="vnotify">
         <p v-if="!byMail" class="t-body">
-            Du suchst eine Felge für {{ vehicleLabel }}?
-            <Link class="link" :href="askHref">Schreib uns</Link> – wir sehen nach, was es dafür gibt.
+            {{ tx('fahrzeug.du-suchst-eine-felge-fuer', { fahrzeug: vehicleLabel }) }}
+            <Link class="link" :href="askHref">{{ tx('fahrzeug.schreib-uns') }}</Link> – wir sehen nach, was es dafür gibt.
         </p>
 
         <p v-else-if="state === 'sent'" class="t-body vnotify__done" role="status">
-            Danke. Bestätige bitte den Link in unserer E-Mail – erst dann melden wir uns.
+            {{ tx('fahrzeug.danke-bestaetige-bitte-den-link') }}
         </p>
 
         <form v-else class="vnotify__form" @submit.prevent="send">
             <p class="t-body">
                 Sag uns deine E-Mail-Adresse – wir melden uns, sobald ein Gutachten dein Fahrzeug nennt.
             </p>
-            <label class="field-label vnotify__label" :for="`${id}-mail`">E-Mail-Adresse</label>
+            <label class="field-label vnotify__label" :for="`${id}-mail`">{{ tx('fahrzeug.e-mail-adresse') }}</label>
             <div class="vnotify__row">
                 <input
                     :id="`${id}-mail`"
@@ -125,11 +129,11 @@ async function send(): Promise<void> {
                     :disabled="state === 'sending'"
                     :aria-busy="state === 'sending' ? 'true' : undefined"
                 >
-                    Benachrichtigen, sobald verfügbar
+                    {{ tx('fahrzeug.benachrichtigen-sobald-verfuegbar') }}
                 </button>
             </div>
             <p :id="`${id}-error`" class="field-error" aria-live="polite">{{ error }}</p>
-            <p class="t-small quiet">Du bekommst zuerst eine Bestätigungsmail. Abmelden geht jederzeit mit einem Klick.</p>
+            <p class="t-small quiet">{{ tx('fahrzeug.du-bekommst-zuerst-eine-bestaetigungsmai') }}</p>
         </form>
     </div>
 </template>

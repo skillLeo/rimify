@@ -7,15 +7,19 @@
 
 import { Link } from '@inertiajs/vue3'
 import Icon from '../Ui/Icon.vue'
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 </script>
 
 <template>
     <div class="rc-teaser">
         <div class="rc-teaser__body">
             <h3 class="h4 rc-teaser__title">
-                <Link href="/felgenrechner" class="rc-teaser__link" prefetch>Breite und Einpresstiefe vergleichen</Link>
+                <Link href="/felgenrechner" class="rc-teaser__link" prefetch>{{ tx('startseite.breite-und-einpresstiefe-vergleichen') }}</Link>
             </h3>
-            <p class="body muted rc-teaser__text">Wie weit sich Innen- und Außenkante einer neuen Felge gegenüber deiner aktuellen verschieben.</p>
+            <p class="body muted rc-teaser__text">{{ tx('startseite.wie-weit-sich-innen-und') }}</p>
         </div>
         <Icon class="rc-teaser__icon" name="arrow-right" :size="24" />
     </div>

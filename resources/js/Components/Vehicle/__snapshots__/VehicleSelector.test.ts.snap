@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<div data-v-d18cdcb2="" class="vsel">
+  <!-- As tabs (the homepage, #15): one route at a time, the three in one cell — the tallest sets the height, so a
+             change of tab moves nothing below it (#7, D-112). -->
+  <!--v-if-->
+  <!-- Route one: the key numbers off the registration document — first in the markup, as a person reads and tabs it,
+             on every width; the layout only spaces, it never reorders. -->
+  <section data-v-d18cdcb2="" class="vsel__col vsel__col--keys" aria-labelledby="vsel-keys-title">
+    <h3 data-v-d18cdcb2="" id="vsel-keys-title" class="t-h3 vsel__title">Mit Schlüsselnummern</h3><!-- No vehicle dataset yet (KeyNumberSearch): one sentence, and Marke & Modell beside it is the way that works. -->
+    <form data-v-d18cdcb2="">
+      <div data-v-d18cdcb2="" class="vsel__keys">
+        <div data-v-d18cdcb2=""><label data-v-d18cdcb2="" class="field-label" for="hsn-/felgen-suchen">HSN</label><input data-v-d18cdcb2="" id="hsn-/felgen-suchen" class="field field--key" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="0005" value=""></div>
+        <div data-v-d18cdcb2=""><label data-v-d18cdcb2="" class="field-label" for="tsn-/felgen-suchen">TSN</label><input data-v-d18cdcb2="" id="tsn-/felgen-suchen" class="field field--key" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="582" value=""></div>
+</div><span data-v-d18cdcb2="" class="field-error"></span><!-- The answer to the question this form is asked most, next to the fields. -->
+      <p data-v-d18cdcb2="" class="field-help">Beide stehen in deiner Zulassungsbescheinigung Teil I – die HSN in Feld 2.1, die TSN in Feld TT.MM. <button data-v-d18cdcb2="" class="vsel__helplink" type="button">Abbildung zeigen</button></p><button data-v-d18cdcb2="" class="btn btn--primary btn--block vsel__go" type="submit">Fahrzeug wählen</button>
+</form>
+    <!-- The Fahrzeugschein read on the customer's own device: it fills the two fields above and asks with them
+                 (F5). On every page the selector stands on — the homepage's own route before #15, now everyone's. -->
+    <document-scan-stub data-v-d18cdcb2="" class="vsel__scan"></document-scan-stub>
+    <!-- Several matches. A confirmation, not a failure: the rows carry exactly what
+                 differs between the candidates and nothing that does not. -->
+    <!--v-if-->
+    <!--v-if-->
+</section>
+  <div data-v-d18cdcb2="" class="vsel__divider" aria-hidden="true"><span data-v-d18cdcb2="">oder</span></div><!-- As tabs, the scan is a route of its own; on a page it stands under the key numbers it fills. -->
+  <!--v-if-->
+  <!-- Route two: the guided drill. -->
+  <section data-v-d18cdcb2="" class="vsel__col vsel__col--drill" aria-labelledby="vsel-drill-title">
+    <div data-v-d18cdcb2="" class="vsel__head">
+      <!--v-if-->
+      <h3 data-v-d18cdcb2="" id="vsel-drill-title" class="t-h3 vsel__title">Marke wählen</h3>
+</div><label data-v-d18cdcb2="" class="visually-hidden" for="vsel-q-/felgen-suchen">Fahrzeug suchen – Marke, Modell, Typ, Name oder HSN und TSN</label>
+    <div data-v-d18cdcb2="" class="vsel__search"><span data-v-f5e8f75d="" data-v-d18cdcb2="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg></span><input data-v-d18cdcb2="" id="vsel-q-/felgen-suchen" class="field vsel__input" type="search" placeholder="Suchen, z. B. 3er E36 oder 0005 683" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+    <div data-v-d18cdcb2="" class="row-list vsel__rows"><button data-v-d18cdcb2="" class="row-item" type="button"><span data-v-d18cdcb2="" class="vsel__main"><span data-v-d18cdcb2="" class="vsel__label">BMW <!--v-if--></span>
+        <!--v-if-->
+        <!--v-if--></span><span data-v-d18cdcb2="" class="data vsel__note">3 Modelle</span>
+</button><!-- The search over the list (D-531): how many, then the cars under where they stand — or the places. -->
+      <!--v-if-->
+      <!--v-if-->
+</div>
+</section>
+</div>"
+`;

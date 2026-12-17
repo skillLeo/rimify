@@ -27,6 +27,10 @@ import { contactHref } from '../../lib/contact'
 import { formatNumber } from '../../lib/num'
 import type { FelgenProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_LISTE from '../../../texts/shop/liste.json'
+
+const tx = useShopText(TEXTS_LISTE)
 defineOptions({ layout: AppLayout })
 
 const props = defineProps<FelgenProps>()
@@ -196,15 +200,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="Felgen" />
+    <Head :title="tx('liste.felgen')" />
 
     <!-- The home page's alternation (#32, D-115): the pale blue band under the header, the results on white, a band to close. -->
     <section class="plp__top">
         <div class="container">
             <nav class="plp__crumbs t-small" aria-label="Brotkrumen">
-                <Link href="/">Startseite</Link>
+                <Link href="/">{{ tx('liste.startseite') }}</Link>
                 <span aria-hidden="true">/</span>
-                <span aria-current="page">Felgen</span>
+                <span aria-current="page">{{ tx('liste.felgen') }}</span>
             </nav>
 
             <div class="plp__head">
@@ -226,8 +230,8 @@ onBeforeUnmount(() => {
                 </p>
                 <!-- The acceptance set is sold with the test payment (rimify:demo --abnahme): the product page's own words. -->
                 <!-- Seeded demonstration rows are on this page: it says so, once (OVERHAUL.md §2), beside the header's badge. -->
-                <p v-if="demo && acceptance" class="micro quiet plp__demoline">Demodaten zum Ausprobieren – Preise und Bestände sind Beispielwerte; bestellen geht hier nur mit der Testzahlung, verschickt wird nichts.</p>
-                <p v-else-if="demo" class="micro quiet plp__demoline">Beispielsortiment – Preise und Bestände sind Beispielwerte, bestellen kannst du noch nicht.</p>
+                <p v-if="demo && acceptance" class="micro quiet plp__demoline">{{ tx('liste.demodaten-zum-ausprobieren-preise') }}</p>
+                <p v-else-if="demo" class="micro quiet plp__demoline">{{ tx('liste.beispielsortiment-preise-und-bestaende') }}</p>
             </div>
 
             <!-- The chosen car lacks what the answers wait for: asked by name the moment it is chosen, answered
@@ -242,7 +246,7 @@ onBeforeUnmount(() => {
             <div v-if="hasVehicle && vehicle && owed?.length" class="plp__ask plp__papers" data-papers>
                 <p class="plp__papers-lead">
                     <Icon name="info" :size="20" />
-                    <span>{{ owedLead }} <Link :href="contactHref({ subject: 'Reifen für mein Fahrzeug', from: '/felgen' })" class="link">Schreib uns</Link></span>
+                    <span>{{ owedLead }} <Link :href="contactHref({ subject: 'Reifen für mein Fahrzeug', from: '/felgen' })" class="link">{{ tx('liste.schreib-uns') }}</Link></span>
                 </p>
             </div>
 
@@ -252,14 +256,14 @@ onBeforeUnmount(() => {
                 <p class="plp__notice-text">
                     Wähle dein Fahrzeug, um nur Felgen zu sehen, die dafür freigegeben sind.
                 </p>
-                <Link href="/felgen-suchen" class="btn btn--primary">Fahrzeug wählen</Link>
+                <Link href="/felgen-suchen" class="btn btn--primary">{{ tx('liste.fahrzeug-waehlen') }}</Link>
             </div>
 
             <ul v-if="showFilters && sizeTiles.length > 1" class="plp__sizes" aria-label="Felgen nach Zollgröße">
                 <li v-for="size in sizeTiles" :key="size.value" class="plp__sizes-item">
                     <button class="plp__size" type="button" :aria-pressed="size.on" :disabled="size.count === 0 && !size.on" @click="filters.toggle('zoll', size.value)">
                         <span class="display num plp__size-number">{{ size.inch }}</span>
-                        <span class="small muted">Zoll</span>
+                        <span class="small muted">{{ tx('liste.zoll') }}</span>
                         <span class="small num muted">{{ size.line }}</span>
                         <Icon v-if="size.on" name="check" :size="20" class="plp__size-check" />
                     </button>
@@ -306,7 +310,7 @@ onBeforeUnmount(() => {
                 <div ref="results" class="plp__results">
                     <!-- The tiles' names are third-level headings; this is the second level they stand under, on every
                          width — on a phone „Filter“ is a button, not a heading (finding 112). -->
-                    <h2 class="visually-hidden">Ergebnisse</h2>
+                    <h2 class="visually-hidden">{{ tx('liste.ergebnisse') }}</h2>
                     <!-- The same card as the homepage (home-overhaul.md §1): one CTA, one checkbox. -->
                     <div v-if="cards.length > 0" class="tile-grid plp__grid">
                         <ProductTile
@@ -349,9 +353,9 @@ onBeforeUnmount(() => {
                                 type="button"
                                 @click="filters.reset()"
                             >
-                                Filter zurücksetzen
+                                {{ tx('liste.filter-zuruecksetzen') }}
                             </button>
-                            <Link v-if="catalogueEmpty" :href="contactHref({ subject: 'Ich suche eine Felge', from: '/felgen' })" class="btn btn--secondary">Schreib uns</Link>
+                            <Link v-if="catalogueEmpty" :href="contactHref({ subject: 'Ich suche eine Felge', from: '/felgen' })" class="btn btn--secondary">{{ tx('liste.schreib-uns') }}</Link>
                             <Link v-else href="/felgen-suchen" class="btn btn--secondary">{{ hasVehicle ? 'Anderes Fahrzeug wählen' : 'Fahrzeug wählen' }}</Link>
                         </div>
                     </div>
@@ -382,8 +386,8 @@ onBeforeUnmount(() => {
                 <p class="plp__closing-lead">{{ hasVehicle ? 'Schreib uns, wir sehen für dein Fahrzeug nach.' : 'Im RIMIFY-Check siehst du, ob sie für dein Auto freigegeben ist und unter welchen Auflagen.' }}</p>
             </div>
             <div class="cluster">
-                <Link v-if="!hasVehicle" href="/rimify-check" class="btn btn--primary">Zum RIMIFY-Check</Link>
-                <Link :href="contactHref({ subject: 'Frage zu einer Felge', from: '/felgen' })" class="btn" :class="hasVehicle ? 'btn--primary' : 'btn--secondary'">Schreib uns</Link>
+                <Link v-if="!hasVehicle" href="/rimify-check" class="btn btn--primary">{{ tx('liste.zum-rimify-check') }}</Link>
+                <Link :href="contactHref({ subject: 'Frage zu einer Felge', from: '/felgen' })" class="btn" :class="hasVehicle ? 'btn--primary' : 'btn--secondary'">{{ tx('liste.schreib-uns') }}</Link>
             </div>
         </div>
     </section>

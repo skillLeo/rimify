@@ -9,6 +9,10 @@ import { Head } from '@inertiajs/vue3'
 import AppLayout from '../../Layouts/AppLayout.vue'
 import Icon from '../../Components/Art/Icon.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_GUTACHTEN_BEISPIEL from '../../../texts/shop/gutachten-beispiel.json'
+
+const tx = useShopText(TEXTS_GUTACHTEN_BEISPIEL)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 defineProps<{
@@ -24,7 +28,7 @@ defineProps<{
         <div class="wrap ex">
             <p class="ex__mark">
                 <Icon name="info" :size="20" />
-                <span class="tag tag--unknown">Beispieldaten</span>
+                <span class="tag tag--unknown">{{ tx('gutachten-beispiel.beispieldaten') }}</span>
             </p>
             <h1 class="t-h1">{{ document.label }} – nur als Beispiel hinterlegt</h1>
             <p class="t-lead ex__lead">
@@ -33,11 +37,10 @@ defineProps<{
             </p>
             <p v-if="document.issuer" class="ex__issuer">{{ document.issuer }}</p>
             <p v-if="pdf" class="ex__open">
-                <a class="btn btn--secondary" :href="pdf.url" target="_blank" rel="noopener">
-                    Das Dokument öffnen (PDF<template v-if="pdf.page">, Seite {{ pdf.page }}</template>)
+                <a class="btn btn--secondary" :href="pdf.url" target="_blank" rel="noopener">{{ ' ' + tx('gutachten-beispiel.das-dokument-oeffnen-pdf') }}<template v-if="pdf.page">, Seite {{ pdf.page }}</template>)
                 </a>
             </p>
-            <p v-else class="ex__issuer">Die Datei zu diesem Dokument liegt gerade nicht bei uns.</p>
+            <p v-else class="ex__issuer">{{ tx('gutachten-beispiel.die-datei-zu-diesem-dokument') }}</p>
         </div>
     </section>
 </template>

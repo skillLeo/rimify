@@ -7,6 +7,10 @@
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import AppLayout from '../../Layouts/AppLayout.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KONTO from '../../../texts/shop/konto.json'
+
+const tx = useShopText(TEXTS_KONTO)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const form = useForm({ email: '', password: '' })
@@ -17,31 +21,31 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Anmelden" />
+    <Head :title="tx('konto.anmelden')" />
 
     <section class="section--tight">
         <div class="container">
             <div class="konto">
-                <h1 class="h1">Mein Konto</h1>
-                <p class="konto__lead">Ein Konto legst du nach deiner ersten Bestellung an. Bestellen kannst du auch ohne.</p>
+                <h1 class="h1">{{ tx('konto.mein-konto') }}</h1>
+                <p class="konto__lead">{{ tx('konto.ein-konto-legst-du-nach') }}</p>
 
                 <form class="konto__form" novalidate @submit.prevent="submit">
                     <div class="form-field">
-                        <label class="form-field__label" for="konto-mail">E-Mail</label>
+                        <label class="form-field__label" for="konto-mail">{{ tx('konto.e-mail') }}</label>
                         <input id="konto-mail" v-model="form.email" class="input" type="email" inputmode="email" autocomplete="email" aria-describedby="konto-mail-err" :aria-invalid="form.errors.email ? 'true' : undefined">
                         <p id="konto-mail-err" class="form-field__error">{{ form.errors.email ?? '' }}</p>
                     </div>
                     <div class="form-field">
-                        <label class="form-field__label" for="konto-pass">Passwort</label>
+                        <label class="form-field__label" for="konto-pass">{{ tx('konto.passwort') }}</label>
                         <input id="konto-pass" v-model="form.password" class="input" type="password" autocomplete="current-password" aria-describedby="konto-pass-err" :aria-invalid="form.errors.password ? 'true' : undefined">
                         <p id="konto-pass-err" class="form-field__error">{{ form.errors.password ?? '' }}</p>
                     </div>
                     <div>
-                        <button class="btn btn--primary" type="submit" :disabled="form.processing" :aria-busy="form.processing ? 'true' : undefined">Anmelden</button>
+                        <button class="btn btn--primary" type="submit" :disabled="form.processing" :aria-busy="form.processing ? 'true' : undefined">{{ tx('konto.anmelden') }}</button>
                     </div>
                 </form>
 
-                <p class="konto__alt"><Link class="link" href="/konto/passwort-vergessen">Passwort vergessen?</Link></p>
+                <p class="konto__alt"><Link class="link" href="/konto/passwort-vergessen">{{ tx('konto.passwort-vergessen') }}</Link></p>
             </div>
         </div>
     </section>

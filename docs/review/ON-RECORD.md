@@ -49,7 +49,7 @@ Gutachten“, „Wörtlich aus dem Gutachten“). Those were read by eye; the tw
 | „Wir zeigen dir nur Felgen, deren Gutachten dein Fahrzeug ausdrücklich nennt – mit den zulässigen Reifengrößen und allen Auflagen.“ | customer / operator | `Components/Home/HomeHero.vue` | what the listing shows: wheels with a released row for the car |
 | „RIMIFY zeigt dir nur Felgen, deren Gutachten dein Fahrzeug ausdrücklich nennt – mit den zulässigen Reifengrößen und allen Auflagen.“ | customer / operator | `Pages/Startseite/meta.ts` | the same promise, as the page description |
 | „Nur Felgen, deren Gutachten dein Fahrzeug nennt – mit Reifengrößen und Auflagen.“ | customer / operator | `Pages/Startseite/Mobile.vue` | the same promise, on the phone |
-| „Danach siehst du nur Felgen, deren Gutachten dein Auto nennt.“ | customer / operator | `Pages/FelgenSuchen/Index.vue` | the same promise, in the vehicle picker |
+| „Danach siehst du nur Felgen, deren Gutachten dein Auto nennt.“ | customer / operator | `Pages/FelgenSuchen/Index.vue`, `resources/texts/locked.json` | the same promise, in the vehicle picker |
 | „Rechenwerte ersetzen kein Gutachten.“ | customer / operator | `lib/rechner.ts` | a disclaimer on the calculator: its figures are not an approval |
 | „„Nachtrag“ meint hier den Stand der EG-Typgenehmigung deines Fahrzeugs, nicht den des Gutachtens.“ | customer / operator | `Components/Product/FitmentDetail.vue` | explains which of two things the word „Nachtrag“ names |
 | „Ein Dokument kann sich nicht selbst ablösen.“ | customer / operator | `Models/ApprovalDocument.php` | a rule of the record |

@@ -23,6 +23,10 @@ import Icon from '../../Components/Ui/Icon.vue'
 import { useShared } from '../../composables/useShared'
 import type { KontaktProps } from '../../types/pages'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KONTAKT from '../../../texts/shop/kontakt.json'
+
+const tx = useShopText(TEXTS_KONTAKT)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<KontaktProps>()
@@ -212,12 +216,12 @@ const backHref = computed(() => props.prefill?.from ?? '/')
 </script>
 
 <template>
-    <Head title="Kontakt" />
+    <Head :title="tx('kontakt.kontakt')" />
 
     <section class="section--tight">
         <div class="container grid kon">
             <header class="kon__head">
-                <h1 class="h1">Kontakt</h1>
+                <h1 class="h1">{{ tx('kontakt.kontakt') }}</h1>
                 <p class="body-l muted prose kon__lead">Fragen zu einer Felge, zu einer Bestellung oder zu einem Gutachten? Schreib uns.</p>
             </header>
 
@@ -228,36 +232,36 @@ const backHref = computed(() => props.prefill?.from ?? '/')
                         <span>Danke{{ form.name ? `, ${form.name}` : '' }} – {{ delivery.mailed ? 'deine Nachricht ist angekommen.' : 'deine Nachricht ist bei uns gespeichert.' }}</span>
                     </h2>
                     <p class="body muted kon__done-text">
-                        Wir antworten dir an <strong class="kon__email">{{ form.email }}</strong>.<template v-if="delivery.copied"> Eine Kopie deiner Nachricht ist schon in deinem Postfach.</template>
+                        Wir antworten dir an <strong class="kon__email">{{ form.email }}</strong>.<template v-if="delivery.copied">{{ ' ' + tx('kontakt.eine-kopie-deiner-nachricht-ist') }}</template>
                     </p>
                     <div class="kon__done-go">
                         <Link class="btn btn--primary" :href="backHref">{{ prefill?.from ? 'Zurück zur vorherigen Seite' : 'Zur Startseite' }}</Link>
-                        <button class="btn btn--secondary" type="button" @click="again">Noch eine Nachricht schreiben</button>
+                        <button class="btn btn--secondary" type="button" @click="again">{{ tx('kontakt.noch-eine-nachricht-schreiben') }}</button>
                     </div>
                 </div>
 
                 <form v-else class="kon__form" novalidate @submit.prevent="submit">
                     <div class="kon__pair">
                         <div class="form-field">
-                            <label class="form-field__label" for="kon-name">Dein Name</label>
+                            <label class="form-field__label" for="kon-name">{{ tx('kontakt.dein-name') }}</label>
                             <input id="kon-name" v-model="form.name" class="input" type="text" autocomplete="name" maxlength="120" aria-describedby="kon-name-err" :aria-invalid="form.errors.name ? 'true' : undefined" @blur="check('name')" @input="recheck('name')">
                             <p id="kon-name-err" class="form-field__error">{{ form.errors.name ?? '' }}</p>
                         </div>
                         <div class="form-field">
-                            <label class="form-field__label" for="kon-email">Deine E-Mail-Adresse</label>
+                            <label class="form-field__label" for="kon-email">{{ tx('kontakt.deine-e-mail-adresse') }}</label>
                             <input id="kon-email" v-model="form.email" class="input" type="email" inputmode="email" autocomplete="email" maxlength="190" aria-describedby="kon-email-err" :aria-invalid="form.errors.email ? 'true' : undefined" @blur="check('email')" @input="recheck('email')">
                             <p id="kon-email-err" class="form-field__error">{{ form.errors.email ?? '' }}</p>
                         </div>
                     </div>
 
                     <div class="form-field">
-                        <label class="form-field__label" for="kon-subject">Betreff</label>
-                        <input id="kon-subject" v-model="form.subject" class="input" type="text" maxlength="150" placeholder="z. B. Frage zu einer Felge" aria-describedby="kon-subject-err" :aria-invalid="form.errors.subject ? 'true' : undefined" @blur="check('subject')" @input="recheck('subject')">
+                        <label class="form-field__label" for="kon-subject">{{ tx('kontakt.betreff') }}</label>
+                        <input id="kon-subject" v-model="form.subject" class="input" type="text" maxlength="150" :placeholder="tx('kontakt.z-b-frage-zu-einer')" aria-describedby="kon-subject-err" :aria-invalid="form.errors.subject ? 'true' : undefined" @blur="check('subject')" @input="recheck('subject')">
                         <p id="kon-subject-err" class="form-field__error">{{ form.errors.subject ?? '' }}</p>
                     </div>
 
                     <div class="form-field">
-                        <label class="form-field__label" for="kon-message">Deine Nachricht</label>
+                        <label class="form-field__label" for="kon-message">{{ tx('kontakt.deine-nachricht') }}</label>
                         <textarea id="kon-message" v-model="form.message" class="input kon__area" rows="7" maxlength="5000" :aria-describedby="vehicle ? 'kon-message-err' : 'kon-message-help kon-message-err'" :aria-invalid="form.errors.message ? 'true' : undefined" @blur="check('message')" @input="recheck('message')" />
                         <p v-if="!vehicle" id="kon-message-help" class="form-field__help">Geht es darum, ob eine Felge an dein Auto darf? Dann nenn uns gern HSN, TSN und Modell – sie stehen in deiner Zulassungsbescheinigung Teil I, Felder 2.1 und 2.2.</p>
                         <p id="kon-message-err" class="form-field__error">{{ form.errors.message ?? '' }}</p>
@@ -265,12 +269,12 @@ const backHref = computed(() => props.prefill?.from ?? '/')
 
                     <label v-if="vehicleLine" class="check kon__vehicle">
                         <input v-model="form.withVehicle" type="checkbox">
-                        <span>Mein Fahrzeug mitschicken: <strong>{{ vehicleLine }}</strong></span>
+                        <span>{{ tx('kontakt.mein-fahrzeug-mitschicken') }} <strong>{{ vehicleLine }}</strong></span>
                     </label>
 
                     <!-- The honeypot: hidden from people and from screen readers, so only a script fills it. -->
                     <div class="kon__trap" aria-hidden="true">
-                        <label for="kon-leer">Bitte dieses Feld leer lassen</label>
+                        <label for="kon-leer">{{ tx('kontakt.bitte-dieses-feld-leer-lassen') }}</label>
                         <input id="kon-leer" v-model="form.rmf_leer" type="text" name="rmf_leer" tabindex="-1" autocomplete="off">
                     </div>
 
@@ -282,13 +286,12 @@ const backHref = computed(() => props.prefill?.from ?? '/')
                     <div class="kon__go">
                         <button class="btn btn--primary" type="submit" :disabled="form.processing" :aria-busy="form.processing ? 'true' : undefined">
                             <Icon name="mail" :size="20" />
-                            Nachricht senden
+                            {{ tx('kontakt.nachricht-senden') }}
                         </button>
-                        <p v-if="copyByMail" class="small muted kon__copy">Du bekommst eine Kopie an deine E-Mail-Adresse.</p>
+                        <p v-if="copyByMail" class="small muted kon__copy">{{ tx('kontakt.du-bekommst-eine-kopie-an') }}</p>
                     </div>
                     <p v-if="offline" class="notice notice--bad kon__offline" role="alert">
-                        Die Nachricht ist nicht bei uns angekommen – die Verbindung ist gerade weg. Dein Text bleibt hier stehen; schick
-                        ihn gleich noch einmal.
+                        {{ tx('kontakt.die-nachricht-ist-nicht-bei') }}
                     </p>
                     <!-- Sent sooner than a person writes, or from a page without a ticket: said, never swallowed (#12). -->
                     <p v-if="form.errors.ticket" class="notice notice--bad kon__offline" role="alert">{{ form.errors.ticket }}</p>
@@ -296,7 +299,7 @@ const backHref = computed(() => props.prefill?.from ?? '/')
             </div>
 
             <aside class="kon__aside" aria-labelledby="kon-aside-title">
-                <h2 id="kon-aside-title" class="h4">Lieber direkt?</h2>
+                <h2 id="kon-aside-title" class="h4">{{ tx('kontakt.lieber-direkt') }}</h2>
                 <ul class="kon__ways">
                     <!-- The address to read and copy, not a link: every way to write to us here is the form (the client's
                          #26, D-144). One click selects all of it. -->
@@ -304,7 +307,7 @@ const backHref = computed(() => props.prefill?.from ?? '/')
                         <Icon name="mail" :size="20" class="kon__way-mark" />
                         <span>
                             <span class="kon__way-value kon__way-value--copy" translate="no">{{ contact.email }}</span>
-                            <span class="kon__way-note">Zum Kopieren in dein eigenes E-Mail-Programm</span>
+                            <span class="kon__way-note">{{ tx('kontakt.zum-kopieren-in-dein-eigenes') }}</span>
                         </span>
                     </li>
                     <li v-if="contact.phone">
@@ -312,7 +315,7 @@ const backHref = computed(() => props.prefill?.from ?? '/')
                             <Icon name="phone" :size="20" class="kon__way-mark" />
                             <span>
                                 <span class="kon__way-value num">{{ contact.phone }}</span>
-                                <span class="kon__way-note">Telefon</span>
+                                <span class="kon__way-note">{{ tx('kontakt.telefon') }}</span>
                             </span>
                         </a>
                     </li>
@@ -322,7 +325,7 @@ const backHref = computed(() => props.prefill?.from ?? '/')
                             <span class="kon__slot" aria-hidden="true" />
                             <span>
                                 <span class="kon__way-value num">{{ contact.whatsapp }}</span>
-                                <span class="kon__way-note">WhatsApp</span>
+                                <span class="kon__way-note">{{ tx('kontakt.whatsapp') }}</span>
                             </span>
                         </a>
                     </li>

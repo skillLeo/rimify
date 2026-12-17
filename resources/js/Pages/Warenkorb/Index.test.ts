@@ -2,6 +2,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { BasketLine, BasketTotals } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 /*
  * The basket (ACCURACY.md D4, D7; findings #38, #39): no carrier, shipping named and left out of
@@ -238,5 +239,13 @@ describe('Warenkorb', () => {
         expect(withSet!.find('[data-go-set]').text()).toBe('Zum Satz')
         expect(without!.find('.bl__reason').text()).toBe(refused)
         expect(without!.find('[data-go-set]').exists()).toBe(false)
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountBasket().html())).toMatchSnapshot()
+        expect(stableHtml(mountBasket({ lines: [] }).html())).toMatchSnapshot()
     })
 })

@@ -1,0 +1,61 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<section data-v-71c6b865="" class="section--tight">
+  <div data-v-71c6b865="" class="container grid kon">
+    <header data-v-71c6b865="" class="kon__head">
+      <h1 data-v-71c6b865="" class="h1">Kontakt</h1>
+      <p data-v-71c6b865="" class="body-l muted prose kon__lead">Fragen zu einer Felge, zu einer Bestellung oder zu einem Gutachten? Schreib uns.</p>
+</header>
+    <div data-v-71c6b865="" class="kon__main">
+      <form data-v-71c6b865="" class="kon__form" novalidate="">
+        <div data-v-71c6b865="" class="kon__pair">
+          <div data-v-71c6b865="" class="form-field"><label data-v-71c6b865="" class="form-field__label" for="kon-name">Dein Name</label><input data-v-71c6b865="" id="kon-name" class="input" type="text" autocomplete="name" maxlength="120" aria-describedby="kon-name-err">
+            <p data-v-71c6b865="" id="kon-name-err" class="form-field__error"></p>
+</div>
+          <div data-v-71c6b865="" class="form-field"><label data-v-71c6b865="" class="form-field__label" for="kon-email">Deine E-Mail-Adresse</label><input data-v-71c6b865="" id="kon-email" class="input" type="email" inputmode="email" autocomplete="email" maxlength="190" aria-describedby="kon-email-err">
+            <p data-v-71c6b865="" id="kon-email-err" class="form-field__error"></p>
+</div>
+</div>
+        <div data-v-71c6b865="" class="form-field"><label data-v-71c6b865="" class="form-field__label" for="kon-subject">Betreff</label><input data-v-71c6b865="" id="kon-subject" class="input" type="text" maxlength="150" placeholder="z. B. Frage zu einer Felge" aria-describedby="kon-subject-err">
+          <p data-v-71c6b865="" id="kon-subject-err" class="form-field__error"></p>
+</div>
+        <div data-v-71c6b865="" class="form-field"><label data-v-71c6b865="" class="form-field__label" for="kon-message">Deine Nachricht</label><textarea data-v-71c6b865="" id="kon-message" class="input kon__area" rows="7" maxlength="5000" aria-describedby="kon-message-help kon-message-err"></textarea>
+          <p data-v-71c6b865="" id="kon-message-help" class="form-field__help">Geht es darum, ob eine Felge an dein Auto darf? Dann nenn uns gern HSN, TSN und Modell – sie stehen in deiner Zulassungsbescheinigung Teil I, Felder 2.1 und TT.MM.</p>
+          <p data-v-71c6b865="" id="kon-message-err" class="form-field__error"></p>
+</div>
+        <!--v-if-->
+        <!-- The honeypot: hidden from people and from screen readers, so only a script fills it. -->
+        <div data-v-71c6b865="" class="kon__trap" aria-hidden="true"><label data-v-71c6b865="" for="kon-leer">Bitte dieses Feld leer lassen</label><input data-v-71c6b865="" id="kon-leer" type="text" name="rmf_leer" tabindex="-1" autocomplete="off"></div>
+        <p data-v-71c6b865="" class="small muted kon__privacy">Wir verwenden deine Angaben nur, um deine Nachricht zu beantworten. Mehr dazu in der <a data-v-71c6b865="" href="/rechtliches/datenschutz">Datenschutzerklärung</a>.</p>
+        <div data-v-71c6b865="" class="kon__go"><button data-v-71c6b865="" class="btn btn--primary" type="submit"><svg data-v-ffac53b9="" data-v-71c6b865="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon">
+              <rect x="3" y="5.5" width="18" height="13"></rect>
+              <path d="m3.5 6.5 8.5 6.2 8.5-6.2"></path>
+            </svg> Nachricht senden</button>
+          <!--v-if-->
+</div>
+        <!--v-if-->
+        <!-- Sent sooner than a person writes, or from a page without a ticket: said, never swallowed (#12). -->
+        <!--v-if-->
+</form>
+</div>
+    <aside data-v-71c6b865="" class="kon__aside" aria-labelledby="kon-aside-title">
+      <h2 data-v-71c6b865="" id="kon-aside-title" class="h4">Lieber direkt?</h2>
+      <ul data-v-71c6b865="" class="kon__ways">
+        <!-- The address to read and copy, not a link: every way to write to us here is the form (the client's
+                         #26, D-144). One click selects all of it. -->
+        <li data-v-71c6b865="" class="kon__way kon__way--text"><svg data-v-ffac53b9="" data-v-71c6b865="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon kon__way-mark">
+            <rect x="3" y="5.5" width="18" height="13"></rect>
+            <path d="m3.5 6.5 8.5 6.2 8.5-6.2"></path>
+          </svg><span data-v-71c6b865=""><span data-v-71c6b865="" class="kon__way-value kon__way-value--copy" translate="no">service@example.com</span><span data-v-71c6b865="" class="kon__way-note">Zum Kopieren in dein eigenes E-Mail-Programm</span></span></li>
+        <!--v-if-->
+        <!--v-if-->
+        <li data-v-71c6b865="" class="kon__hours"><svg data-v-ffac53b9="" data-v-71c6b865="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon">
+            <circle cx="12" cy="12" r="8.5"></circle>
+            <path d="M12 7.5V12l3 2"></path>
+          </svg><span data-v-71c6b865="" class="num">Mo–Fr 9:00–17:00 Uhr</span></li>
+</ul>
+</aside>
+</div>
+</section>"
+`;

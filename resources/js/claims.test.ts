@@ -7,11 +7,15 @@ import { describe, expect, it } from 'vitest'
  * because a comment explaining why a claim is gone is not a claim.
  */
 
-const sources = import.meta.glob<string>(['./**/*.vue', './**/*.ts', '!./**/*.test.ts', '!./**/*.d.ts'], {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-})
+const sources = {
+    ...import.meta.glob<string>(['./**/*.vue', './**/*.ts', '!./**/*.test.ts', '!./**/*.d.ts'], {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+    }),
+    // The pages' standard texts, as they stand until an admin words them otherwise (B4, D-538): what the pages print.
+    ...import.meta.glob<string>('../texts/shop/*.json', { query: '?raw', import: 'default', eager: true }),
+}
 
 /** Phrase → why it may not render. */
 const RETIRED: Record<string, string> = {
@@ -50,6 +54,7 @@ function withoutComments(source: string): string {
 describe('retired claims', () => {
     it('finds the sources to check', () => {
         expect(Object.keys(sources).length).toBeGreaterThan(100)
+        expect(Object.keys(sources).filter((file) => file.startsWith('../texts/shop/')).length).toBeGreaterThan(20)
     })
 
     it.each(Object.entries(RETIRED))('never says "%s" (%s)', (phrase) => {

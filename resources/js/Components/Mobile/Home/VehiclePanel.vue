@@ -19,6 +19,10 @@ import { useShared } from '../../../composables/useShared'
 import type { HomeSelector } from '../../../types/pages'
 import type { GarageVehicle } from '../../../types/rimify'
 
+import { useShopText } from '../../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = withDefaults(
     defineProps<{
         selector: HomeSelector
@@ -51,7 +55,7 @@ function removeVehicle(): void {
 <template>
     <!-- With a vehicle: the panel names it and offers the listing. -->
     <div v-if="vehicle" class="vpanel vpanel--vehicle">
-        <span class="label">Dein Fahrzeug</span>
+        <span class="label">{{ tx('startseite.dein-fahrzeug') }}</span>
         <p class="h3">{{ vehicle.label }}</p>
         <!-- Feld K first where it is what tells the car apart; the unknown build window then says nothing. -->
         <p class="small num muted">{{ vehicle.approval ?? `${vehicle.keyNumbers} · ${vehicle.buildWindow}` }}</p>
@@ -64,8 +68,8 @@ function removeVehicle(): void {
             {{ total === 0 ? ZERO_LABEL : total !== null ? passendeAnzeigen(total) : 'Passende Felgen anzeigen' }}
         </Link>
         <div class="vpanel__links">
-            <Link href="/felgen-suchen" class="link">Fahrzeug ändern</Link>
-            <button class="link" type="button" @click="removeVehicle">Fahrzeug entfernen</button>
+            <Link href="/felgen-suchen" class="link">{{ tx('startseite.fahrzeug-aendern') }}</Link>
+            <button class="link" type="button" @click="removeVehicle">{{ tx('startseite.fahrzeug-entfernen') }}</button>
         </div>
     </div>
 
@@ -87,7 +91,7 @@ function removeVehicle(): void {
 
         <!-- Saved vehicles (F7). -->
         <div v-if="garage.length" class="vpanel__garage">
-            <span class="label">Zuletzt gewählt:</span>
+            <span class="label">{{ tx('startseite.zuletzt-gewaehlt') }}</span>
             <div class="chip-row">
                 <button
                     v-for="entry in garage"

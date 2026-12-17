@@ -1,0 +1,195 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`B4 · the page as before, while no text is changed > renders the same markup 1`] = `
+"<!-- D-493 (the client's annotated release 43): the content starts higher — less room above the crumbs and under them. -->
+<section data-v-75128d49="" class="section-dense pdp-page">
+  <div data-v-75128d49="" class="wrap">
+    <nav data-v-75128d49="" class="pdp__crumbs t-small" aria-label="Brotkrumen"><a data-v-75128d49="" href="/">Startseite</a><span data-v-75128d49="" aria-hidden="true">/</span><a data-v-75128d49="" href="/felgen">Felgen</a><span data-v-75128d49="" aria-hidden="true">/</span><span data-v-75128d49="" aria-current="page" translate="no">MOTEC MCR4 Ultimate</span></nav>
+    <div data-v-75128d49="" class="pdp">
+      <!-- Gallery: the selected finish's own studio photograph, with a thumbnail per
+                     further angle — only real shots, never drawings posing as three views. A
+                     finish without a photograph is drawn, alone. The finish is chosen once, with
+                     the swatches in the purchase panel. -->
+      <div data-v-75128d49="" class="pdp__gallery">
+        <div data-v-75128d49="" class="well pdp__well pdp__well--photo">
+          <!-- The photograph is its own button: it opens the large view. Every view of the finish stands in it,
+                             stacked; the one on screen changes only once the next is decoded (D-530). --><button data-v-75128d49="" type="button" class="pdp__zoom" aria-haspopup="dialog" aria-label="Foto vergrößern: MOTEC MCR4 Ultimate in Light Grey D5, Ansicht von vorn">
+            <!-- A transparent cut-out gets no blurred placeholder: an opaque square behind it would
+         show as a box until the file paints. Once the file has painted the placeholder goes: behind a photograph that does
+         not fill its frame (a 4:3 shot in a square well) it stood as two coloured bars (D-492). -->
+            <picture data-v-a0071e00="" data-v-75128d49="" class="picture pdp__picture pdp__picture--on" data-layer="motec-mcr4-ultimate-light-grey-d5" data-decoding="yes">
+              <source data-v-a0071e00="" type="image/avif" srcset="/storage/demo/wheels/motec-mcr4-ultimate-light-grey-d5-480.avif 480w, /storage/demo/wheels/motec-mcr4-ultimate-light-grey-d5-1080.avif 1080w" sizes="(min-width: 900px) 56vw, 100vw">
+              <source data-v-a0071e00="" type="image/webp" srcset="/storage/demo/wheels/motec-mcr4-ultimate-light-grey-d5-480.webp 480w, /storage/demo/wheels/motec-mcr4-ultimate-light-grey-d5-1080.webp 1080w" sizes="(min-width: 900px) 56vw, 100vw"><img data-v-a0071e00="" src="/storage/demo/wheels/motec-mcr4-ultimate-light-grey-d5-1080.png" srcset="/storage/demo/wheels/motec-mcr4-ultimate-light-grey-d5-480.png 480w, /storage/demo/wheels/motec-mcr4-ultimate-light-grey-d5-1080.png 1080w" sizes="(min-width: 900px) 56vw, 100vw" alt="MOTEC MCR4 Ultimate in Light Grey D5, Ansicht von vorn" width="1080" height="1080" loading="eager" fetchpriority="high" decoding="async">
+            </picture>
+</button>
+</div>
+        <!--v-if-->
+        <!--v-if-->
+        <!-- The large view. Reka traps the focus, closes on Escape and on the scrim,
+                         and hands the focus back to the photograph. -->
+        <!--v-if-->
+</div><!-- The purchase panel. The H1 names the brand; no eyebrow repeats it above. -->
+      <div data-v-75128d49="" class="pdp__buy">
+        <!-- The brand, the model and the type designation are names and codes, never
+                         words: a page translator would turn them into English. -->
+        <h1 data-v-75128d49="" class="t-h1" translate="no">MOTEC MCR4 Ultimate</h1><!-- One line under the name (D-493): „Felge DB8GT2-8518“ — only where the name does not hold it already (D-298). -->
+        <!--v-if-->
+        <!-- Stars typed in the admin (#19, D-344, D-345), only ever beside the shop's sentence about them: no
+                         link, for there are no reviews here to lead to, and never called a checked purchase.
+                         Otherwise the buyers' stars, computed from their reviews alone (D-103), leading to them; until
+                         there are any, what the page can prove instead — never an empty row of stars. -->
+        <!--v-if-->
+        <div data-v-75128d49="" class="pdp__block">
+          <!-- The colour's name stands on its button; the label says what the buttons are (D-493). --><span data-v-75128d49="" class="label">Farbe</span>
+          <div data-v-75128d49="" class="pdp__swatches"><button data-v-75128d49="" class="pdp__swatch pdp__swatch--on" type="button" aria-pressed="true">
+              <!-- The finish's real colour is catalogue data, not a design
+                                     value, so it arrives as a custom property from the row — and
+                                     the style inventory is told not to hold it to the palette. --><span data-v-75128d49="" class="pdp__dot" data-qa-ignore=""></span><span data-v-75128d49="" translate="no">Light Grey D5</span>
+</button></div><!-- Never a swap in silence: what the person chose, and what stands there instead. -->
+          <!--v-if-->
+</div><!-- A1 (D-509), behind the D6 switch: one dropdown for every dimension or combination; off, the chips and tiles below. -->
+        <!-- \`#groessen\`: where the compare page's "Größe wählen" lands. -->
+        <div data-v-75128d49="" id="groessen" class="pdp__block"><span data-v-75128d49="" class="label">Durchmesser (<span data-v-75128d49="" translate="no">Zoll</span>)</span>
+          <div data-v-75128d49="" class="chip-row pdp__chips"><button data-v-75128d49="" class="chip chip--on" type="button" aria-pressed="true">
+              <!-- The number only: \`title\` carries the German reason a size is
+                                     blocked, and a marked button would keep that untranslated too. --><span data-v-75128d49="" translate="no">19</span>
+</button></div><!-- Shown, not hidden: it tells the customer something true about their car. -->
+          <!--v-if-->
+          <!--v-if-->
+</div><!-- Two versions a paper names for the car, front and rear (the client's fourth change): one thing to buy, two and two, each at its own price. -->
+        <!--v-if-->
+        <!-- One chip per version of the rim (the Gutachten rework §8, finding 138): width, ET, bolt pattern and
+                         price chosen together, so nothing can combine into a wheel that does not exist. -->
+        <div data-v-75128d49="" class="pdp__block pdp__variants"><span data-v-75128d49="" id="pdp-variants-label" class="label">Ausführung</span>
+          <div data-v-75128d49="" class="pdp__versions" role="group" aria-labelledby="pdp-variants-label"><button data-v-75128d49="" class="pdp__version pdp__version--on" type="button" aria-pressed="true"><span data-v-75128d49="" class="pdp__version-spec" translate="no">Breite 8,5J · ET 45 · Lochkreis 5 × 112</span><span data-v-75128d49="" class="pdp__version-price" translate="no">796,00 €</span>
+              <!--v-if-->
+              <!--v-if--><span data-v-75128d49="" class="pdp__version-check" aria-hidden="true"><svg data-v-ffac53b9="" data-v-75128d49="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="m4.5 12.5 5 5 10-11"></path></svg></span>
+</button></div>
+          <p data-v-75128d49="" class="price-note pdp__version-terms">Preise pro Felge, inkl. MwSt., zzgl. Versandkosten</p>
+          <p data-v-75128d49="" class="t-small pdp__version-hint pdp__version-hint--car"><svg data-v-ffac53b9="" data-v-75128d49="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon">
+              <path d="M3 15.5V12l2.2-4.5h9.6L18 12h3v3.5"></path>
+              <path d="M3 15.5h18"></path>
+              <circle cx="7.5" cy="16.5" r="2"></circle>
+              <circle cx="16.5" cy="16.5" r="2"></circle>
+              <path d="M6 12h10"></path>
+            </svg><span data-v-75128d49="">Wähle dein Fahrzeug, dann zeigen wir nur die Ausführungen, die dafür freigegeben sind.</span></p>
+          <!--v-if-->
+          <p data-v-75128d49="" class="t-small quiet pdp__chosen">Gewählt: <span data-v-1e5d12ad="" class="value" translate="no">8,5J </span>×<span data-v-1e5d12ad="" class="value" translate="no"> 19 </span>·<span data-v-1e5d12ad="" class="value" translate="no"> ET 45 </span>· LK<span data-v-1e5d12ad="" class="value" translate="no"> 5 </span>×<span data-v-1e5d12ad="" class="value" translate="no"> 112 </span>·<span data-v-1e5d12ad="" class="value" translate="no"> 66,5 mm</span></p>
+</div>
+        <!--v-if-->
+        <!-- Nur Felgen or Komplettrad (#18): switching keeps the finish, the size, the amount and the tyre. -->
+        <fieldset data-v-63469f0c="" data-v-75128d49="" class="bmc pdp__block pdp__mode">
+          <legend data-v-63469f0c="" class="label bmc__legend">Was möchtest du bestellen?</legend>
+          <div data-v-63469f0c="" class="bmc__tiles"><label data-v-63469f0c="" class="bmc-tile bmc-tile--on"><input data-v-63469f0c="" class="visually-hidden" type="radio" name="pdp-mode" value="felgen"><span data-v-63469f0c="" class="bmc-tile__name">Nur Felgen</span><span data-v-63469f0c="" class="bmc-tile__sub"> Ohne Reifen <span data-v-63469f0c="" class="bmc-tile__price"><span data-v-63469f0c="" class="num" translate="no">796,00 €</span> pro Felge</span></span><span data-v-63469f0c="" class="bmc-tile__check" aria-hidden="true"><svg data-v-ffac53b9="" data-v-63469f0c="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="m4.5 12.5 5 5 10-11"></path></svg></span></label><label data-v-63469f0c="" class="bmc-tile"><input data-v-63469f0c="" class="visually-hidden" type="radio" name="pdp-mode" value="komplettrad"><span data-v-63469f0c="" class="bmc-tile__name">Kompletträder</span><span data-v-63469f0c="" class="bmc-tile__sub"> Mit Reifen, fertig montiert <!--v-if--></span><span data-v-63469f0c="" class="bmc-tile__check" aria-hidden="true"><svg data-v-ffac53b9="" data-v-63469f0c="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false" class="icon"><path d="m4.5 12.5 5 5 10-11"></path></svg></span></label></div>
+</fieldset><!-- Why this size has no Komplettrad, with the way forward; where it has one, its steps are the button below. -->
+        <!--v-if-->
+        <div data-v-75128d49="" class="pdp__price">
+          <!-- The price of the amount chosen beside it, as the basket will charge it, and one rim's in the line under it.
+                             A refused Komplettrad has no price; the stock and the shipping below stand all the same. -->
+          <div data-v-75128d49="" class="pdp__price-row">
+            <div data-v-75128d49="">
+              <p data-v-75128d49="" class="price price--lg pdp__total" translate="no">796,00 €</p>
+              <p data-v-75128d49="" class="price-note pdp__each">pro Felge, inkl. MwSt., zzgl. Versandkosten</p>
+              <!--v-if-->
+</div>
+            <!--v-if-->
+</div><!-- Einstellungen › Verkäufer & Versand: only what is given, never a placeholder (Shipping::summary). -->
+          <!--v-if--><span data-v-75128d49="" class="tag pdp__stock tag--ok">Verfügbar</span>
+          <!--v-if-->
+          <!--v-if-->
+</div>
+        <div data-v-75128d49="">
+          <!-- Not available: the question in the button's place (his admin item 7, D-350). -->
+          <!-- Busy, never disabled, while it sends: a disabled button drops the focus to the page (#16). --><button data-v-75128d49="" class="btn btn--primary btn--block btn--lg pdp__add" type="button">In den Warenkorb</button>
+          <!--v-if-->
+          <!--v-if-->
+</div>
+</div>
+</div>
+    <!-- The RIMIFY-Check under the purchase, the page's full width, right above what the Gutachten asks — on a phone right
+                 after „In den Warenkorb“ (the client's lists: Storefront 2.1 items 10 and 12; D-528). -->
+    <section data-v-2edfe8df="" data-v-75128d49="" class="rcheck-panel rcb rcheck-panel--unknown pdp__check" aria-labelledby="rcb-title" data-rimify-check="">
+      <p data-v-2edfe8df="" class="rcheck-panel__head"><span data-v-f5e8f75d="" data-v-2edfe8df="" class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><path d="M12 7.8h.01"></path></svg></span> RIMIFY-Check</p>
+      <h2 data-v-2edfe8df="" id="rcb-title" class="rcheck-panel__vehicle rcb__title">Noch kein Fahrzeug gewählt.</h2>
+      <!--v-if--><a data-v-75128d49="" href="/felgen-suchen?zurueck=%2Ffelgen%2Fmotec-mcr4" class="btn btn--secondary btn--sm pdp__fit-cta">Fahrzeug wählen</a>
+      <!--v-if-->
+</section><!-- What the Gutachten asks of the car, in full: the box above says the rim's own and links here. -->
+    <!-- The papers' sentence is the verdict's (#21): not listed here a second time. -->
+    <!--v-if-->
+    <!-- Felgendetails: the measured values, mono and right-aligned, for the size chosen above. -->
+    <section data-v-75128d49="" class="pdp__specs" aria-labelledby="pdp-specs">
+      <h2 data-v-75128d49="" id="pdp-specs" class="t-h2">Felgendetails</h2>
+      <!--v-if-->
+      <!-- Four figures joined by separators: each is marked and unbreakable on its own,
+                         so the line still wraps between them on a phone. -->
+      <p data-v-75128d49="" class="t-small quiet pdp__specs-for">Für <span data-v-1e5d12ad="" class="value" translate="no">8,5J </span>×<span data-v-1e5d12ad="" class="value" translate="no"> 19 </span>·<span data-v-1e5d12ad="" class="value" translate="no"> ET 45 </span>· LK<span data-v-1e5d12ad="" class="value" translate="no"> 5 </span>×<span data-v-1e5d12ad="" class="value" translate="no"> 112 </span>·<span data-v-1e5d12ad="" class="value" translate="no"> 66,5 mm</span></p>
+      <!-- Every \`dd\` is a measured value with its unit, a token or a number. The \`dt\`
+                         beside it is the German term and stays translatable. -->
+      <dl data-v-75128d49="" class="spec">
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Größe</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">8,5J × 19 · ET 45</dd>
+</div>
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Lochkreis</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">5 × 112</dd>
+</div>
+        <!-- The bore the document states for the chosen car comes first: it is the
+                             one that decides whether the wheel centres on this hub. -->
+        <!--v-if-->
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Mittenlochbohrung</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">66,5 mm</dd>
+</div>
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Einpresstiefe (ET)</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">45 mm</dd>
+</div>
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Hump</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">H2</dd>
+</div>
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Farbe</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">Light Grey D5</dd>
+</div>
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Speichen</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">5</dd>
+</div>
+        <!--v-if-->
+        <!--v-if-->
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">KBA-Nummer</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">53810</dd>
+</div>
+        <div data-v-75128d49="" class="spec__row">
+          <dt data-v-75128d49="">Artikelnummer</dt>
+          <dd data-v-75128d49="" class="t-mono" translate="no">MO-MCR4-8519-45</dd>
+</div>
+      </dl>
+      <!-- Two covering documents that state different bores for this car: the page names
+                         neither of them, because picking one would be a guess about the figure that
+                         decides whether the wheel centres on the hub (CLAUDE.md §2). -->
+      <!--v-if-->
+      <!--v-if-->
+</section>
+    <!--
+                The buyers' reviews (#19, D-103), only where there are some: no empty shell. § 5b Abs. 3 UWG asks a shop that
+                shows reviews to say whether and how it checks them — the sentence under the heading does.
+            -->
+    <!--v-if-->
+    <!--
+                GPSR (Verordnung (EU) 2023/988, Art. 19): the manufacturer as they name themselves, the responsible
+                person in the EU where there is one, the product's identification and the manufacturer's safety
+                information — entered per brand in Katalog › Marken, never filled in by the shop.
+            -->
+    <section data-v-75128d49="" class="pdp__gpsr" aria-labelledby="pdp-gpsr">
+      <h2 data-v-75128d49="" id="pdp-gpsr" class="t-h3">Hersteller und Produktsicherheit</h2>
+      <p data-v-75128d49="" class="t-small quiet">Die Angaben des Herstellers zu dieser Felge liegen uns noch nicht vor. Fragen dazu beantworten wir dir gern – <a data-v-75128d49="" href="/kontakt?betreff=Herstellerangaben%3A+MOTEC+MCR4+Ultimate&amp;von=%2Ffelgen%2Fmotec-mcr4">schreib uns</a>.</p>
+</section>
+</div>
+</section>
+<!-- The sticky bar: price and the one action, once the main button is off screen — on every width (D-132). -->
+<!--v-if-->"
+`;

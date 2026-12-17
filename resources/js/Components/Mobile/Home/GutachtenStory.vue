@@ -16,6 +16,10 @@ import VerdictBadge from '../../Ui/VerdictBadge.vue'
 import { anzahl } from '../../../format'
 import type { HomeStats } from '../../../types/pages'
 
+import { useShopText } from '../../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = withDefaults(defineProps<{ stats?: HomeStats | null }>(), { stats: null })
 
 const facts = computed(() => {
@@ -115,18 +119,18 @@ const markerStyle = useRowMarker(markedRow, { top: 56, height: 28 })
                 <div class="doc doc--crop" role="img" aria-label="Beispiel eines Gutachten-Auszugs; die Zeile eines Beispielfahrzeugs ist markiert">
                     <div class="doc__head">
                         <span class="doc__title">Teilegutachten Nr. 12-3456 (Beispiel)</span>
-                        <span class="doc__page">Seite 4 von 12</span>
+                        <span class="doc__page">{{ tx('startseite.seite-4-von-12') }}</span>
                     </div>
-                    <p class="doc__issuer">Technischer Dienst Musterstadt · Auszug aus Abschnitt 4: Verwendungsbereich</p>
+                    <p class="doc__issuer">{{ tx('startseite.technischer-dienst-musterstadt-auszug') }}</p>
 
                     <div class="doc__table-wrap">
                         <table class="doc__table">
                             <thead>
                                 <tr>
-                                    <th class="doc__c1">Hersteller</th>
-                                    <th class="doc__c2">Typ</th>
-                                    <th class="doc__c3">Genehmigungsnr.</th>
-                                    <th class="doc__c4">Reifengrößen</th>
+                                    <th class="doc__c1">{{ tx('startseite.hersteller') }}</th>
+                                    <th class="doc__c2">{{ tx('startseite.typ') }}</th>
+                                    <th class="doc__c3">{{ tx('startseite.genehmigungsnr') }}</th>
+                                    <th class="doc__c4">{{ tx('startseite.reifengroessen') }}</th>
                                     <th class="doc__c5">Auflagen</th>
                                 </tr>
                             </thead>
@@ -173,7 +177,7 @@ const markerStyle = useRowMarker(markedRow, { top: 56, height: 28 })
                     <VerdictBadge status="CONDITIONAL" />
                     <ul class="story__conditions small">
                         <li>Die Verwendung ist nur mit Reifen der Größe 225/40 R18 zulässig.</li>
-                        <li>Die Änderung ist in die Fahrzeugpapiere einzutragen.</li>
+                        <li>{{ tx('startseite.die-aenderung-ist-in-die') }}</li>
                     </ul>
                 </div>
             </li>

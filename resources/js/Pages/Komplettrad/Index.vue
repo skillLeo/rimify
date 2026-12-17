@@ -33,6 +33,10 @@ import { chosenSet, extrasHint, flowSum, freeStandardColour, initialExtras, offe
 import AxleRow from './parts/AxleRow.vue'
 import TyreDetails from './parts/TyreDetails.vue'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOMPLETTRAD from '../../../texts/shop/komplettrad.json'
+
+const tx = useShopText(TEXTS_KOMPLETTRAD)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<{
@@ -507,8 +511,8 @@ claimBottomEdge(() => true)
     <section class="section--tight">
         <div class="container kf">
             <header class="kf-head">
-                <h1 class="h1">Komplettrad<template v-if="shared.vehicle"> für {{ shared.vehicle.short }}</template></h1>
-                <StepBar :steps="STEPS" :current="step" :reached="reached" label="Schritte zum Komplettrad" @go="go" />
+                <h1 class="h1">{{ tx('komplettrad.komplettrad') }}<template v-if="shared.vehicle">{{ ' ' + tx('komplettrad.fuer-fahrzeug', { fahrzeug: shared.vehicle.short }) }}</template></h1>
+                <StepBar :steps="STEPS" :current="step" :reached="reached" :label="tx('komplettrad.schritte-zum-komplettrad')" @go="go" />
             </header>
 
             <!-- A refusal of the add that came back to another step than the last. -->
@@ -517,7 +521,7 @@ claimBottomEdge(() => true)
                 <span>{{ addError }}</span>
             </p>
 
-            <p v-if="!settled" class="kf-loading" role="status">Wird geladen …</p>
+            <p v-if="!settled" class="kf-loading" role="status">{{ tx('komplettrad.wird-geladen') }}</p>
 
             <!-- 1 Reifen: since D-489 the first step, with the rim from the product page in one line above it. -->
             <section v-else-if="step === 0" class="kf-step" aria-labelledby="kf-tyres-h">
@@ -530,7 +534,7 @@ claimBottomEdge(() => true)
                         <p class="kf-rim__name" translate="no">{{ product.brandName }} {{ product.modelName }} · {{ product.finishName }}</p>
                         <!-- The other dimensions of this rim the car may have, sizes and sets, one press away (D-488). -->
                         <div v-if="rimChoices.length > 1" class="kf-rim__choice">
-                            <label class="kf-rim__label" for="kf-rim">Felge</label>
+                            <label class="kf-rim__label" for="kf-rim">{{ tx('komplettrad.felge') }}</label>
                             <select id="kf-rim" class="input kf-rim__select" :value="currentRim?.href ?? ''" @change="switchRim(($event.target as HTMLSelectElement).value)">
                                 <option v-if="currentRim === null" value="" disabled>{{ config.setAxles ? config.setAxles.join(' · ') : config.sizeLabel }}</option>
                                 <option v-for="choice in rimChoices" :key="choice.href" :value="choice.href">{{ choice.set ? `Satz: ${choice.label}` : choice.label }}</option>
@@ -542,38 +546,38 @@ claimBottomEdge(() => true)
                         </template>
                         <p v-if="config.priceForFour" class="kf-rim__spec"><span translate="no">{{ config.priceForFour }}</span> für 4 Felgen<template v-if="config.setPriceNote">: <span translate="no">{{ config.setPriceNote }}</span></template></p>
                     </div>
-                    <Link class="link kf-link kf-rim__other" :href="productHref">Andere Ausführung wählen</Link>
+                    <Link class="link kf-link kf-rim__other" :href="productHref">{{ tx('komplettrad.andere-ausfuehrung-waehlen') }}</Link>
                 </div>
 
                 <div class="kf-step__head">
-                    <h2 id="kf-tyres-h" class="h3 kf-step__title" tabindex="-1">Reifen wählen</h2>
+                    <h2 id="kf-tyres-h" class="h3 kf-step__title" tabindex="-1">{{ tx('komplettrad.reifen-waehlen') }}</h2>
                 </div>
 
                 <!-- Why there is no Komplettrad on this rim, with the way on — what the step „Felge“ said before D-489. -->
                 <KomplettradRefusal v-if="offer.refusal" :sentence="offer.refusal" :code="offer.refusalCode" />
                 <p v-else-if="!config.inStock" class="notice" role="status" data-rim-out>
                     <Icon name="info" :size="20" />
-                    <span>Diese Felge ist gerade nicht lieferbar. Ein Komplettrad darauf können wir dir im Moment nicht anbieten.</span>
+                    <span>{{ tx('komplettrad.diese-felge-ist-gerade-nicht') }}</span>
                 </p>
 
                 <p v-if="tyreGone" class="notice notice--bad" role="alert" data-tyre-gone>
                     <Icon name="warning" :size="20" />
-                    <span>Der gewählte Reifen ist gerade nicht mehr verfügbar. Wähl bitte einen anderen.</span>
+                    <span>{{ tx('komplettrad.der-gewaehlte-reifen-ist-gerade') }}</span>
                 </p>
 
                 <!-- Four alike or two and two, where the paper allows both; where it lists its combinations, one of those. -->
                 <fieldset v-if="achsen.modes.same && achsen.modes.mixed" class="kf-mode">
-                    <legend class="label kf-mode__legend">Bereifung</legend>
+                    <legend class="label kf-mode__legend">{{ tx('komplettrad.bereifung') }}</legend>
                     <label class="kf-opt" :class="{ 'kf-opt--on': mode === 'same' }">
                         <input class="visually-hidden" type="radio" name="kf-mode" value="same" :checked="mode === 'same'" @change="chooseMode('same')">
-                        <span class="kf-opt__name">Vorne und hinten gleich</span>
-                        <span class="kf-opt__sub">4 gleiche Reifen</span>
+                        <span class="kf-opt__name">{{ tx('komplettrad.vorne-und-hinten-gleich') }}</span>
+                        <span class="kf-opt__sub">{{ tx('komplettrad.4-gleiche-reifen') }}</span>
                         <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                     </label>
                     <label class="kf-opt" :class="{ 'kf-opt--on': mode === 'mixed' }">
                         <input class="visually-hidden" type="radio" name="kf-mode" value="mixed" :checked="mode === 'mixed'" @change="chooseMode('mixed')">
-                        <span class="kf-opt__name">Vorne und hinten verschieden</span>
-                        <span class="kf-opt__sub">2 vorne, 2 hinten</span>
+                        <span class="kf-opt__name">{{ tx('komplettrad.vorne-und-hinten-verschieden') }}</span>
+                        <span class="kf-opt__sub">{{ tx('komplettrad.2-vorne-2-hinten') }}</span>
                         <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                     </label>
                 </fieldset>
@@ -585,7 +589,7 @@ claimBottomEdge(() => true)
                     <label v-for="item in offer.pairs" :key="item.key" class="kf-opt kf-pair" :class="{ 'kf-opt--on': item.slug === achsen.pair }">
                         <input class="visually-hidden" type="radio" name="kf-pair" :value="item.slug" :checked="item.slug === achsen.pair" @change="choosePair(item.slug)">
                         <span class="kf-opt__name" translate="no">{{ pairLine(item) }}</span>
-                        <span class="kf-opt__sub">Kombination Nr.&nbsp;{{ item.number }}</span>
+                        <span class="kf-opt__sub">{{ tx('komplettrad.kombination-nr-nummer', { nummer: item.number }) }}</span>
                         <span v-if="standingOf(item.answer)" class="kf-opt__tag" :class="`kf-opt__tag--${toneOf(item.answer)}`" data-standing>{{ STANDING_WORD[standingOf(item.answer)!] }}</span>
                         <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                     </label>
@@ -599,7 +603,7 @@ claimBottomEdge(() => true)
                 <p v-else-if="mode === 'mixed' && pair" class="kf-onepair">
                     <template v-if="pair.sameSize">Vorne und hinten <span class="kf-size" translate="no">{{ pair.front }}</span></template><template v-else>Vorne <span class="kf-size" translate="no">{{ pair.front }}</span> · hinten <span class="kf-size" translate="no">{{ pair.rear }}</span></template>
                 </p>
-                <p v-if="mode === 'mixed' && pair" class="small quiet kf-source">Kombination Nr.&nbsp;{{ pair.number }}<template v-if="offer.sourcePage"> im Gutachten, Seite&nbsp;{{ offer.sourcePage }}</template></p>
+                <p v-if="mode === 'mixed' && pair" class="small quiet kf-source">{{ tx('komplettrad.kombination-nr-nummer-2', { nummer: pair.number }) }}<template v-if="offer.sourcePage"> im Gutachten, Seite&nbsp;{{ offer.sourcePage }}</template></p>
 
                 <!-- The RIMIFY-Check for the sizes chosen, right under the combinations (the client's lists: Storefront 2.1 items 3 and 5;
                      D-532): that combination's Auflagen alone, or „Keine Auflagen.“, in the colour the admin gave its codes. -->
@@ -618,22 +622,22 @@ claimBottomEdge(() => true)
                 </p>
 
                 <template v-if="rows.length > 0">
-                    <button v-if="filterable" class="btn btn--secondary kf-filters__toggle" type="button" aria-controls="kf-filters" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">Filter<template v-if="filtersOn > 0"> ({{ filtersOn }})</template></button>
+                    <button v-if="filterable" class="btn btn--secondary kf-filters__toggle" type="button" aria-controls="kf-filters" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">{{ tx('komplettrad.filter') }}<template v-if="filtersOn > 0"> ({{ filtersOn }})</template></button>
                     <div id="kf-filters" class="kf-filters" :class="{ 'kf-filters--open': filtersOpen }">
                         <div v-if="seasons.length > 1" class="kf-filter" role="group" aria-label="Saison">
-                            <span class="kf-filter__label">Saison</span>
+                            <span class="kf-filter__label">{{ tx('komplettrad.saison') }}</span>
                             <button v-for="item in seasons" :key="item.value" class="chip" type="button" :aria-pressed="filter.seasons.includes(item.value)" :disabled="loading" @click="filterSeasons(item.value)">{{ item.label }}</button>
                         </div>
                         <div v-if="brands.length > 1" class="kf-filter" role="group" aria-label="Marke">
-                            <span class="kf-filter__label">Marke</span>
+                            <span class="kf-filter__label">{{ tx('komplettrad.marke') }}</span>
                             <button v-for="brand in brands" :key="brand" class="chip" type="button" :aria-pressed="filter.brands.includes(brand)" :disabled="loading" translate="no" @click="filterBrands(brand)">{{ brand }}</button>
                         </div>
                         <label class="kf-sort">
-                            <span class="kf-sort__label">Sortieren</span>
+                            <span class="kf-sort__label">{{ tx('komplettrad.sortieren') }}</span>
                             <select class="input kf-sort__select" :value="filter.sort" :disabled="loading" @change="sortBy(($event.target as HTMLSelectElement).value as TyreSort)">
-                                <option value="preis-auf">Preis aufsteigend</option>
-                                <option value="preis-ab">Preis absteigend</option>
-                                <option value="marke">Marke A–Z</option>
+                                <option value="preis-auf">{{ tx('komplettrad.preis-aufsteigend') }}</option>
+                                <option value="preis-ab">{{ tx('komplettrad.preis-absteigend') }}</option>
+                                <option value="marke">{{ tx('komplettrad.marke-a-z') }}</option>
                             </select>
                         </label>
                     </div>
@@ -655,8 +659,8 @@ claimBottomEdge(() => true)
                         />
                     </div>
                     <p v-if="filtersOn > 0 && rows.every((row) => row.total === 0)" class="kf-empty">
-                        Kein Reifen passt zu diesen Filtern.
-                        <button class="link" type="button" @click="clearFilters">Filter zurücksetzen</button>
+                        {{ tx('komplettrad.kein-reifen-passt-zu-diesen') }}
+                        <button class="link" type="button" @click="clearFilters">{{ tx('komplettrad.filter-zuruecksetzen') }}</button>
                     </p>
 
                     <!-- What is chosen, per axle, and what it comes to: the server's figures, each its own. -->
@@ -665,7 +669,7 @@ claimBottomEdge(() => true)
                             <div v-for="row in rows" :key="row.axle" class="kf-sum__row">
                                 <dt>{{ row.axle === 'alle' ? 'Reifen' : row.title }}</dt>
                                 <dd v-if="row.chosen" translate="no">{{ row.chosen.brandName }} {{ row.chosen.name }} · {{ row.chosen.sizeLabel }}</dd>
-                                <dd v-else class="quiet">noch nicht gewählt</dd>
+                                <dd v-else class="quiet">{{ tx('komplettrad.noch-nicht-gewaehlt') }}</dd>
                                 <dd class="kf-sum__price">{{ row.chosen ? `${row.count} × ${row.chosen.tyrePrice}` : '' }}</dd>
                             </div>
                         </dl>
@@ -684,10 +688,10 @@ claimBottomEdge(() => true)
 
                 <div class="kf-actions">
                     <!-- The first step's way back: the product page, the rim in the address (D-489). -->
-                    <Link class="btn btn--secondary kf-actions__left" :href="productHref">Zurück</Link>
+                    <Link class="btn btn--secondary kf-actions__left" :href="productHref">{{ tx('komplettrad.zurueck') }}</Link>
                     <span id="kf-pick" class="kf-pick small" role="status">{{ chosen ? `Gewählt: ${[chosen.brands.join(' · '), chosen.name].filter(Boolean).join(' ')} · ${held ? 'liegt schon im Warenkorb' : chosen.set}` : (openHint ?? 'Wähl zuerst einen Reifen.') }}</span>
-                    <Link v-if="held" href="/warenkorb" class="btn btn--primary">Zum Warenkorb <Icon name="arrow-right" :size="20" /></Link>
-                    <button v-else class="btn btn--primary" type="button" :disabled="!chosen || !canGoOn" :aria-describedby="chosen ? undefined : 'kf-pick'" @click="go(1)">Weiter: Extras <Icon name="arrow-right" :size="20" /></button>
+                    <Link v-if="held" href="/warenkorb" class="btn btn--primary">{{ tx('komplettrad.zum-warenkorb') }} <Icon name="arrow-right" :size="20" /></Link>
+                    <button v-else class="btn btn--primary" type="button" :disabled="!chosen || !canGoOn" :aria-describedby="chosen ? undefined : 'kf-pick'" @click="go(1)">{{ tx('komplettrad.weiter-extras') }} <Icon name="arrow-right" :size="20" /></button>
                 </div>
 
                 <TyreDetails v-model:open="detailsOpen" :card="detailsCard" :chosen="detailsChosen || detailsOf?.blocked === true" @choose="chooseFromDetails" />
@@ -696,16 +700,16 @@ claimBottomEdge(() => true)
             <!-- 2 Extras -->
             <section v-else-if="step === 1" class="kf-step" aria-labelledby="kf-extras-h">
                 <div class="kf-step__head">
-                    <h2 id="kf-extras-h" class="h3 kf-step__title" tabindex="-1">Extras</h2>
+                    <h2 id="kf-extras-h" class="h3 kf-step__title" tabindex="-1">{{ tx('komplettrad.extras') }}</h2>
                     <p class="small quiet kf-measure">
-                        <template v-if="mounting">Montage und Auswuchten gehören zum Komplettrad: {{ mounting.total }} für 4 Räder (je {{ mounting.each }}). </template>
-                        Extras mit Aufpreis kommen nur dazu, wenn du sie auswählst.
+                        <template v-if="mounting">{{ tx('komplettrad.montage-und-auswuchten-gehoeren-zum', { betrag: mounting.total, einzelpreis: mounting.each }) + ' ' }}</template>
+                        {{ tx('komplettrad.extras-mit-aufpreis-kommen-nur') }}
                     </p>
                 </div>
 
                 <fieldset v-if="colours.length > 0" class="kf-group" data-weights>
-                    <legend class="label">Wuchtgewichte</legend>
-                    <p class="small quiet">Die Gewichte sitzen innen an der Felge. Such dir die Farbe aus, die dir besser gefällt.<template v-if="standardColour"> Ohne Wahl setzen wir {{ standardColour.name }} ein.</template></p>
+                    <legend class="label">{{ tx('komplettrad.wuchtgewichte') }}</legend>
+                    <p class="small quiet">{{ tx('komplettrad.die-gewichte-sitzen-innen-an') }}<template v-if="standardColour">{{ ' ' + tx('komplettrad.ohne-wahl-setzen-wir-farbe', { farbe: standardColour.name }) }}</template></p>
                     <div class="kf-swatches">
                         <label v-for="item in colours" :key="item.id" class="kf-swatch" :class="{ 'kf-swatch--on': item.id === colourId }">
                             <input v-model="colourId" class="visually-hidden" type="radio" name="kf-weights" :value="item.id">
@@ -722,48 +726,48 @@ claimBottomEdge(() => true)
                     The valves follow the answer (D-443): without RDKS the basket lists „Ventile (inklusive)“ at 0,00 €, with RDKS none — the sensor carries the valve.
                 -->
                 <fieldset v-if="tpms" class="kf-group" data-rdks>
-                    <legend class="label">RDKS-Sensoren</legend>
-                    <p class="small quiet">Misst dein Auto den Reifendruck mit Sensoren in den Rädern, brauchen auch die neuen Räder Sensoren. Ob das so ist, steht in der Betriebsanleitung.</p>
+                    <legend class="label">{{ tx('komplettrad.rdks-sensoren') }}</legend>
+                    <p class="small quiet">{{ tx('komplettrad.misst-dein-auto-den-reifendruck') }}</p>
                     <p v-if="rdksShared" class="small" data-rdks-shared>{{ rdksShared }}</p>
                     <p v-if="!tpms.available && tpms.notice" class="notice">
-                        <span>{{ tpms.notice }} <Link :href="contactHref({ subject: 'Preis für RDKS-Sensoren', from: page.url })" class="link">Zum Kontaktformular</Link></span>
+                        <span>{{ tpms.notice }} <Link :href="contactHref({ subject: 'Preis für RDKS-Sensoren', from: page.url })" class="link">{{ tx('komplettrad.zum-kontaktformular') }}</Link></span>
                     </p>
                     <div class="kf-opts">
                         <label v-if="tpms.available" class="kf-opt" :class="{ 'kf-opt--on': rdks === 'ja' }">
                             <input v-model="rdks" class="visually-hidden" type="radio" name="kf-rdks" value="ja">
-                            <span class="kf-opt__name">Mit RDKS-Sensoren</span>
+                            <span class="kf-opt__name">{{ tx('komplettrad.mit-rdks-sensoren') }}</span>
                             <span class="kf-opt__price">+ {{ tpms.yesTotal }}<template v-if="tpms.line"> ({{ tpms.line }})</template></span>
-                            <span class="kf-opt__sub">Wir setzen sie gleich mit ein.</span>
+                            <span class="kf-opt__sub">{{ tx('komplettrad.wir-setzen-sie-gleich-mit') }}</span>
                             <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                         </label>
                         <label class="kf-opt" :class="{ 'kf-opt--on': rdks === 'nein' }">
                             <input v-model="rdks" class="visually-hidden" type="radio" name="kf-rdks" value="nein">
-                            <span class="kf-opt__name">Ohne RDKS-Sensoren</span>
-                            <span class="kf-opt__price">ohne Aufpreis</span>
+                            <span class="kf-opt__name">{{ tx('komplettrad.ohne-rdks-sensoren') }}</span>
+                            <span class="kf-opt__price">{{ tx('komplettrad.ohne-aufpreis') }}</span>
                             <span class="kf-opt__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
                         </label>
                     </div>
                 </fieldset>
 
                 <div class="kf-actions kf-actions--measure">
-                    <button class="btn btn--secondary kf-actions__left" type="button" @click="go(0)">Zurück</button>
+                    <button class="btn btn--secondary kf-actions__left" type="button" @click="go(0)">{{ tx('komplettrad.zurueck') }}</button>
                     <span v-if="extrasOpen" id="kf-rdks-hint" class="kf-pick small" role="status">{{ extrasOpen }}</span>
-                    <button class="btn btn--primary" type="button" :disabled="extrasOpen !== null" :aria-describedby="extrasOpen ? 'kf-rdks-hint' : undefined" @click="go(2)">Weiter: Warenkorb <Icon name="arrow-right" :size="20" /></button>
+                    <button class="btn btn--primary" type="button" :disabled="extrasOpen !== null" :aria-describedby="extrasOpen ? 'kf-rdks-hint' : undefined" @click="go(2)">{{ tx('komplettrad.weiter-warenkorb') }} <Icon name="arrow-right" :size="20" /></button>
                 </div>
             </section>
 
             <!-- 3 Warenkorb -->
             <section v-else class="kf-step" aria-labelledby="kf-basket-h">
-                <h2 id="kf-basket-h" class="h3 kf-step__title" tabindex="-1">Dein Komplettrad</h2>
+                <h2 id="kf-basket-h" class="h3 kf-step__title" tabindex="-1">{{ tx('komplettrad.dein-komplettrad') }}</h2>
                 <!-- In the basket by now: the way there, never a second set under one Summe. -->
                 <template v-if="chosen && held">
                     <p class="notice notice--ok kf-panel" role="status" data-held>
                         <Icon name="check" :size="20" />
-                        <span>Dieses Komplettrad liegt in deinem Warenkorb.</span>
+                        <span>{{ tx('komplettrad.dieses-komplettrad-liegt-in-deinem') }}</span>
                     </p>
                     <div class="kf-actions kf-actions--measure">
-                        <button class="btn btn--secondary kf-actions__left" type="button" @click="otherTyre">Anderen Reifen wählen</button>
-                        <Link href="/warenkorb" class="btn btn--primary">Zum Warenkorb <Icon name="arrow-right" :size="20" /></Link>
+                        <button class="btn btn--secondary kf-actions__left" type="button" @click="otherTyre">{{ tx('komplettrad.anderen-reifen-waehlen') }}</button>
+                        <Link href="/warenkorb" class="btn btn--primary">{{ tx('komplettrad.zum-warenkorb') }} <Icon name="arrow-right" :size="20" /></Link>
                     </div>
                 </template>
                 <template v-else-if="chosen && sum">
@@ -772,7 +776,7 @@ claimBottomEdge(() => true)
                          confirmation, its mail and its page keep them. -->
                     <div class="kf-sum">
                         <table class="kf-basket">
-                            <caption class="visually-hidden">Was in den Warenkorb kommt</caption>
+                            <caption class="visually-hidden">{{ tx('komplettrad.was-in-den-warenkorb-kommt') }}</caption>
                             <tbody>
                                 <tr v-for="line in sum.lines" :key="line.label">
                                     <th scope="row"><span class="kf-basket__cell"><span class="kf-basket__label">{{ line.label }}</span><span class="small quiet">{{ line.detail }}</span></span></th>
@@ -781,13 +785,13 @@ claimBottomEdge(() => true)
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th scope="row">Summe</th>
+                                    <th scope="row">{{ tx('komplettrad.summe') }}</th>
                                     <td>{{ formatMoney(sum.totalCents) }}</td>
                                 </tr>
                             </tfoot>
                         </table>
                         <p class="small quiet">{{ terms.note }}</p>
-                        <p v-if="sum.open" class="small quiet">Summe ohne Montage und Auswuchten.</p>
+                        <p v-if="sum.open" class="small quiet">{{ tx('komplettrad.summe-ohne-montage-und-auswuchten') }}</p>
                         <p v-if="rdksNote" class="small quiet">{{ rdksNote }}</p>
                     </div>
                     <p v-if="addError" class="notice notice--bad" role="alert">
@@ -796,11 +800,11 @@ claimBottomEdge(() => true)
                     </p>
                     <div class="kf-actions kf-actions--measure">
                         <!-- Shut while the add is on its way: its answer would bring this step back. -->
-                        <button class="btn btn--secondary kf-actions__left" type="button" :disabled="basket.processing" @click="go(1)">Zurück</button>
+                        <button class="btn btn--secondary kf-actions__left" type="button" :disabled="basket.processing" @click="go(1)">{{ tx('komplettrad.zurueck') }}</button>
                         <button class="btn btn--primary kf-add" type="button" :aria-busy="basket.processing ? 'true' : undefined" @click="addToBasket"><Icon name="cart" :size="20" /> {{ basket.processing ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button>
                     </div>
                 </template>
-                <p v-else class="kf-empty">Noch kein Reifen gewählt. <button class="link" type="button" @click="go(0)">Reifen wählen</button></p>
+                <p v-else class="kf-empty">{{ tx('komplettrad.noch-kein-reifen-gewaehlt') }} <button class="link" type="button" @click="go(0)">{{ tx('komplettrad.reifen-waehlen') }}</button></p>
             </section>
         </div>
     </section>

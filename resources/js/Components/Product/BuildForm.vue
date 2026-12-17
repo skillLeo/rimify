@@ -14,6 +14,10 @@ import { computed, nextTick, ref } from 'vue'
 import { OFFLINE, refusal } from '../../lib/visitRefusal'
 import type { BuildProp } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_PRODUKT from '../../../texts/shop/produkt.json'
+
+const tx = useShopText(TEXTS_PRODUKT)
 type Fact = 'bodyForm' | 'driveAxle'
 
 const props = defineProps<{
@@ -191,13 +195,13 @@ function forget(): void {
             <p v-for="line in given" :id="`bf-given-${line.fact}`" :key="line.fact" class="bf__given" tabindex="-1">
                 <span>
                     {{ NAMES[line.fact] }}: <strong>{{ line.value }}</strong>
-                    <template v-if="line.source === 'name'"> – erkannt an „{{ line.word }}“ im Fahrzeugnamen. Stimmt das?</template>
-                    <template v-else> – nach deiner Angabe.</template>
+                    <template v-if="line.source === 'name'">{{ ' ' + tx('produkt.erkannt-an-wort-im', { wort: line.word }) }}</template>
+                    <template v-else>{{ ' ' + tx('produkt.nach-deiner-angabe') }}</template>
                 </span>
-                <button class="link" type="button" :disabled="sending !== null || deleting" :aria-label="`${NAMES[line.fact]} ändern`" @click="change(line.fact)">Ändern</button>
+                <button class="link" type="button" :disabled="sending !== null || deleting" :aria-label="`${NAMES[line.fact]} ändern`" @click="change(line.fact)">{{ tx('produkt.aendern') }}</button>
             </p>
             <button v-if="ownAnswers" class="link bf__forget" type="button" :disabled="sending !== null || deleting" :aria-busy="deleting ? 'true' : undefined" @click="forget">
-                Meine Angaben zu Karosserieform und Antriebsart löschen
+                {{ tx('produkt.meine-angaben-zu-karosserieform-und') }}
             </button>
         </template>
 
@@ -248,7 +252,7 @@ function forget(): void {
             </div>
         </div>
 
-        <button v-if="changing !== null" class="link bf__cancel" type="button" :disabled="sending !== null" @click="cancel">Abbrechen</button>
+        <button v-if="changing !== null" class="link bf__cancel" type="button" :disabled="sending !== null" @click="cancel">{{ tx('produkt.abbrechen') }}</button>
         <p v-if="error" class="form-field__error" role="alert">{{ error }}</p>
         <p class="visually-hidden" role="status">{{ sending ? 'Wird geprüft …' : '' }}</p>
     </div>

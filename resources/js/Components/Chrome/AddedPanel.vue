@@ -23,6 +23,10 @@ import { addedFrom, firstLoad } from './toast'
 import { usePriceTerms } from '../../composables/usePriceTerms'
 import type { AddedToBasket } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_KOPF from '../../../texts/shop/kopf.json'
+
+const tx = useShopText(TEXTS_KOPF)
 /* The prices here carry the line every price on the site carries — or the Kleinunternehmer's. */
 const terms = usePriceTerms()
 
@@ -206,14 +210,14 @@ onBeforeUnmount(() => {
                 </ul>
 
                 <p :id="`${id}-sum`" class="addp__sum">
-                    <span>Zwischensumme im Warenkorb <span class="num addp__count">({{ added.count }} Stück)</span></span>
+                    <span>Zwischensumme im Warenkorb <span class="num addp__count">{{ tx('kopf.anzahl-stueck', { anzahl: added.count }) }}</span></span>
                     <span class="num addp__sum-value" translate="no">{{ added.subtotal }}</span>
                 </p>
                 <p class="price-legal">Alle Preise {{ terms.note }}.</p>
 
                 <div class="addp__go">
-                    <button class="btn btn--secondary addp__btn" type="button" @click="close">Weiter einkaufen</button>
-                    <Link class="btn btn--primary addp__btn" href="/warenkorb">Zum Warenkorb</Link>
+                    <button class="btn btn--secondary addp__btn" type="button" @click="close">{{ tx('kopf.weiter-einkaufen') }}</button>
+                    <Link class="btn btn--primary addp__btn" href="/warenkorb">{{ tx('kopf.zum-warenkorb') }}</Link>
                 </div>
             </section>
         </Transition>

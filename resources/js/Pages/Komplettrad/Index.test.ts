@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 import type { KomplettradOptionsProp, KomplettradTyreProp, MischbereifungPairProp, ProduktConfig, StepRowProp, StepTyreProp, TyreStepProp } from '../../types/pages'
+import { stableHtml } from '../../texts/stableHtml'
 
 /*
  * The Komplettrad's steps as a customer walks them (the Gutachten rework §9, the client's change of 05.11.2026): only the tyres the
@@ -1045,5 +1046,12 @@ describe('the RIMIFY-Check of the sizes chosen', () => {
 
         expect(wrapper.find('[data-rimify-check] [data-none]').text()).toBe('Keine Auflagen.')
         expect(wrapper.find('[data-rimify-check]').text()).toContain('245/45 R19')
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(flow().html())).toMatchSnapshot()
     })
 })

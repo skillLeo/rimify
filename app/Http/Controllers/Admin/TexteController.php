@@ -13,14 +13,17 @@ use App\Policies\PagePolicy;
 use App\Services\Content\ShopTexts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Inhalte › Texte (the client's lists: Storefront 2.1 items 12 and 17; D-528): the shop's standard texts, grouped by the page they
- * stand on, each with its default beside it. A save is live at once and leaves one Protokoll entry with the old and the new wording;
- * „Standard wiederherstellen“ is a save of the default. Every write is refused by the Policy without the rights to edit and publish.
+ * Inhalte › Texte (the client's lists: Storefront 2.1 items 12 and 17; D-528, D-538): the shop's standard texts, grouped by the page
+ * they stand on in the order the shop is walked, each with its default beside it, and under each page what stays as it is and why.
+ * A save is live at once — the shop's cache of the wordings is forgotten with it — and leaves one Protokoll entry with the old and
+ * the new wording; „Standard wiederherstellen“ is a save of the default. Every write is refused by the Policy without the rights to
+ * edit and publish.
  */
 class TexteController extends Controller
 {
@@ -35,8 +38,12 @@ class TexteController extends Controller
         $admin = $request->user('admin');
         $groups = [];
 
-        foreach (ShopTexts::CATALOGUE as $key => $def) {
-            $groups[$def['page']][] = [
+        foreach (ShopTexts::PAGES as $group => [$page, $view]) {
+            $groups[$group] = ['key' => $group, 'page' => $page, 'view' => $view, 'texts' => [], 'locked' => []];
+        }
+
+        foreach (ShopTexts::catalogue() as $key => $def) {
+            $groups[ShopTexts::groupOf($key)]['texts'][] = [
                 'key' => $key,
                 'label' => $def['label'],
                 'default' => $def['default'],
@@ -47,8 +54,19 @@ class TexteController extends Controller
             ];
         }
 
+        // What stays as it is, under the page it stands on, with the reason (B4, D-538).
+        $names = array_flip(array_map(static fn (array $about): string => $about[0], ShopTexts::PAGES));
+
+        foreach (ShopTexts::locked() as $page => $items) {
+            $group = $names[$page] ?? 'allgemein';
+
+            foreach ($items as $item) {
+                $groups[$group]['locked'][] = ['text' => $item['text'], 'reason' => $item['reason'], 'whole' => $item['whole'] ?? false];
+            }
+        }
+
         return Inertia::render('Admin/Texte/Index', [
-            'groups' => array_map(static fn (string $page, array $rows): array => ['page' => $page, 'texts' => $rows], array_keys($groups), $groups),
+            'groups' => array_values(array_filter($groups, static fn (array $group): bool => $group['texts'] !== [] || $group['locked'] !== [])),
             // Asked of the policy itself, not through the Gate: a reader opening the page is no refused attempt.
             'can' => ['update' => $admin instanceof AdminUser && (new PagePolicy)->editTexts($admin)],
         ]);
@@ -71,6 +89,17 @@ class TexteController extends Controller
     }
 
     private function write(ShopTexts $texts, AdminUser $admin, string $key, ?string $value, string $event): void
+    {
+        try {
+            self::transaction($texts, $admin, $key, $value, $event);
+        } finally {
+            // Read inside the transaction, the new wording went into the cache before the commit: forgotten again once it is
+            // decided, the shop prints only what the table holds — also when the Protokoll entry failed and nothing was saved.
+            Cache::forget(ShopTexts::CACHE);
+        }
+    }
+
+    private static function transaction(ShopTexts $texts, AdminUser $admin, string $key, ?string $value, string $event): void
     {
         DB::transaction(static function () use ($texts, $admin, $key, $value, $event): void {
             $before = $texts->get($key);

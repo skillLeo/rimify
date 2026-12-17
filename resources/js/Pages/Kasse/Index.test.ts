@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { BasketLine, BasketMixed, BasketTotals, ContactProp, ShippingOption } from '../../types/rimify'
+import { stableHtml } from '../../texts/stableHtml'
 
 /*
  * The checkout (ACCURACY.md D4, D7; findings #38, #41, #68; Block G): every step can be walked,
@@ -676,5 +677,12 @@ describe('Kasse', () => {
             expect(reload).toHaveBeenCalledTimes(1)
             expect(stripe.confirmPayment).not.toHaveBeenCalled()
         })
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountKasse().html())).toMatchSnapshot()
     })
 })

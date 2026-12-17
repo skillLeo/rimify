@@ -38,6 +38,10 @@ import { priceTerms, totalNote } from '../../composables/usePriceTerms'
 import { useShared } from '../../composables/useShared'
 import type { BasketLine, BasketTotals } from '../../types/rimify'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_WARENKORB from '../../../texts/shop/warenkorb.json'
+
+const tx = useShopText(TEXTS_WARENKORB)
 defineOptions({ layout: AppLayout, inheritAttrs: false })
 
 const props = defineProps<{
@@ -111,12 +115,12 @@ const VERDICT_TONE: Record<string, string> = {
 </script>
 
 <template>
-    <Head title="Warenkorb" />
+    <Head :title="tx('warenkorb.warenkorb')" />
 
     <section class="section-dense">
         <div class="wrap">
             <div class="cart__head">
-                <h1 class="t-h1">Warenkorb</h1>
+                <h1 class="t-h1">{{ tx('warenkorb.warenkorb') }}</h1>
                 <p v-if="lines.length > 0" class="cart__count">
                     <span class="tabular">{{ totals.count }}</span> Artikel
                     <template v-if="vehicle">
@@ -170,9 +174,7 @@ const VERDICT_TONE: Record<string, string> = {
                                 <p v-if="line.mixed?.wheelSet && !line.isSet" class="bl__mixed" data-wheel-set>
                                     Zusammen mit <span class="data">{{ line.mixed.partnerWheel }}</span> auf der
                                     {{ line.mixed.axle === 'FRONT' ? 'Hinterachse' : 'Vorderachse' }}.
-                                    <template v-if="line.mixed.axle === 'REAR'">
-                                        Zwei Felgen je Achse, die Anzahl ist fest. Mit „Entfernen“ nimmst du alle vier Felgen aus dem Warenkorb.
-                                    </template>
+                                    <template v-if="line.mixed.axle === 'REAR'">{{ ' ' + tx('warenkorb.zwei-felgen-je-achse-die') + ' ' }}</template>
                                 </p>
                                 <!-- The set, said neutrally (D-526): the other axle's size — never its number in the Gutachten nor the
                                      tyres' minimum, which the tyre step and the order's confirmation say. -->
@@ -180,15 +182,13 @@ const VERDICT_TONE: Record<string, string> = {
                                     Satz mit <span class="data">{{ line.mixed.partnerSize }}</span><template v-if="line.mixed.partnerWheel"> auf <span class="data">{{ line.mixed.partnerWheel }}</span></template> auf der
                                     {{ line.mixed.axle === 'FRONT' ? 'Hinterachse' : 'Vorderachse' }}.
                                     <!-- What holds for the whole set, said once: under its second line. -->
-                                    <template v-if="line.mixed.axle === 'REAR'">
-                                        Zwei Kompletträder je Achse, die Anzahl ist fest. Mit „Entfernen“ nimmst du alle vier Räder aus dem Warenkorb.
-                                    </template>
+                                    <template v-if="line.mixed.axle === 'REAR'">{{ ' ' + tx('warenkorb.zwei-komplettraeder-je-achse-die') + ' ' }}</template>
                                 </p>
 
                                 <!-- Only what stops the order is marked (D-526): a line that sells carries no label from the Gutachten. -->
                                 <p v-if="!line.inStock || (line.verdict && !line.verdict.sellable) || line.demo !== false" class="bl__flags">
-                                    <span v-if="line.demo !== false" class="tag tag--unknown">Beispielsortiment</span>
-                                    <span v-if="!line.inStock" class="tag tag--danger">Nicht mehr verfügbar</span>
+                                    <span v-if="line.demo !== false" class="tag tag--unknown">{{ tx('warenkorb.beispielsortiment') }}</span>
+                                    <span v-if="!line.inStock" class="tag tag--danger">{{ tx('warenkorb.nicht-mehr-verfuegbar') }}</span>
                                     <span
                                         v-if="line.verdict && !line.verdict.sellable"
                                         class="tag"
@@ -209,18 +209,18 @@ const VERDICT_TONE: Record<string, string> = {
                                         Diese Felge ist für dein aktuelles Fahrzeug nicht mehr freigegeben.
                                     </p>
                                     <p v-else>{{ line.verdict.reason ?? 'Für diese Kombination liegt uns kein Gutachten vor.' }}</p>
-                                    <Link href="/felgen-suchen" class="bl__blocked-link">Anderes Fahrzeug wählen</Link>
+                                    <Link href="/felgen-suchen" class="bl__blocked-link">{{ tx('warenkorb.anderes-fahrzeug-waehlen') }}</Link>
                                 </div>
 
                                 <!-- What the server refused about a Komplettrad, in its own words (R-15). -->
                                 <div v-if="reasonsOf(line).length > 0" class="bl__reasons" role="status">
                                     <p v-for="reason in reasonsOf(line)" :key="reason" class="bl__reason">{{ reason }}</p>
                                     <div class="bl__reasons-actions">
-                                        <Link v-if="line.setHref" :href="line.setHref" class="bl__blocked-link" data-go-set>Zum Satz</Link>
+                                        <Link v-if="line.setHref" :href="line.setHref" class="bl__blocked-link" data-go-set>{{ tx('warenkorb.zum-satz') }}</Link>
                                         <button class="bl__blocked-link bl__reasons-remove" type="button" @click="basket.remove(line.key)">
-                                            Entfernen
+                                            {{ tx('warenkorb.entfernen') }}
                                         </button>
-                                        <Link href="/felgen-suchen" class="bl__blocked-link">Anderes Fahrzeug wählen</Link>
+                                        <Link href="/felgen-suchen" class="bl__blocked-link">{{ tx('warenkorb.anderes-fahrzeug-waehlen') }}</Link>
                                     </div>
                                 </div>
 
@@ -247,9 +247,9 @@ const VERDICT_TONE: Record<string, string> = {
                                     <!-- The colour of the Wuchtgewichte: the whole tile is the control. A set per axle has one
                                          colour for all four wheels: asked once, under its second line (D-335). -->
                                     <fieldset v-if="line.weightOptions && line.weightOptions.length > 0 && line.mixed?.axle !== 'FRONT'" class="bl__weights">
-                                        <legend class="bl__weights-title">Wuchtgewichte</legend>
+                                        <legend class="bl__weights-title">{{ tx('warenkorb.wuchtgewichte') }}</legend>
                                         <p class="bl__weights-hint">
-                                            Die Gewichte sitzen innen an der Felge. Such dir die Farbe aus, die dir besser gefällt.
+                                            {{ tx('warenkorb.die-gewichte-sitzen-innen-an') }}
                                         </p>
                                         <div class="opt">
                                             <label
@@ -270,7 +270,7 @@ const VERDICT_TONE: Record<string, string> = {
                                                 <span class="opt__name">{{ option.name }}</span>
                                                 <span class="opt__price tabular">
                                                     {{ option.surcharge
-                                                    }}<span v-if="option.surchargeCents === 0" class="visually-hidden"> ohne Aufpreis</span>
+                                                    }}<span v-if="option.surchargeCents === 0" class="visually-hidden">{{ ' ' + tx('warenkorb.ohne-aufpreis') }}</span>
                                                 </span>
                                                 <span class="opt__check" aria-hidden="true">
                                                     <Icon name="check" :size="20" />
@@ -285,11 +285,11 @@ const VERDICT_TONE: Record<string, string> = {
                             </div>
 
                             <div class="bl__qty">
-                                <span class="visually-hidden" :id="`qty-${line.key}`">Anzahl</span>
+                                <span class="visually-hidden" :id="`qty-${line.key}`">{{ tx('warenkorb.anzahl') }}</span>
                                 <!-- A set per axle is 2 + 2 (D-335): its amount is said, never stepped. -->
                                 <!-- One line: a space between the two spans, so the amount reads „2 Stück“, never „2Stück“. -->
                                 <p v-if="line.mixed?.fixed" class="bl__fixed" :aria-labelledby="`qty-${line.key}`" data-fixed>
-                                    <span class="bl__n tabular">{{ line.quantity }}</span> <span class="bl__fixed-note">Stück</span>
+                                    <span class="bl__n tabular">{{ line.quantity }}</span> <span class="bl__fixed-note">{{ tx('warenkorb.stueck') }}</span>
                                 </p>
                                 <div v-else class="bl__stepper" role="group" :aria-labelledby="`qty-${line.key}`">
                                     <button
@@ -317,7 +317,7 @@ const VERDICT_TONE: Record<string, string> = {
                                 <div v-if="line.mixed?.axle !== 'FRONT'" class="bl__actions">
                                     <button class="btn btn--quiet bl__remove" type="button" @click="basket.remove(line.key)">
                                         <Icon name="trash" :size="20" />
-                                        Entfernen
+                                        {{ tx('warenkorb.entfernen') }}
                                     </button>
                                     <!-- Package integrity: the rims stay, the tyre goes, the price changes visibly. -->
                                     <button
@@ -337,7 +337,7 @@ const VERDICT_TONE: Record<string, string> = {
                                     <span class="tabular">{{ line.quantity }} × {{ line.unitPrice }}</span>
                                 </p>
                                 <!-- A component has no price yet: the figure above is the known part, and says so. -->
-                                <p v-if="line.priceOpen" class="bl__open">ohne Montage und Auswuchten – wird noch festgelegt</p>
+                                <p v-if="line.priceOpen" class="bl__open">{{ tx('warenkorb.ohne-montage-und-auswuchten') }}</p>
                             </div>
                         </li>
                     </ul>
@@ -346,25 +346,25 @@ const VERDICT_TONE: Record<string, string> = {
                 </div>
 
                 <aside class="card cart__summary" aria-labelledby="cart-sum">
-                    <h2 id="cart-sum" class="t-h3">Deine Bestellung</h2>
+                    <h2 id="cart-sum" class="t-h3">{{ tx('warenkorb.deine-bestellung') }}</h2>
 
                     <dl class="sum">
                         <div v-if="tpmsRow" class="sum__row sum__row--item">
-                            <dt>RDKS-Sensoren ({{ tpmsRow.line }})</dt>
+                            <dt>{{ tx('warenkorb.rdks-sensoren-angabe', { angabe: tpmsRow.line }) }}</dt>
                             <dd class="tabular">{{ tpmsRow.total }}</dd>
                         </div>
                         <div class="sum__row">
-                            <dt>Zwischensumme</dt>
+                            <dt>{{ tx('warenkorb.zwischensumme') }}</dt>
                             <dd class="tabular">{{ totals.subtotal }}</dd>
                         </div>
                         <div class="sum__row">
-                            <dt>Versand<template v-if="shippingMethod && !shippingOpen"> ({{ shippingMethod.name }})</template></dt>
-                            <dd v-if="shippingOpen" class="sum__word sum__open">wird noch festgelegt</dd>
-                            <dd v-else-if="totals.freeShipping" class="sum__word">Kostenlos</dd>
+                            <dt>{{ tx('warenkorb.versand') }}<template v-if="shippingMethod && !shippingOpen"> ({{ shippingMethod.name }})</template></dt>
+                            <dd v-if="shippingOpen" class="sum__word sum__open">{{ tx('warenkorb.wird-noch-festgelegt') }}</dd>
+                            <dd v-else-if="totals.freeShipping" class="sum__word">{{ tx('warenkorb.kostenlos') }}</dd>
                             <dd v-else class="tabular">{{ totals.shipping }}</dd>
                         </div>
                         <div v-if="shippingMethod?.deliveryTime && !shippingOpen" class="sum__row">
-                            <dt>Lieferzeit</dt>
+                            <dt>{{ tx('warenkorb.lieferzeit') }}</dt>
                             <dd class="sum__word">{{ shippingMethod.deliveryTime }}</dd>
                         </div>
                         <div class="sum__row sum__row--total">
@@ -373,12 +373,11 @@ const VERDICT_TONE: Record<string, string> = {
                         </div>
                     </dl>
                     <p class="price-legal">{{ totalNote(terms.smallBusiness, totals.tax, shippingOpen) }}</p>
-                    <p v-if="otherMethods && !shippingOpen" class="t-small quiet cart__shipping-note">Andere Versandarten wählst du an der Kasse.</p>
+                    <p v-if="otherMethods && !shippingOpen" class="t-small quiet cart__shipping-note">{{ tx('warenkorb.andere-versandarten-waehlst-du-an') }}</p>
 
                     <!-- The demo range may be walked through to the Kasse; the order is refused there. -->
                     <p v-if="hasDemo" class="cart__demo">
-                        Dein Warenkorb enthält Felgen aus unserem Beispielsortiment. Du kannst dir die
-                        Kasse ansehen, bestellen kannst du sie noch nicht.
+                        {{ tx('warenkorb.dein-warenkorb-enthaelt-felgen-aus') }}
                     </p>
 
                     <!-- The shop not set up yet (a mounting price, shipping, …): said here, not first at the Kasse's third
@@ -388,29 +387,26 @@ const VERDICT_TONE: Record<string, string> = {
                     <!-- Fails closed: a line that cannot be sold stops the checkout, and says why. -->
                     <template v-if="blocked">
                         <p class="cart__stop">
-                            Entferne zuerst die markierte Position. Warum sie so nicht bestellt werden kann,
-                            steht direkt bei ihr.
+                            {{ tx('warenkorb.entferne-zuerst-die-markierte-position') }}
                         </p>
                         <button class="btn btn--primary btn--block btn--lg cart__go" type="button" disabled>
-                            Zur Kasse
+                            {{ tx('warenkorb.zur-kasse') }}
                         </button>
                     </template>
-                    <Link v-else href="/kasse" class="btn btn--primary btn--block btn--lg cart__go">Zur Kasse</Link>
+                    <Link v-else href="/kasse" class="btn btn--primary btn--block btn--lg cart__go">{{ tx('warenkorb.zur-kasse') }}</Link>
                 </aside>
             </div>
 
             <!-- Empty: name the situation and the one step that fills it. -->
             <div v-else class="state">
                 <Icon name="cart" :size="24" />
-                <p class="state__title">Dein Warenkorb ist noch leer.</p>
+                <p class="state__title">{{ tx('warenkorb.dein-warenkorb-ist-noch-leer') }}</p>
                 <p class="t-body">
                     Wähle dein Fahrzeug – wir zeigen dir anschließend nur Felgen, die dafür
                     freigegeben sind.
                 </p>
-                <Link v-if="vehicle" href="/felgen" class="btn btn--primary">
-                    Felgen für {{ vehicle.short }} ansehen
-                </Link>
-                <Link v-else href="/felgen-suchen" class="btn btn--primary">Fahrzeug wählen</Link>
+                <Link v-if="vehicle" href="/felgen" class="btn btn--primary">{{ ' ' + tx('warenkorb.felgen-fuer-fahrzeug-ansehen', { fahrzeug: vehicle.short }) + ' ' }}</Link>
+                <Link v-else href="/felgen-suchen" class="btn btn--primary">{{ tx('warenkorb.fahrzeug-waehlen') }}</Link>
             </div>
         </div>
     </section>

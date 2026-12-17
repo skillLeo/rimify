@@ -34,6 +34,10 @@ import {
     WHEEL_AXIS,
 } from './rimCodeSchematic'
 
+import { useShopText } from '../../composables/useShopText'
+import TEXTS_STARTSEITE from '../../../texts/shop/startseite.json'
+
+const tx = useShopText(TEXTS_STARTSEITE)
 const props = withDefaults(
     defineProps<{
         /** The feature to trace; null traces nothing. */
@@ -71,8 +75,8 @@ const description = computed(() => {
 <template>
     <figure class="rc-sch">
         <div class="rc-sch__sides micro muted">
-            <span data-side="inside">← zur Fahrzeugmitte</span>
-            <span data-side="outside">nach außen (Kotflügel) →</span>
+            <span data-side="inside">{{ tx('startseite.zur-fahrzeugmitte') }}</span>
+            <span data-side="outside">{{ tx('startseite.nach-aussen-kotfluegel') }}</span>
         </div>
 
         <svg
@@ -161,7 +165,7 @@ const description = computed(() => {
             </g>
         </svg>
 
-        <figcaption class="micro quiet rc-sch__caption">Schnittzeichnung, schematisch, nicht maßstäblich.</figcaption>
+        <figcaption class="micro quiet rc-sch__caption">{{ tx('startseite.schnittzeichnung-schematisch-nicht-masss') }}</figcaption>
     </figure>
 </template>
 

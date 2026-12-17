@@ -844,8 +844,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/texte', [TexteController::class, 'index'])
             ->middleware(EnsureAdminMay::class.':content,view')
             ->name('texte.index');
-        Route::put('/texte/{key}', [TexteController::class, 'update'])->where('key', '[a-z0-9.]+')->name('texte.update');
-        Route::delete('/texte/{key}', [TexteController::class, 'restore'])->where('key', '[a-z0-9.]+')->name('texte.restore');
+        Route::put('/texte/{key}', [TexteController::class, 'update'])->where('key', '[a-z0-9.-]+')->name('texte.update');
+        Route::delete('/texte/{key}', [TexteController::class, 'restore'])->where('key', '[a-z0-9.-]+')->name('texte.restore');
 
         Route::get('/meistgekaufte-felgen', [MeistgekaufteFelgenController::class, 'index'])
             ->middleware(EnsureAdminMay::class.':content,view')

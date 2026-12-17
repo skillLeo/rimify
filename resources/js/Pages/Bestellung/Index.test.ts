@@ -2,6 +2,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { BestellungProps } from '../../types/pages'
+import { stableHtml } from '../../texts/stableHtml'
 
 /*
  * The order page (findings #3, #38, #42, #43; ACCURACY.md §3.1 F3): a seeded order says it is
@@ -179,5 +180,12 @@ describe('Bestellung', () => {
         expect(question.attributes('href')).toBe('/kontakt?betreff=Bestellung+2611-10487&von=%2Fbestellung%2F42')
         expect(question.text()).toContain('Schreib uns')
         expect(wrapper.html()).not.toContain('mailto:')
+    })
+})
+
+/* B4 (D-538): with no text changed in Inhalte › Texte, the page reads exactly as before the texts became editable. */
+describe('B4 · the page as before, while no text is changed', () => {
+    it('renders the same markup', async () => {
+        expect(stableHtml(mountOrder(props()).html())).toMatchSnapshot()
     })
 })
