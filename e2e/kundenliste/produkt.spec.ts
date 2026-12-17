@@ -370,7 +370,8 @@ test('„Eintragung“ once, in the verdict — and the Gutachten\'s own wording
     await expect(original.locator('li')).toHaveCount((await onScreen(page)).verdict?.detail?.original?.length ?? -1)
     await expect(original).toContainText('(Seite')
 
-    await shot(page.locator('.pdp__fit'), 21, info)
+    // The RIMIFY-Check under the purchase holds the papers' sentence, the section below the wording (D-528).
+    await shot(page.locator('#auflagen'), 21, info)
 })
 
 test('the wording as printed keeps each tyre size\'s sentences under that size: fine-link chains and no chains never in one list', { tag: '@kunde-21' }, async ({ page }) => {
