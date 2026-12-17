@@ -218,6 +218,11 @@
             "text": "Die Angaben des Herstellers zu dieser Felge liegen uns noch nicht vor. Fragen dazu beantworten wir dir gern –",
             "reason": "Teil eines Satzes, den die Seite um einen Link, eine Hervorhebung oder einen eingesetzten Wert baut – lässt sich deshalb hier noch nicht ändern.",
             "file": "Pages/Produkt/Index.vue"
+        },
+        {
+            "text": "Diese Bewertungen stammen von Kundinnen und Kunden, die diese Felge hier gekauft haben. Wir prüfen das über die Bestellnummer.",
+            "reason": "Über den Bewertungen muss stehen, wie geprüft wird, dass sie von Käufern stammen (§ 5b Abs. 3 UWG); „Was fehlt“ prüft diesen Satz vor dem Start.",
+            "file": "Pages/Produkt/Index.vue"
         }
     ],
     "Felgen-Liste": [

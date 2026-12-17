@@ -2470,12 +2470,6 @@
             "max": 174,
             "order": 492
         },
-        "produkt.diese-bewertungen-stammen-von-kundinnen": {
-            "page": "Produktseite",
-            "kind": "Absatz",
-            "max": 222,
-            "order": 508
-        },
         "produkt.einpresstiefe-et": {
             "page": "Produktseite",
             "kind": "Begriff",

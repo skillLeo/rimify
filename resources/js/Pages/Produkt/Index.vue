@@ -987,9 +987,12 @@ claimBottomEdge(() => stickyShown.value)
                             :href="enquiryHref"
                             class="btn btn--primary btn--block btn--lg pdp__enquiry"
                             :aria-describedby="unavailableHint ? 'pdp-unavailable' : undefined"
-                        >{{ ' ' + tx('produkt.anfrage') + ' ' }}</Link>
+                        >
+                            {{ ' ' + tx('produkt.anfrage') + ' ' }}
+                        </Link>
                         <!-- The Komplettrad's way on: its steps, from this size. -->
-                        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary btn--block btn--lg pdp__next">{{ ' ' + tx('produkt.weiter-zum-komplettrad') }}
+                        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary btn--block btn--lg pdp__next">
+                            {{ ' ' + tx('produkt.weiter-zum-komplettrad') }}
                             <Icon name="arrow-right" :size="20" />
                         </Link>
                         <!-- Busy, never disabled, while it sends: a disabled button drops the focus to the page (#16). -->
@@ -1131,7 +1134,8 @@ claimBottomEdge(() => stickyShown.value)
                 </p>
                 <!-- „Diese“, not „Alle“: stars typed in the admin may stand under the name, and they are not these (D-344). -->
                 <p class="t-small quiet pdp__reviews-check">
-                    {{ tx('produkt.diese-bewertungen-stammen-von-kundinnen') }}
+                    Diese Bewertungen stammen von Kundinnen und Kunden, die diese Felge hier gekauft haben. Wir prüfen das über
+                    die Bestellnummer.
                 </p>
                 <ul class="pdp__review-list">
                     <li v-for="review in reviews" :key="review.id" class="pdp__review">

@@ -57,8 +57,9 @@ test('SWEEP-01 „alle Auflagen im Wortlaut“ keeps each tyre size’s Auflagen
     const panel = await openNineteen(page);
 
     // D-528: the rim's box says what the rim itself asks; one size's Abnahme stands with that size in the section below.
+    // D-536: one neutral line says that some sizes bring Auflagen, „siehe unten“ the link to them.
     await expect(panel).not.toContainText(ENTRY_BY_SIZE);
-    await panel.getByRole('link', { name: 'weiter unten' }).click();
+    await panel.getByRole('link', { name: 'siehe unten' }).click();
 
     const detail = page.locator('#auflagen');
 

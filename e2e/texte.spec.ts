@@ -13,8 +13,8 @@ const KEY = 'kontakt.betreff'
 const DEFAULT = 'Betreff'
 const OWN = 'Worum geht es?'
 
-test.afterEach(async ({ page }) => {
-    await send(page.context(), 'DELETE', `/admin/texte/${KEY}`)
+test.afterEach(async ({ context }) => {
+    await send(context, 'DELETE', `/admin/texte/${KEY}`)
 })
 
 async function openRow(page: import('@playwright/test').Page) {

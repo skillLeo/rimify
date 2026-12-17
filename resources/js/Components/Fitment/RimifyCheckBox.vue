@@ -261,7 +261,7 @@ function issueCheck(): void {
     router.post('/rimify-check/ergebnis', { wheelConfigId: props.configId }, { onFinish: () => (issuing.value = false) })
 }
 
-/* „weiter unten“ scrolls to the Gutachten's section without a history entry, as the old panel's link did (D-01, D-12). */
+/* „siehe unten“ scrolls to the Gutachten's section without a history entry, as the old panel's link did (D-01, D-12). */
 function toDetail(event: MouseEvent): void {
     const section = document.getElementById('auflagen')
 
