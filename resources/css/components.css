@@ -638,9 +638,10 @@
         transition: opacity var(--d-2) var(--ease-out);
     }
 
+    /* The second angle comes in only once decoded (D-530): until then the front view stays, never an empty or blurred frame. */
     .tile__media--alt {
         opacity: 0;
-        transition: opacity var(--d-2) var(--ease-std);
+        transition: opacity var(--d-1) var(--ease-std);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -652,7 +653,7 @@
             transform: scale(1.03);
         }
 
-        .tile:hover .tile__media--alt {
+        .tile:hover .tile__media--alt.tile__media--ready {
             opacity: 1;
         }
 

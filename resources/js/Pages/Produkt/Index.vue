@@ -42,6 +42,7 @@ import Icon from '../../Components/Ui/Icon.vue'
 import Picture, { type ImageView } from '../../Components/Ui/Picture.vue'
 import ValueText from '../../Components/Ui/ValueText.vue'
 import { sellable, useConfigurator } from '../../composables/useConfigurator'
+import { usePhotoSwap } from '../../composables/usePhotoSwap'
 import { priceTerms } from '../../composables/usePriceTerms'
 import { useShared } from '../../composables/useShared'
 import { claimBottomEdge } from '../../composables/useShell'
@@ -223,8 +224,12 @@ const shots = computed<ImageView[]>(() => {
 })
 const shotIndex = ref(0)
 const shot = computed(() => shots.value[shotIndex.value] ?? null)
+/* What the frame shows: the asked view once it can paint at once, the one before it until then (D-530). */
+const photo = usePhotoSwap(() => shots.value, () => shot.value)
+const shown = photo.shown
+const photoRoot = photo.root
 // An uploaded photo carries the sentence the admin wrote for it; a studio shot is named by its angle.
-const shotAlt = computed(() => shot.value?.alt ?? `${props.product.brandName} ${props.product.modelName} in ${finish.value?.name ?? ''}, ${shot.value?.label ?? ''}`)
+const shotAlt = computed(() => shown.value?.alt ?? `${props.product.brandName} ${props.product.modelName} in ${finish.value?.name ?? ''}, ${shown.value?.label ?? ''}`)
 
 /*
  * A photograph shows the wheel whose approval is stamped on it (the manifest's `stamp`). Where the size on
@@ -681,10 +686,12 @@ claimBottomEdge(() => stickyShown.value)
                      finish without a photograph is drawn, alone. The finish is chosen once, with
                      the swatches in the purchase panel. -->
                 <div class="pdp__gallery">
-                    <div class="well pdp__well" :class="{ 'pdp__well--photo': shot }">
-                        <!-- The photograph is its own button: it opens the large view. -->
+                    <div class="well pdp__well" :class="{ 'pdp__well--photo': shown }">
+                        <!-- The photograph is its own button: it opens the large view. Every view of the finish stands in it,
+                             stacked; the one on screen changes only once the next is decoded (D-530). -->
                         <button
-                            v-if="shot"
+                            v-if="shown"
+                            ref="photoRoot"
                             type="button"
                             class="pdp__zoom"
                             aria-haspopup="dialog"
@@ -692,12 +699,17 @@ claimBottomEdge(() => stickyShown.value)
                             @click="zoomOpen = true"
                         >
                             <Picture
-                                :key="shot.name"
-                                :image="shot"
-                                :alt="shotAlt"
+                                v-for="view in photo.layers.value"
+                                :key="view.name"
+                                :data-layer="view.name"
+                                :image="view"
+                                :alt="view.name === shown.name ? shotAlt : ''"
+                                :aria-hidden="view.name === shown.name ? undefined : 'true'"
                                 sizes="(min-width: 900px) 56vw, 100vw"
-                                eager
+                                :eager="view.name === shots[0]?.name"
+                                :soon="view.name !== shots[0]?.name"
                                 class="pdp__picture"
+                                :class="{ 'pdp__picture--on': view.name === shown.name }"
                             />
                         </button>
                         <ProductPhoto
@@ -739,9 +751,9 @@ claimBottomEdge(() => stickyShown.value)
                                 </div>
                                 <div class="pdp-zoom__frame">
                                     <Picture
-                                        v-if="shot"
-                                        :key="`zoom-${shot.name}`"
-                                        :image="shot"
+                                        v-if="shown"
+                                        :key="`zoom-${shown.name}`"
+                                        :image="shown"
                                         :alt="shotAlt"
                                         sizes="(min-width: 900px) 80vw, 100vw"
                                         eager
@@ -1284,10 +1296,16 @@ claimBottomEdge(() => stickyShown.value)
     background: var(--c-surface);
 }
 
-/* The photograph fills the square well; the cut-out is framed in the pipeline, so no padding. */
+/* The photograph fills the square well; the cut-out is framed in the pipeline, so no padding. The views stand stacked and
+   only the one on screen is seen: no fade, so two angles never show at once (D-530). */
 .pdp__picture {
     position: absolute;
     inset: 0;
+    opacity: 0;
+}
+
+.pdp__picture--on {
+    opacity: 1;
 }
 
 .pdp__picture :deep(img),

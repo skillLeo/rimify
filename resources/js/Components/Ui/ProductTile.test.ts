@@ -1,4 +1,4 @@
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
@@ -200,6 +200,70 @@ describe('ProductTile', () => {
         expect(pictures[1]!.attributes('aria-hidden')).toBe('true')
         expect(pictures[1]!.find('img').attributes('alt')).toBe('')
         expect(pictures[1]!.find('img').attributes('src')).toContain('x-schraeg')
+    })
+
+    describe('the second angle, ready before the first hover (D-530, Storefront 2.1 item 14)', () => {
+        const angled = { ...image, name: 'schraeg', base: '/storage/demo/wheels/x-schraeg/x-schraeg', label: 'Schräg von vorn' }
+        let seen: ((entries: { isIntersecting: boolean }[]) => void) | null = null
+
+        beforeEach(() => {
+            seen = null
+            vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('pointer: fine'), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }))
+            vi.stubGlobal('IntersectionObserver', class {
+                constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+                    seen = callback
+                }
+
+                observe(): void {}
+
+                disconnect(): void {}
+            })
+            vi.stubGlobal('requestIdleCallback', (run: () => void) => {
+                run()
+
+                return 1
+            })
+        })
+
+        afterEach(() => {
+            vi.unstubAllGlobals()
+        })
+
+        it('fetches it once the page is idle and the tile in view, and shows it only once decoded', async () => {
+            const wrapper = mountTile({ card: card(2, { image: { ...image, views: [angled] } }) })
+
+            expect(wrapper.findAll('picture')).toHaveLength(1)
+            seen!([{ isIntersecting: true }])
+            await nextTick()
+
+            const alt = wrapper.findAll('picture')[1]!
+            expect(alt.classes()).toContain('tile__media--alt')
+            // Low priority, and not yet the one a hover shows: the front view stays until it can paint.
+            expect(alt.find('img').attributes('fetchpriority')).toBe('low')
+            expect(alt.classes()).not.toContain('tile__media--ready')
+
+            alt.find('img').element.dispatchEvent(new Event('load'))
+            await flushPromises()
+            await nextTick()
+
+            expect(wrapper.findAll('picture')[1]!.classes()).toContain('tile__media--ready')
+        })
+
+        it('asks for nothing on a touch screen, and keeps the front view when the second file fails', async () => {
+            vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined }))
+            const touch = mountTile({ card: card(2, { image: { ...image, views: [angled] } }) })
+
+            expect(seen).toBeNull()
+            expect(touch.findAll('picture')).toHaveLength(1)
+
+            const mouse = mountTile({ card: card(2, { image: { ...image, views: [angled] } }) })
+            await mouse.trigger('pointerenter', { pointerType: 'mouse' })
+            mouse.findAll('picture')[1]!.find('img').element.dispatchEvent(new Event('error'))
+            await nextTick()
+
+            expect(mouse.findAll('picture')).toHaveLength(1)
+            expect(mouse.attributes('data-fallback')).toBeUndefined()
+        })
     })
 
     it('falls back to the drawing when the picture fails', async () => {

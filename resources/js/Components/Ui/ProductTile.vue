@@ -18,7 +18,7 @@
  */
 
 import { Link, usePage } from '@inertiajs/vue3'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Picture from './Picture.vue'
 import ValueText from './ValueText.vue'
 import VerdictBadge from './VerdictBadge.vue'
@@ -85,17 +85,94 @@ watch(
 const photo = computed(() => (props.card.image && !failed.value ? props.card.image : null))
 const alt = computed(() => photo.value?.alt ?? `${props.card.brandName} ${props.card.modelName} in ${props.card.finishName}, Ansicht von vorn`)
 /*
- * A second studio angle, when the finish has one, fades in on hover — decoration: the front view carries the alt text.
- * It is fetched when a mouse first comes over the tile, not with the page: there it sat invisible on top of the first
- * row, and every tile's second picture was requested beside the ones a visitor sees (finding 110). A finger never asks.
+ * A second studio angle, when the finish has one, comes in on hover — decoration: the front view carries the alt text.
+ * Never with the page: there every tile's second picture was requested beside the ones a visitor sees (finding 110). Once the
+ * page is idle and the tile in view, on a screen with a mouse, it is fetched at low priority and decoded, so the first hover
+ * finds it ready (D-530, the client's Storefront 2.1 item 14: it flickered once after every reload). Until it is decoded the
+ * front view stays: no empty frame, no blurred placeholder. A finger never asks.
  */
-const hovered = ref(false)
-const hoverView = computed(() => (hovered.value ? (photo.value?.views?.[0] ?? null) : null))
+const armed = ref(false)
+const altReady = ref(false)
+const altFailed = ref(false)
+const hoverView = computed(() => (armed.value && !altFailed.value ? (photo.value?.views?.[0] ?? null) : null))
+const tileRoot = ref<HTMLElement | null>(null)
+let watcher: IntersectionObserver | null = null
+// Another colour's second angle is decoded anew before it shows.
+watch(
+    () => photo.value?.views?.[0]?.name,
+    () => {
+        altReady.value = false
+        altFailed.value = false
+    }
+)
+let idle: number | null = null
 
 function onPointerEnter(event: PointerEvent): void {
     if (event.pointerType === 'mouse') {
-        hovered.value = true
+        armed.value = true
     }
+}
+
+onMounted(() => {
+    const mouse = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+    if (!mouse || !photo.value?.views?.length || tileRoot.value === null || typeof IntersectionObserver !== 'function') {
+        return
+    }
+
+    watcher = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+            return
+        }
+
+        watcher?.disconnect()
+        const arm = (): void => {
+            armed.value = true
+        }
+        idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(arm, { timeout: 3000 }) : window.setTimeout(arm, 1500)
+    }, { rootMargin: '200px' })
+    watcher.observe(tileRoot.value)
+})
+
+onBeforeUnmount(() => {
+    watcher?.disconnect()
+
+    if (idle !== null) {
+        if (typeof window.cancelIdleCallback === 'function') {
+            window.cancelIdleCallback(idle)
+        } else {
+            window.clearTimeout(idle)
+        }
+    }
+})
+
+/* The second angle is shown only once decoded; a file of its own that fails takes nothing with it — the front view stays. */
+function onMediaLoad(event: Event): void {
+    const img = event.target
+
+    if (!(img instanceof HTMLImageElement) || img.closest('.tile__media--alt') === null) {
+        return
+    }
+
+    const done = (): void => {
+        altReady.value = true
+    }
+
+    if (typeof img.decode === 'function') {
+        img.decode().then(done, done)
+    } else {
+        done()
+    }
+}
+
+function onMediaError(event: Event): void {
+    if ((event.target as HTMLElement).closest?.('.tile__media--alt')) {
+        altFailed.value = true
+
+        return
+    }
+
+    failed.value = true
 }
 
 /* ── Verdict ────────────────────────────────────────────────────────────────── */
@@ -208,14 +285,14 @@ function onCompareLabelClick(event: MouseEvent): void {
 </script>
 
 <template>
-    <article class="tile" :data-demo="card.isDemo ? 'true' : undefined" :data-fallback="photo ? undefined : 'true'" @pointerenter="onPointerEnter">
-        <div class="tile__media" @error.capture="failed = true">
+    <article ref="tileRoot" class="tile" :data-demo="card.isDemo ? 'true' : undefined" :data-fallback="photo ? undefined : 'true'" @pointerenter="onPointerEnter">
+        <div class="tile__media" @error.capture="onMediaError" @load.capture="onMediaLoad">
             <Picture v-if="photo" :image="photo" :alt="alt" :sizes="sizes" :eager="eager" :prompt="prompt" class="tile__picture" />
             <!-- Until the cut-out exists the drawing stands alone; a caption would make the
                  missing photograph the tile's message. -->
             <WheelOutline v-else :spokes="card.art.spokes" size="60%" />
             <!-- After the v-if/v-else pair, never between: there it would take the v-else. -->
-            <Picture v-if="hoverView" :image="hoverView" alt="" :sizes="sizes" soon class="tile__picture tile__media--alt" aria-hidden="true" />
+            <Picture v-if="hoverView" :key="hoverView.name" :image="hoverView" alt="" :sizes="sizes" soon class="tile__picture tile__media--alt" :class="{ 'tile__media--ready': altReady }" aria-hidden="true" />
 
             <VerdictBadge v-if="verdict" :status="verdict.status" :notes-only="verdict.notesOnly" :hint="verdict.hint" class="tile__badge" />
         </div>
