@@ -55,13 +55,17 @@ export function isLandscape(page: Page): boolean {
 
 /**
  * Choose the seeded BMW 330i G20 (5 × 112, well covered by the demo documents) from the homepage's
- * HSN/TSN fields; lands on /felgen.
+ * HSN/TSN fields; lands on /felgen. The homepage's selector is the /felgen-suchen one since the client's #15
+ * (D-531): the car chosen comes back to the homepage, whose button then leads to the listing.
  */
 export async function chooseVehicleFromHome(page: Page, hsn = '0005', tsn = 'CKT'): Promise<void> {
     await open(page, '/')
-    await page.getByRole('tab', { name: 'HSN/TSN' }).click()
-    await page.getByLabel('HSN (Feld 2.1)').fill(hsn)
-    await page.getByLabel('TSN (Feld 2.2)').fill(tsn)
+    const panel = page.locator('#h2')
+    await panel.getByRole('tab', { name: 'HSN/TSN' }).click()
+    await panel.getByLabel('HSN', { exact: true }).fill(hsn)
+    await panel.getByLabel('TSN', { exact: true }).fill(tsn)
+    await panel.getByRole('button', { name: 'Fahrzeug wählen' }).click()
+    await expect(panel).toContainText('Dein Fahrzeug', { timeout: 30_000 })
     const button = page.locator('[data-primary]')
     await expect(button).toBeEnabled()
     await button.click()

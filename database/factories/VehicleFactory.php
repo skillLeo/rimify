@@ -19,7 +19,9 @@ class VehicleFactory extends Factory
     public function definition(): array
     {
         return [
-            'source_vehicle_id' => $this->faker->unique()->numberBetween(1, 999_999),
+            // Above every number a seeder gives (VehicleSeeder: its cars from 1, its fleet from 100): a car made here never takes a
+            // seeded car's number under uq_vehicle_source_number — it did, by chance, in the gate of 17.12.2026.
+            'source_vehicle_id' => $this->faker->unique()->numberBetween(1_000_000, 9_999_999),
             // Four characters, upper-case, leading zeros intact.
             'hsn' => str_pad((string) $this->faker->numberBetween(1, 9999), 4, '0', STR_PAD_LEFT),
             'tsn' => mb_strtoupper($this->faker->bothify('?#?')),

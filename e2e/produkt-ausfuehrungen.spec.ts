@@ -128,7 +128,7 @@ test('a link to a version the car may not have says so where it is, and never sw
     await expect(block.locator('.pdp__version--struck.pdp__version--on .pdp__version-why')).toHaveText('nicht freigegeben')
     await expect(block.getByRole('button', { name: 'Anzeigen' })).toHaveCount(0)
     await expect(page.locator('button.pdp__add')).toBeDisabled()
-    await expect(page.locator('.pdp__fit')).toContainText(/Nicht freigegeben/)
+    await expect(page.locator('.pdp__check')).toContainText(/Nicht freigegeben/)
 })
 
 test('the cart and the checkout name the whole version', async ({ page }) => {
@@ -248,7 +248,7 @@ test('the car chosen from the product page comes back to the wheel and the versi
     await page.goBack()
     await page.goBack()
     await page.waitForURL(/\/felgen\/nordfelge-fjord/)
-    await expect(page.locator('.pdp__fit')).not.toContainText('Noch kein Fahrzeug gewählt')
+    await expect(page.locator('.pdp__check')).not.toContainText('Noch kein Fahrzeug gewählt')
     await expect(page.locator('.pdp__fit-cta')).toHaveCount(0)
 })
 

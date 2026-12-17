@@ -1,10 +1,10 @@
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 import type { LookupResult } from '../../types/pages'
 import type { ContactProp } from '../../types/rimify'
 
-const current: { props: Record<string, unknown>; url?: string } = { props: {} }
+const current: { props: Record<string, unknown>; url: string } = { props: {}, url: '/felgen-suchen' }
 const forms: Array<Record<string, unknown> & { post: ReturnType<typeof vi.fn> }> = []
 const get = vi.fn()
 
@@ -25,6 +25,23 @@ vi.mock('@inertiajs/vue3', () => ({
 
 const { default: VehicleSelector } = await import('./VehicleSelector.vue')
 
+/* The scan reads a photo on the device (tesseract): its own tests; here it only hands over what it read. */
+const STUBS = { DocFacsimile: true, DocumentScan: true }
+
+/* The search over the whole list answers from the server: this stands in for it, and says what it was asked. */
+function serverAnswers(body: Record<string, unknown>): ReturnType<typeof vi.fn> {
+    const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ total: 0, cars: [], groups: [], moreGroups: false, ...body }) }))
+    vi.stubGlobal('fetch', fetch)
+
+    return fetch
+}
+
+/* Past the pause the search waits for while the customer types. */
+async function typed(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await flushPromises()
+}
+
 // Fixtures only — the shop's address lives in config/rimify.php; this is a reserved example domain.
 const CONTACT: ContactProp = { email: 'service@example.com', phone: null, phoneIntl: null, whatsapp: null, hours: 'Mo–Fr 9:00–17:00 Uhr' }
 const MISS: LookupResult = { status: 'not_found', hsn: '9999', tsn: 'ZZZ' }
@@ -35,7 +52,7 @@ function mountSelector(props: Record<string, unknown>): VueWrapper {
     current.props = props
     const wrapper = mount(VehicleSelector, {
         props: { makes: [{ make: 'BMW', models: 3 }], models: [], variants: [], selectedMake: null, selectedModel: null },
-        global: { stubs: { DocFacsimile: true } },
+        global: { stubs: STUBS },
     })
     mounted.push(wrapper)
 
@@ -45,6 +62,8 @@ function mountSelector(props: Record<string, unknown>): VueWrapper {
 afterEach(() => {
     mounted.forEach((w) => w.unmount())
     mounted = []
+    vi.unstubAllGlobals()
+    current.url = '/felgen-suchen'
 })
 
 describe('VehicleSelector — a key-number miss (R-09)', () => {
@@ -87,14 +106,16 @@ describe('VehicleSelector — no car in the shop yet', () => {
         current.url = '/rimify-check'
         const wrapper = mount(VehicleSelector, {
             props: { makes: [], models: [], variants: [], selectedMake: null, selectedModel: null },
-            global: { stubs: { DocFacsimile: true } },
+            global: { stubs: STUBS },
         })
         mounted.push(wrapper)
 
         expect(wrapper.get('.vsel__empty').text().replace(/\s+/g, ' ')).toBe('Hier ist noch kein Fahrzeug hinterlegt. Schreib uns, welches Auto du fährst.')
         expect(new URLSearchParams(wrapper.get('.vsel__empty a').attributes('href')?.split('?')[1] ?? '').get('betreff')).toBe('Mein Fahrzeug ist nicht dabei')
 
+        serverAnswers({ total: 0 })
         await wrapper.get('input[type="search"]').setValue('Porsche')
+        await typed()
 
         expect(wrapper.get('.vsel__empty').text()).toBe('Kein Treffer. Prüfe die Schreibweise oder nutze die Schlüsselnummern.')
     })
@@ -144,7 +165,7 @@ describe('VehicleSelector — on a page that wants the visitor back', () => {
                 basePath: '/rimify-check', baseQuery: { hersteller: 'borbet', felge: 'borbet-db8gt2', groesse: 110 }, returnTo: QUESTION,
                 ...props,
             },
-            global: { stubs: { DocFacsimile: true } },
+            global: { stubs: STUBS },
         })
         mounted.push(wrapper)
 
@@ -217,7 +238,7 @@ describe('VehicleSelector — the halves of one car', () => {
                 makes: [], models: [], selectedMake: 'BMW', selectedModel: '1er-Reihe',
                 variants: [row(80, `Feld${nb}K: e1*2007/46*0283, *00 bis${nb}*03`), row(82, `Feld${nb}K: e1*2007/46*0283, ab${nb}*04`)],
             },
-            global: { stubs: { DocFacsimile: true } },
+            global: { stubs: STUBS },
         })
         mounted.push(wrapper)
 
@@ -275,7 +296,7 @@ describe('VehicleSelector — a model’s cars by form, by name, then the record
         current.props = {}
         const wrapper = mount(VehicleSelector, {
             props: { makes: [], models: [], variants: list, selectedMake: 'BMW', selectedModel: '3er' },
-            global: { stubs: { DocFacsimile: true } },
+            global: { stubs: STUBS },
         })
         mounted.push(wrapper)
 
@@ -291,7 +312,7 @@ describe('VehicleSelector — a model’s cars by form, by name, then the record
         expect(labels(wrapper)).toEqual(['Coupe', 'Kombi'])
 
         await wrapper.findAll('.vsel__rows .row-item')[0]!.trigger('click')
-        expect(wrapper.find('#vsel-drill-title').text()).toBe('Typ wählen')
+        expect(wrapper.find('#vsel-drill-title').text()).toBe('Fahrzeugname wählen')
         expect(labels(wrapper)).toEqual(['316Ci', '318Ci'])
         expect(wrapper.find('.vsel__back').text()).toBe('3er')
 
@@ -307,7 +328,7 @@ describe('VehicleSelector — a model’s cars by form, by name, then the record
 
         // Back: the names, then the forms.
         await wrapper.find('.vsel__back').trigger('click')
-        expect(wrapper.find('#vsel-drill-title').text()).toBe('Typ wählen')
+        expect(wrapper.find('#vsel-drill-title').text()).toBe('Fahrzeugname wählen')
         await wrapper.find('.vsel__back').trigger('click')
         expect(wrapper.find('#vsel-drill-title').text()).toBe('Fahrzeugform wählen')
     })
@@ -328,7 +349,7 @@ describe('VehicleSelector — a model’s cars by form, by name, then the record
     it('skips a level with one entry: one form goes straight to the names, one record to the record', () => {
         const coupes = variants.filter((v) => v.form === 'Coupe')
 
-        expect(inModel(coupes).find('#vsel-drill-title').text()).toBe('Typ wählen')
+        expect(inModel(coupes).find('#vsel-drill-title').text()).toBe('Fahrzeugname wählen')
         expect(inModel([variants[4]!]).find('#vsel-drill-title').text()).toBe('Variante wählen')
     })
 })
@@ -349,5 +370,268 @@ describe('VehicleSelector — the key-number chooser', () => {
         const first = wrapper.findAll('.vsel__candidate')[0]!
 
         expect(first.findAll('.vsel__candidate-value').map((v) => v.text())).toEqual(['Bauzeitraum: 06/2016 – 05/2023', 'Leistung: 375 kW', 'VSN 00001'])
+    })
+})
+
+/*
+ * The client's list „Storefront 2.1“, #15 (D-531): Marke › Modell › Form › Typ › Name, and a search that finds a car by
+ * Hersteller, Modell, Form, Typ, Name, HSN and TSN — „E36“ stands in the Typ, never in the model. Made-up key numbers.
+ */
+describe('VehicleSelector — the Typ between the form and the name (#15)', () => {
+    const car = (id: number, over: Record<string, unknown> = {}) => ({
+        id, variant: '316i', typeDesignation: '3/C (E36)', keyNumbers: `9901 / A0${id}`, hsn: '9901', tsn: `A0${id}`, vsn: null,
+        buildWindow: '09/1990 – 08/1998', buildKnown: true, powerKw: 75, powerPs: 102, bodyForm: 'Coupe', form: 'Coupé',
+        number: 2000 + id, needsReview: false, approval: null, approvalShort: null, ...over,
+    })
+    const threes = [
+        car(1),
+        car(2, { variant: '318is' }),
+        car(3, { typeDesignation: '3/L (E46)', buildWindow: '04/1998 – 02/2005' }),
+        car(4, { form: 'Limousine', bodyForm: 'Limousine', typeDesignation: '3/B (E36)' }),
+        car(5, { form: 'Limousine', bodyForm: 'Limousine', typeDesignation: null, variant: '320i' }),
+    ]
+
+    function inModel(list = threes): VueWrapper {
+        current.props = {}
+        forms.length = 0
+        const wrapper = mount(VehicleSelector, {
+            props: { makes: [], models: [], variants: list, selectedMake: 'BMW', selectedModel: '3er Reihe' },
+            global: { stubs: STUBS },
+        })
+        mounted.push(wrapper)
+
+        return wrapper
+    }
+
+    const title = (w: VueWrapper) => w.find('#vsel-drill-title').text()
+    const labels = (w: VueWrapper) => w.findAll('.vsel__rows .row-item .vsel__label').map((r) => r.text())
+    const notes = (w: VueWrapper) => w.findAll('.vsel__rows .row-item .vsel__note').map((r) => r.text())
+    const row = (w: VueWrapper, label: string) => w.findAll('.vsel__rows .row-item').find((r) => r.find('.vsel__label').text() === label)!
+
+    it('asks for the form, then the Typ, then the name — a car without a Typ under „Ohne Typangabe“', async () => {
+        const wrapper = inModel()
+
+        expect(title(wrapper)).toBe('Fahrzeugform wählen')
+        expect(labels(wrapper)).toEqual(['Coupé', 'Limousine'])
+
+        await row(wrapper, 'Coupé').trigger('click')
+        expect(title(wrapper)).toBe('Typ wählen')
+        expect(labels(wrapper)).toEqual(['3/C (E36)', '3/L (E46)'])
+        expect(notes(wrapper)).toEqual(['2 Fahrzeuge', '1 Fahrzeug'])
+        expect(wrapper.find('.vsel__back').text()).toBe('3er Reihe')
+
+        await row(wrapper, '3/C (E36)').trigger('click')
+        expect(title(wrapper)).toBe('Fahrzeugname wählen')
+        expect(labels(wrapper)).toEqual(['316i', '318is'])
+        expect(wrapper.find('.vsel__back').text()).toBe('Coupé')
+
+        // Back: the types, then the forms.
+        await wrapper.find('.vsel__back').trigger('click')
+        expect(title(wrapper)).toBe('Typ wählen')
+        await wrapper.find('.vsel__back').trigger('click')
+        expect(title(wrapper)).toBe('Fahrzeugform wählen')
+
+        await row(wrapper, 'Limousine').trigger('click')
+        expect(labels(wrapper)).toEqual(['3/B (E36)', 'Ohne Typangabe'])
+    })
+
+    it('skips the Typ where the form holds one, and opens where the address says — never at a form the model lacks', () => {
+        expect(title(inModel(threes.filter((v) => v.typeDesignation === '3/C (E36)')))).toBe('Fahrzeugname wählen')
+
+        current.url = '/felgen-suchen?marke=BMW&modell=3er%20Reihe&form=Coup%C3%A9&typ=3%2FC%20(E36)'
+        const opened = inModel()
+        expect(title(opened)).toBe('Fahrzeugname wählen')
+        expect(labels(opened)).toEqual(['316i', '318is'])
+
+        current.url = '/felgen-suchen?marke=BMW&modell=3er%20Reihe&form=Cabrio'
+        expect(title(inModel())).toBe('Fahrzeugform wählen')
+    })
+
+    it('narrows the tree inside a model to what matches, case and spaces ignored, and keeps the search while drilling', async () => {
+        const wrapper = inModel()
+        const search = wrapper.get('input[type="search"]')
+
+        expect(search.attributes('placeholder')).toBe('In 3er Reihe suchen')
+
+        await search.setValue('E 36')
+        expect(labels(wrapper)).toEqual(['Coupé', 'Limousine'])
+        expect(notes(wrapper)).toEqual(['2 Fahrzeuge', '1 Fahrzeug'])
+
+        await row(wrapper, 'Coupé').trigger('click')
+        // The E46 holds no match: its row is gone.
+        expect(labels(wrapper)).toEqual(['3/C (E36)'])
+        expect((search.element as HTMLInputElement).value).toBe('E 36')
+
+        await search.setValue('316i e36')
+        await row(wrapper, '3/C (E36)').trigger('click')
+        expect(labels(wrapper)).toEqual(['316i'])
+
+        // The one match under the name is chosen at once.
+        await row(wrapper, '316i').trigger('click')
+        const choice = forms.filter((f) => 'fahrzeug' in f).at(-1)!
+        expect(choice.fahrzeug).toBe(1)
+    })
+
+    it('finds by the key numbers too, and says so when nothing matches', async () => {
+        const wrapper = inModel()
+        const search = wrapper.get('input[type="search"]')
+
+        await search.setValue('9901 a05')
+        expect(labels(wrapper)).toEqual(['Limousine'])
+
+        await search.setValue('e92')
+        expect(labels(wrapper)).toEqual([])
+        expect(wrapper.get('.vsel__empty').text()).toBe('Kein Treffer. Prüfe die Schreibweise oder nutze die Schlüsselnummern.')
+    })
+})
+
+describe('VehicleSelector — the search over the whole list (#15)', () => {
+    const hit = (id: number, model: string, type: string, variant: string, form = 'Coupé') => ({
+        id, make: 'BMW', model, variant, typeDesignation: type, keyNumbers: `9901 / B0${id}`, hsn: '9901', tsn: `B0${id}`, vsn: null,
+        buildWindow: '1995 – 2002', buildKnown: true, powerKw: 85, powerPs: 116, bodyForm: form, form, number: 3000 + id,
+        needsReview: false, approval: null, approvalShort: null,
+    })
+
+    it('asks the server from two characters and lists the cars under where they stand; a car chosen is written', async () => {
+        const fetch = serverAnswers({
+            total: 3,
+            cars: [hit(1, '3er Reihe', '3/C (E36)', '316i'), hit(2, '3er Reihe', '3/C (E36)', '318is'), hit(3, 'Z3', 'R/C', 'Z3 1.8 Roadster (E36/7)', 'Cabrio')],
+        })
+        forms.length = 0
+        const wrapper = mountSelector({})
+        const search = wrapper.get('input[type="search"]')
+
+        expect(search.attributes('placeholder')).toBe('Suchen, z. B. 3er E36 oder 0005 683')
+
+        await search.setValue('e')
+        await typed()
+        expect(fetch).not.toHaveBeenCalled()
+
+        await search.setValue('E36')
+        await typed()
+        expect(fetch).toHaveBeenCalledTimes(1)
+        expect(fetch.mock.calls[0]![0]).toBe('/api/v1/vehicles/search?q=E36')
+
+        expect(wrapper.get('.vsel__found-line').text()).toBe('3 Fahrzeuge gefunden.')
+        expect(wrapper.findAll('.vsel__found-head').map((n) => n.text())).toEqual(['BMW 3er Reihe · Coupé · 3/C (E36)', 'BMW Z3 · Cabrio · R/C'])
+        expect(wrapper.findAll('.vsel__found .vsel__label').map((n) => n.text())).toEqual(['316i', '318is', 'Z3 1.8 Roadster (E36/7)'])
+        // „BMW“ holds no „E36“ in its name: the make's own row is not offered.
+        expect(wrapper.findAll('.vsel__rows > .row-item')).toHaveLength(0)
+
+        await wrapper.findAll('.vsel__found .row-item')[2]!.trigger('click')
+        const choice = forms.filter((f) => 'fahrzeug' in f).at(-1)!
+        expect(choice.fahrzeug).toBe(3)
+        expect(choice.post).toHaveBeenCalledWith('/fahrzeug', { preserveScroll: true })
+    })
+
+    it('above a page of hits, offers where they stand; a place opens the tree there, the search going along', async () => {
+        serverAnswers({
+            total: 3131,
+            groups: [
+                { make: 'BMW', model: '3er Reihe', form: 'Coupé', type: '3/C (E36)', count: 29 },
+                { make: 'BMW', model: 'Z3', form: null, type: null, count: 2 },
+            ],
+        })
+        get.mockReset()
+        const wrapper = mountSelector({})
+
+        await wrapper.get('input[type="search"]').setValue('bmw')
+        await typed()
+
+        // The make whose name matched first, then the places.
+        expect(wrapper.findAll('.vsel__rows > .row-item .vsel__label').map((n) => n.text())).toEqual(['BMW'])
+        expect(wrapper.get('.vsel__found-line').text()).toBe('3.131 Fahrzeuge gefunden – wähl, wo deins steht, oder such genauer, zum Beispiel „316i E36“.')
+        const places = wrapper.findAll('.vsel__found .row-item')
+        expect(places.map((p) => [p.find('.vsel__label').text(), p.find('.vsel__sub').text(), p.find('.vsel__note').text()])).toEqual([
+            ['BMW 3er Reihe', 'Coupé · 3/C (E36)', '29 Fahrzeuge'],
+            ['BMW Z3', 'Ohne Angabe · Ohne Typangabe', '2 Fahrzeuge'],
+        ])
+
+        await places[0]!.trigger('click')
+        expect(get).toHaveBeenCalledWith(
+            '/felgen-suchen',
+            { marke: 'BMW', modell: '3er Reihe', form: 'Coupé', typ: '3/C (E36)', suche: 'bmw' },
+            expect.objectContaining({ preserveScroll: true }),
+        )
+    })
+
+    it('searches inside the chosen make', async () => {
+        const fetch = serverAnswers({ total: 0 })
+        current.props = {}
+        const wrapper = mount(VehicleSelector, {
+            props: { makes: [], models: [{ model: '3er Reihe', variants: 829 }, { model: 'Z3', variants: 30 }], variants: [], selectedMake: 'BMW', selectedModel: null },
+            global: { stubs: STUBS },
+        })
+        mounted.push(wrapper)
+
+        expect(wrapper.get('input[type="search"]').attributes('placeholder')).toBe('In BMW suchen, z. B. E36')
+        await wrapper.get('input[type="search"]').setValue('3ER')
+        await typed()
+
+        expect(fetch.mock.calls[0]![0]).toBe('/api/v1/vehicles/search?q=3ER&marke=BMW')
+        expect(wrapper.findAll('.vsel__rows > .row-item .vsel__label').map((n) => n.text())).toEqual(['3er Reihe'])
+    })
+
+    it('says so when the search cannot be asked, and leaves the makes', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => ({}) })))
+        const wrapper = mountSelector({})
+
+        await wrapper.get('input[type="search"]').setValue('bm')
+        await typed()
+
+        expect(wrapper.get('.vsel__found-line').text()).toBe('Die Suche lässt sich gerade nicht laden. Wähl die Marke aus der Liste oder nutze die Schlüsselnummern.')
+        expect(wrapper.findAll('.vsel__rows > .row-item .vsel__label').map((n) => n.text())).toEqual(['BMW'])
+        expect(wrapper.find('.vsel__empty').exists()).toBe(false)
+    })
+})
+
+describe('VehicleSelector — the scan and the homepage (#15)', () => {
+    it('asks with the two numbers the scan read and the customer confirmed', async () => {
+        forms.length = 0
+        const wrapper = mountSelector({})
+        const [keys] = forms
+
+        wrapper.findComponent({ name: 'DocumentScan' }).vm.$emit('confirm', { hsn: '0005', tsn: '683' })
+        await flushPromises()
+
+        expect(keys).toMatchObject({ hsn: '0005', tsn: '683' })
+        expect(keys?.post).toHaveBeenCalledWith('/fahrzeug/schluesselnummern', { preserveScroll: true })
+    })
+
+    it('offers no scan while the key numbers cannot be searched', () => {
+        const wrapper = mountSelector({ keyNumbersClosed: 'Noch nicht möglich.' })
+
+        expect(wrapper.findComponent({ name: 'DocumentScan' }).exists()).toBe(false)
+    })
+
+    it('reloads only its own props on a page with more on it, keeping the page as it is', async () => {
+        get.mockReset()
+        current.props = {}
+        const wrapper = mount(VehicleSelector, {
+            props: { makes: [{ make: 'BMW', models: 3 }], models: [], variants: [], selectedMake: null, selectedModel: null, basePath: '/', returnTo: '/', reloadOnly: ['selector'] },
+            global: { stubs: STUBS },
+        })
+        mounted.push(wrapper)
+
+        await wrapper.find('.row-item').trigger('click')
+
+        expect(get).toHaveBeenCalledWith('/', { marke: 'BMW' }, expect.objectContaining({ only: ['selector'], preserveState: true, preserveScroll: true }))
+    })
+
+    it('as tabs, scrolls its panel to the answer the key numbers bring — at the hero\'s height the form fills it', async () => {
+        const scrolled = vi.fn()
+        HTMLElement.prototype.scrollTo = scrolled as unknown as typeof HTMLElement.prototype.scrollTo
+        current.props = { lookup: MISS, contact: CONTACT }
+        const wrapper = mount(VehicleSelector, {
+            props: { makes: [{ make: 'BMW', models: 3 }], models: [], variants: [], selectedMake: null, selectedModel: null, layout: 'tabs' },
+            global: { stubs: STUBS },
+        })
+        mounted.push(wrapper)
+        await flushPromises()
+
+        expect(wrapper.find('[role="tab"][aria-selected="true"]').text()).toBe('HSN/TSN')
+        expect(wrapper.find('.vsel__miss').exists()).toBe(true)
+        expect(scrolled).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
+        expect(scrolled.mock.contexts[0]).toBe(wrapper.find('.vsel__col--keys').element)
     })
 })

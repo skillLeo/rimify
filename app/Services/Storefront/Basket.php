@@ -15,7 +15,6 @@ use App\Domain\Fitment\Verdict\ConditionGroups;
 use App\Domain\Fitment\Verdict\FitmentVerdict;
 use App\Domain\Fitment\Verdict\PapersWording;
 use App\Domain\Fitment\Verdict\ScopedAnswer;
-use App\Domain\Fitment\Verdict\SetAnswerFloor;
 use App\Domain\Fitment\Verdict\VerdictStatus;
 use App\Domain\Storefront\VehicleContext;
 use App\Enums\CatalogueStatus;
@@ -119,7 +118,7 @@ final readonly class Basket
     public const TYRES_UNKNOWN = 'Die Felge ist für dein Fahrzeug freigegeben, die Reifen dazu können wir aber nicht bestätigen. Deshalb verkaufen wir dir die Felge noch nicht – schreib uns, dann prüfen wir das für dich.';
 
     /** The same, where the tyres wait only for fields of the car's papers (D-286): the way on is the customer's own. */
-    public const TYRES_AWAIT_PAPERS = 'Die Felge ist für dein Fahrzeug freigegeben. Für die Reifen fehlen uns noch Werte aus deiner Zulassungsbescheinigung Teil I – trag sie auf der Seite der Felge ein, dann kannst du bestellen.';
+    public const TYRES_AWAIT_PAPERS = 'Die Felge ist für dein Fahrzeug freigegeben. Für die Reifen fehlen in unseren Fahrzeugdaten noch Achslasten oder Höchstgeschwindigkeit aus der Zulassungsbescheinigung Teil I – schreib uns, dann prüfen wir das für dich.';
 
     public const TYRES_NOT_PERMITTED = 'Die Felge ist für dein Fahrzeug freigegeben, die Reifen, die das Gutachten dazu nennt, aber nicht. Deshalb verkaufen wir dir die Felge nicht.';
 
@@ -1103,7 +1102,8 @@ final readonly class Basket
                 $blockReasons[] = self::ONLY_IN_SET;
                 $held = $this->line($this->key($config->id, $tyreId), $config, $isSet, $tyre, $colour, $quantity, $quantity, null, $blockReasons, $colours);
                 $set = $offer->setOf((int) $config->id);
-                $held['setHref'] = $set === null ? null : $held['productHref'].'&satz='.$set->key();
+                // A set front and rear is offered only as Kompletträder (D-529).
+                $held['setHref'] = $set === null ? null : $held['productHref'].'&satz='.$set->key().'&modus=komplettrad';
 
                 return [$held];
             }
@@ -1568,12 +1568,12 @@ final readonly class Basket
      */
     private function verdictArray(FitmentVerdict $verdict, ?string $chosenSize = null, bool $mixed = false, ?string $axle = null, ?string $partner = null): array
     {
-        // A4 (D-506), behind its switch and off: a Komplettrad's answer scoped to the sizes chosen. Off, the verdict as it is.
+        // A Komplettrad's answer for the set chosen: its own Auflagen and the car's, never another combination's (D-523).
         $verdict = ScopedAnswer::of($verdict, $chosenSize, $partner);
         $documents = $verdict->documents !== [] ? $verdict->documents : array_filter([$verdict->document]);
         $groups = $verdict->conditionGroups();
-        // A Komplettrad's set says what the order freezes: never „mit Auflagen“ with nothing to read (D-501).
-        $set = $chosenSize === null ? $verdict->conditions : SetAnswerFloor::conditions($groups->forSet($chosenSize, $partner), $verdict);
+        // A Komplettrad's set says what applies to it, as the order freezes it (D-523).
+        $set = $chosenSize === null ? $verdict->conditions : $groups->forSet($chosenSize, $partner);
         // Mischbereifung is never „nur Hinweise“: the pairing table asks for one maker and a confirmation in the car (D-105).
         $notesOnly = $verdict->notesOnly() && ! $mixed;
 
@@ -1605,7 +1605,7 @@ final readonly class Basket
             ),
             // The Auflagen as the document hangs them: the combination's once, each tyre size's with that size — or,
             // for a Komplettrad, what applies to its tyre, on a set per axle under that axle's name (ConditionGroups).
-            'conditionGroups' => SetAnswerFloor::groups($verdict, $chosenSize, $axle, $partner),
+            'conditionGroups' => $groups->toArray($chosenSize, $axle, $partner),
         ];
     }
 
@@ -1618,8 +1618,8 @@ final readonly class Basket
     {
         $groups ??= $verdict->conditionGroups();
         $bySize = $chosenSize === null && ($groups->differBySize() || $groups->entryDiffers());
-        // Counted as the line shows them: a Komplettrad's set with the line's Auflagen where its own ask for none (D-501).
-        $count = count($chosenSize === null ? $groups->all() : SetAnswerFloor::conditions($groups->forSet($chosenSize, $partner), $verdict));
+        // Counted as the line shows them: a Komplettrad's set with its own Auflagen and the car's (D-523).
+        $count = count($chosenSize === null ? $groups->all() : $groups->forSet($chosenSize, $partner));
         $sentence = match ($verdict->status) {
             VerdictStatus::Permitted => 'Für dein Fahrzeug freigegeben.',
             // The rim sold alone (D-289): what makes it conditional is the tyre sizes — said first —, then the document's.

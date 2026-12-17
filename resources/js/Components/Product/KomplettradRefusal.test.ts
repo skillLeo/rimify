@@ -4,8 +4,6 @@ import { defineComponent, h } from 'vue'
 
 /* Why there is no Komplettrad: the sentence and a way on, never a dead end (#25). The code only picks the ways; it is never read out (R-15). */
 
-const papers = vi.hoisted(() => vi.fn())
-
 vi.mock('@inertiajs/vue3', () => ({
     Link: defineComponent({
         props: { href: { type: String, required: true } },
@@ -13,7 +11,6 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
     usePage: () => ({ url: '/komplettraeder?groesse=11', props: {} }),
 }))
-vi.mock('../../lib/papersForm', () => ({ focusPapersForm: papers }))
 
 const { default: KomplettradRefusal } = await import('./KomplettradRefusal.vue')
 
@@ -30,14 +27,13 @@ describe('KomplettradRefusal', () => {
         expect(wrapper.text()).not.toContain('Werte eintragen')
     })
 
-    it('asks for the car’s figures where the tyres wait for them: the customer’s to give, not a message to us', async () => {
+    // D-524: the shop asks the customer for no figure from the papers — where the tyres wait for them, a person looks.
+    it('sends a customer whose tyres wait for the car’s figures to us, never to a form for them', () => {
         const wrapper = refusal('TYRES_AWAIT_PAPERS')
 
-        await wrapper.find('button').trigger('click')
-
-        expect(wrapper.find('button').text()).toBe('Werte eintragen')
-        expect(papers).toHaveBeenCalledOnce()
-        expect(wrapper.text()).not.toContain('Schreib uns')
+        expect(wrapper.find('button').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain('Werte eintragen')
+        expect(wrapper.find('a').text()).toBe('Schreib uns')
     })
 
     it('offers the contact form where a person has to look, with this page as the way back', () => {

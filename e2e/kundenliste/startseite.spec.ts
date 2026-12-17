@@ -30,52 +30,27 @@ async function contrast(page: Page, selector: string): Promise<number> {
     }, selector)
 }
 
-test('without a car the hero\'s button waits in pale blue, focusable, says why, and leads to the first field', { tag: '@kunde-01' }, async ({ page }, info) => {
+/*
+ * #1 asked that the hero's button, without a car, wait in pale blue rather than look switched off (D-109). Since the
+ * client's #15 (D-531) the hero selects a car with the /felgen-suchen component: a car's row is the action, and the
+ * key numbers' „Fahrzeug wählen“ is a plain primary. What #1 asked still holds — nothing on the hero looks switched off.
+ */
+test('without a car nothing on the hero looks switched off: the car rows are the action, „Fahrzeug wählen“ a plain primary', { tag: '@kunde-01' }, async ({ page }, info) => {
     await open(page, '/')
     const phone = isPhone(info)
-    const button = page.locator(phone ? '.vpanel__go' : '.sel__go').first()
+    const selector = page.locator('#h2 .vsel').first()
 
-    await expect(button).toHaveText('Fahrzeug wählen')
-    await expect(button).toHaveAttribute('aria-disabled', 'true')
-    expect(await button.getAttribute('disabled'), 'disabled, not aria-disabled').toBeNull()
-    await expect(button).toHaveAccessibleDescription(/Noch kein Fahrzeug gewählt/)
+    await expect(selector.locator('.vsel__rows .row-item').first()).toBeEnabled()
+    await selector.getByRole('tab', { name: 'HSN/TSN' }).click()
+    const button = selector.getByRole('button', { name: 'Fahrzeug wählen' })
 
-    // The pale blue token, and its label legible on it.
-    const tint = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-blue-tint').trim())
-    const background = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
-    const probe = await page.evaluate((c) => {
-        const d = document.createElement('div')
-        d.style.color = c
-        document.body.append(d)
-        const rgb = getComputedStyle(d).color
-        d.remove()
-        return rgb
-    }, tint)
-    expect(background).toBe(probe)
-    expect(await contrast(page, phone ? '.vpanel__go' : '.sel__go')).toBeGreaterThanOrEqual(4.5)
-
-    // Reached with the keyboard like any button.
+    await expect(button).toBeEnabled()
+    expect(await button.getAttribute('aria-disabled')).toBeNull()
+    expect(await contrast(page, '#h2 .vsel__go')).toBeGreaterThanOrEqual(4.5)
     await button.focus()
     await expect(button).toBeFocused()
 
     await shot(page.locator(phone ? '.vpanel' : '.sel').first(), 1, info)
-
-    // A press — Enter on the focused button, as a keyboard user does it — scrolls to the picker and puts the cursor in
-    // its first field. (A pointer's click does the same; Playwright's own click refuses an aria-disabled control, so
-    // that press is dispatched.)
-    // The field itself — the tab's own trigger ends in „-marke“ too.
-    const first = page.locator(`${phone ? '.vpanel' : '.sel'} :is(input, select)[id$="-marke"]`).first()
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    await button.focus()
-    await page.keyboard.press('Enter')
-    await expect(first).toBeFocused()
-    const field = await box(first)
-    expect(field.y).toBeGreaterThanOrEqual(0)
-    expect(field.y + field.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0)
-
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-    await button.dispatchEvent('click')
-    await expect(first).toBeFocused()
 })
 
 test('the hero is no link, has no price, keeps its measurements — and stands whole with the shop empty', { tag: '@kunde-04' }, async ({ page }, info) => {
@@ -178,9 +153,10 @@ test('switching the selector\'s tabs moves nothing — measured on the interacti
     const count = await tabs.count()
     expect(count).toBeGreaterThanOrEqual(2)
 
+    // The panel has a fixed height since #15 (D-531): what stands under it is what must not move.
     const before = await box(panel)
-    const button = page.locator(phone ? '.vpanel__go' : '.sel__go').first()
-    const buttonBefore = await box(button)
+    const below = page.locator(phone ? '#h3' : '.hero__help').first()
+    const belowBefore = await box(below)
 
     await page.evaluate(() => {
         const w = window as unknown as { __shift: number }
@@ -198,13 +174,13 @@ test('switching the selector\'s tabs moves nothing — measured on the interacti
             await page.waitForTimeout(250)
             const now = await box(panel)
             expect(Math.round(now.height), `the panel changed height on tab ${i + 1}`).toBe(Math.round(before.height))
-            expect(Math.round((await box(button)).y), `the button moved on tab ${i + 1}`).toBe(Math.round(buttonBefore.y))
+            expect(Math.round((await box(below)).y), `what stands under the panel moved on tab ${i + 1}`).toBe(Math.round(belowBefore.y))
         }
     }
 
     expect(await page.evaluate(() => (window as unknown as { __shift: number }).__shift), 'layout shift during the tab switches').toBe(0)
 
-    // The same height without JavaScript: the server's frame already reserves the tallest panel.
+    // The same height without JavaScript: the server's frame already reserves it.
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: page.viewportSize() ?? undefined, userAgent: await page.evaluate(() => navigator.userAgent) })
     const plain = await context.newPage()
     await plain.goto(`${ABNAHME}/`, { waitUntil: 'load' })

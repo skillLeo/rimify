@@ -247,9 +247,8 @@ return [
     'RIMIFY_SSR_PAUSE' => null,
     'RIMIFY_SSR_SOCKET' => null,
     'RIMIFY_SSR_TIMEOUT' => null,
-    // The three switches of the brief of 22.11.2026, Part A — off in every test unless a test turns one on (D-505, D-506).
+    // The switches of the brief of 22.11.2026, Part A — off in every test unless a test turns one on (D-505; A4 is none, D-523).
     'RIMIFY_SWITCH_D6_DROPDOWNS' => null,
-    'RIMIFY_SWITCH_SCOPED_AUFLAGEN' => null,
     'RIMIFY_SWITCH_TEILEGUTACHTEN_ABNAHME' => null,
     // A second-step code is taken once in every test (D-514); only the browser suite's servers switch that off.
     'RIMIFY_TOTP_SINGLE_USE' => null,

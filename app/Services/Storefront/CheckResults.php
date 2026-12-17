@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Storefront;
 
-use App\Domain\Fitment\Data\PapersFigures;
 use App\Domain\Fitment\Data\TyreSize;
 use App\Domain\Fitment\Data\VehicleBuild;
 use App\Domain\Fitment\Resolver\FitmentResolver;
@@ -28,7 +27,7 @@ final readonly class CheckResults
 {
     public function __construct(private FitmentResolver $resolver) {}
 
-    public function issue(int $vehicleId, int $wheelConfigId, ?PapersFigures $papers): CheckResult
+    public function issue(int $vehicleId, int $wheelConfigId): CheckResult
     {
         $verdict = $this->resolver->resolve($vehicleId, $wheelConfigId);
 
@@ -41,14 +40,8 @@ final readonly class CheckResults
             'document_revision' => $verdict->document?->revision,
             'verdict_status' => $verdict->status->value,
             'verdict' => $verdict->toArray(),
-            'papers' => $papers === null ? null : [
-                'axleFrontKg' => $papers->axleFrontKg,
-                'axleRearKg' => $papers->axleRearKg,
-                'topSpeedKmh' => $papers->topSpeedKmh,
-                'powerKw' => $papers->powerKw,
-                // 15.1 and 15.2 where given — frozen with the answer, as the figures are (D-242).
-                ...($papers->index === null ? [] : ['index' => ['front' => $papers->index->labelFor('FRONT'), 'rear' => $papers->index->labelFor('REAR')]]),
-            ],
+            // The customer's figures from the papers: asked for no more since D-524. A check frozen before keeps its own.
+            'papers' => null,
             'engine_version' => $verdict->snapshot->engineVersion,
             'computed_at' => now(),
         ]);
@@ -96,6 +89,8 @@ final readonly class CheckResults
             'rear' => array_map(static fn (TyreSize $s): string => $s->labelDe(), $verdict->rear->sizes),
             'tyre' => $verdict->tyre === null ? null : [
                 'statusLabel' => $verdict->tyre->status->labelDe(),
+                // Granted tyres are printed without the minimum they meet (D-524); refused or unconfirmed ones keep their reason.
+                'granted' => $verdict->tyre->status->isSellable(),
                 'summary' => $verdict->tyre->summary,
                 'basis' => $verdict->tyre->basis,
                 'lines' => $verdict->tyre->lines,

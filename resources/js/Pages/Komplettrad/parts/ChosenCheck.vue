@@ -27,12 +27,12 @@ const standing = computed(() => props.answer.standing ?? (props.answer.combinati
 
 const tone = computed<{ cls: string; icon: IconName }>(() => {
     if (standing.value !== 'auflagen') {
-        return { cls: '', icon: 'check-circle' }
+        return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
     }
 
     return props.answer.hint === 'red'
         ? { cls: 'rcheck-panel--danger', icon: 'warning' }
-        : props.answer.hint === 'green' ? { cls: '', icon: 'info' } : { cls: 'rcheck-panel--warn', icon: 'warning' }
+        : props.answer.hint === 'green' ? { cls: 'rcheck-panel--ok', icon: 'check-circle' } : { cls: 'rcheck-panel--warn', icon: 'warning' }
 })
 
 const headline = computed(() => (standing.value === 'auflagen' ? `Mit Auflagen freigegeben für ${props.vehicle}` : `Freigegeben für ${props.vehicle}`))

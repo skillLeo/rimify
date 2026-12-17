@@ -34,7 +34,7 @@ import AppLayout from '../../Layouts/AppLayout.vue'
 import AmountStepper from '../../Components/Product/AmountStepper.vue'
 import BuyModeChoice from '../../Components/Product/BuyModeChoice.vue'
 import FitmentDetail from '../../Components/Product/FitmentDetail.vue'
-import FitmentPanel from '../../Components/Product/FitmentPanel.vue'
+import RimifyCheckBox from '../../Components/Fitment/RimifyCheckBox.vue'
 import DimensionSelect, { type DimensionGroupView } from '../../Components/Product/DimensionSelect.vue'
 import KomplettradRefusal from '../../Components/Product/KomplettradRefusal.vue'
 import ProductPhoto from '../../Components/Product/ProductPhoto.vue'
@@ -42,6 +42,7 @@ import Icon from '../../Components/Ui/Icon.vue'
 import Picture, { type ImageView } from '../../Components/Ui/Picture.vue'
 import ValueText from '../../Components/Ui/ValueText.vue'
 import { sellable, useConfigurator } from '../../composables/useConfigurator'
+import { usePhotoSwap } from '../../composables/usePhotoSwap'
 import { priceTerms } from '../../composables/usePriceTerms'
 import { useShared } from '../../composables/useShared'
 import { claimBottomEdge } from '../../composables/useShell'
@@ -49,7 +50,6 @@ import { ABNAHME_REQUIRED, ENTRY_REQUIRED } from '../../fitment/papers'
 import { decimal, withUnit } from '../../format'
 import { OFFLINE_ADD } from '../../lib/basketAdd'
 import { contactHref as contactFormHref } from '../../lib/contact'
-import { focusPapersForm, waitsForPapers } from '../../lib/papersForm'
 import { useVehicleChangeHref } from '../../lib/vehicleChange'
 import type { ProduktConfig, ProduktProps } from '../../types/pages'
 import { setSummary } from '../Komplettrad/komplettradFlow'
@@ -75,12 +75,38 @@ const linkedFinish = props.finishes.find((item) => item.id === Number(linked.get
 /* A set named in the link names its colour too. */
 const linkedSetFinish = (props.wheelSets ?? []).find((item) => item.key === linked.get('satz'))?.finishId ?? null
 const openingFinish = props.configs.find((item) => item.id === linkedSize)?.finishId ?? linkedSetFinish ?? linkedFinish ?? props.finishes[0]?.id ?? 0
-const config = useConfigurator(() => props.configs, openingFinish, linkedSize, () => props.openOn ?? {}, () => props.wheelSets ?? [], linked.get('satz'))
+/*
+ * Nur Felgen or Komplettrad (the client's #18): one choice in the panel, and switching keeps everything else — the finish, the size
+ * and the amount of rims. The Komplettrad goes on in its own steps from the size on screen (the Gutachten rework §9): tyres, extras,
+ * basket. Here it is only said whether there is one, why not, and from what price.
+ */
+type Mode = 'felgen' | 'komplettrad'
+
+/* Back finds what the address does not hold as it was left: kept in the history entry, per product. A link opens on the mode it
+ * names (`modus=komplettrad`, D-529) — read from the address the server rendered too, so both draw the same page. */
+const kept = useRemember(reactive({ mode: (linked.get('modus') === 'komplettrad' ? 'komplettrad' : 'felgen') as Mode, amount: 4 }), `produkt-${props.product.modelId}`) as { mode: Mode; amount: number }
+const mode = toRef(kept, 'mode')
+const isSet = computed(() => mode.value === 'komplettrad')
+
+/* Front and rear different only as Kompletträder (D-529, Storefront 2.1 item 16): „Nur Felgen“ offers single sizes alone. */
+const config = useConfigurator(() => props.configs, openingFinish, linkedSize, () => props.openOn ?? {}, () => props.wheelSets ?? [], linked.get('satz'), () => isSet.value)
 
 const finish = computed(() => props.finishes.find((f) => f.id === config.finishId.value) ?? null)
 const selected = computed(() => config.selected.value)
 /* Two versions, front and rear, bought as one (the client's fourth change): what the price, the answer and the button then speak for. */
 const chosenSet = computed(() => config.selectedSet.value)
+/* „Nur Felgen“ with a set the papers name for this colour: said once, with the way to it (D-529). */
+const setsElsewhere = computed(() => !isSet.value && (props.wheelSets ?? []).some((set) => set.finishId === config.finishId.value))
+/*
+ * „Nur Felgen“ on a version the car may have on one axle only — where the colour has no other (D-529): not sold alone, so no
+ * answer of its own either, which would say „Freigegeben“ for one axle beside a button that stays off (D-425). Its axle, and the way on.
+ */
+const axleOnlyHere = computed(() => !isSet.value && selected.value?.onlyInSet === true)
+const axleOnlyLine = computed(() => {
+    const axle = config.others.value.find((other) => other.id === selected.value?.id)?.axle ?? null
+
+    return `Diese Ausführung ist für dein Fahrzeug ${axle === null ? 'nur für eine Achse' : axle === 'vorne' ? 'nur für die Vorderachse' : 'nur für die Hinterachse'} freigegeben.`
+})
 /* What the panel answers for: the set, or the version on screen. */
 const offerNow = computed(() => chosenSet.value ?? selected.value)
 
@@ -103,8 +129,14 @@ const plainGreenForSet = computed(() => {
  * finds it. Only then, so the address names a choice and never the page's own opening size. Through Inertia, or Back would
  * restore the address the page opened with (useEtRechner).
  */
-watch([config.finishId, config.configId, config.setKey], ([finishId, configId, setKey]) => {
+watch([config.finishId, config.configId, config.setKey, mode], ([finishId, configId, setKey, chosenMode]) => {
     const url = new URL(window.location.href)
+
+    if (chosenMode === 'komplettrad') {
+        url.searchParams.set('modus', 'komplettrad')
+    } else {
+        url.searchParams.delete('modus')
+    }
 
     if (setKey === null) {
         url.searchParams.delete('satz')
@@ -134,6 +166,8 @@ watch([config.finishId, () => selected.value?.diameterIn], () => {
 
 /* In words true for each: ruled out by a paper, no approval on record, or a paper that names the car with something still open (D-383, D-405, R-17). */
 const STANDING_WORD = { refused: 'nicht freigegeben', none: 'keine Freigabe vorliegend', open: 'noch nicht bestätigt', axle: 'nur für eine Achse freigegeben' } as const
+/* A version for one axle, named by it where the record says which (D-529). */
+const AXLE_WORD = { vorne: 'nur für die Vorderachse freigegeben', hinten: 'nur für die Hinterachse freigegeben' } as const
 
 const othersLine = computed(() => {
     const count = (standing: string): number => config.others.value.filter((other) => other.standing === standing).length
@@ -190,8 +224,12 @@ const shots = computed<ImageView[]>(() => {
 })
 const shotIndex = ref(0)
 const shot = computed(() => shots.value[shotIndex.value] ?? null)
+/* What the frame shows: the asked view once it can paint at once, the one before it until then (D-530). */
+const photo = usePhotoSwap(() => shots.value, () => shot.value)
+const shown = photo.shown
+const photoRoot = photo.root
 // An uploaded photo carries the sentence the admin wrote for it; a studio shot is named by its angle.
-const shotAlt = computed(() => shot.value?.alt ?? `${props.product.brandName} ${props.product.modelName} in ${finish.value?.name ?? ''}, ${shot.value?.label ?? ''}`)
+const shotAlt = computed(() => shown.value?.alt ?? `${props.product.brandName} ${props.product.modelName} in ${finish.value?.name ?? ''}, ${shown.value?.label ?? ''}`)
 
 /*
  * A photograph shows the wheel whose approval is stamped on it (the manifest's `stamp`). Where the size on
@@ -245,12 +283,10 @@ const blockedNote = computed(() => {
 
 /*
  * Grey is not struck through (finding 103): the wheel is approved for the car and only the tyre size is unconfirmed.
- * The legend says the difference in plain words — unverified is neither forbidden nor unavailable. Where a size waits
- * only for the car's papers (D-286) the panel right below asks for them, and a legend blaming „Unterlagen“ would point
- * the wrong way: it speaks only of the sizes a record of ours leaves open.
+ * The legend says the difference in plain words — unverified is neither forbidden nor unavailable.
  */
 const unconfirmedNote = computed(() =>
-    config.sizes.value.some((s) => s.unconfirmed && !waitsForPapers(s.config.verdict))
+    config.sizes.value.some((s) => s.unconfirmed)
         ? 'Grau markierte Größen können wir für dein Fahrzeug noch nicht bestätigen. Das heißt nicht, dass sie unzulässig sind, sondern dass uns die Unterlagen dazu fehlen.'
         : null
 )
@@ -287,17 +323,6 @@ const basket = useForm({
 })
 const offline = ref(false)
 
-/*
- * Nur Felgen or Komplettrad (the client's #18): one choice in the panel, and switching keeps everything else — the finish, the size
- * and the amount of rims. The Komplettrad goes on in its own steps from the size on screen (the Gutachten rework §9): tyres, extras,
- * basket. Here it is only said whether there is one, why not, and from what price.
- */
-type Mode = 'felgen' | 'komplettrad'
-
-/* Back finds what the address does not hold as it was left: kept in the history entry, per product. */
-const kept = useRemember(reactive({ mode: 'felgen' as Mode, amount: 4 }), `produkt-${props.product.modelId}`) as { mode: Mode; amount: number }
-const mode = toRef(kept, 'mode')
-const isSet = computed(() => mode.value === 'komplettrad')
 
 /*
  * A1 (the operator's brief of 22.11.2026, D-509), behind the D6 switch and off: one dropdown of every dimension for Nur
@@ -310,7 +335,7 @@ const d6Value = computed(() => (chosenSet.value !== null ? `s:${chosenSet.value.
 const d6Groups = computed<DimensionGroupView[]>(() => {
     const marks = (inStock: boolean, unconfirmed: boolean): string[] => [inStock ? '' : 'auf Anfrage', unconfirmed ? 'noch nicht bestätigt' : ''].filter((m) => m !== '')
     // Their own group across every diameter: each names its diameter, as the groups above do.
-    const struck = config.dimensions.value.flatMap((group) => group.others.map((v) => ({ value: `v:${v.id}`, text: `${group.label} Zoll · ${v.label} – ${v.standing ? STANDING_WORD[v.standing] : 'nicht wählbar'}`, disabled: true })))
+    const struck = config.dimensions.value.flatMap((group) => group.others.map((v) => ({ value: `v:${v.id}`, text: `${group.label} Zoll · ${v.label} – ${v.axle ? AXLE_WORD[v.axle] : v.standing ? STANDING_WORD[v.standing] : 'nicht wählbar'}`, disabled: true })))
     // One unit in one list (D-515): Nur Felgen prices a rim and a set its four rims; a Komplettrad option its lowest four
     // wheels, and a set of two versions — priced only with its tyres — says so instead of a unit of its own.
     const sets = config.sets.value.map((set) => ({ value: `s:${set.key}`, text: [set.label, isSet.value ? 'Preis nach der Reifenwahl' : `${set.price} für 4 Felgen`, ...marks(set.inStock, false)].join(' · ') }))
@@ -468,7 +493,8 @@ const unavailableHint = computed(() => {
         return ''
     }
 
-    if (props.configs.some((c) => c.id !== selected.value?.id && c.inStock && sellable(c)) || (props.wheelSets ?? []).some((set) => set.key !== chosenSet.value?.key && set.inStock)) {
+    // A set is another choice only where sets are on offer: as Kompletträder (D-529).
+    if (props.configs.some((c) => c.id !== selected.value?.id && c.inStock && sellable(c)) || (isSet.value && (props.wheelSets ?? []).some((set) => set.key !== chosenSet.value?.key && set.inStock))) {
         return 'Wähl eine andere Größe oder Farbe.'
     }
 
@@ -552,15 +578,6 @@ const canBuy = computed(() => {
     return current.verdict === null || current.verdict.sellable || current.verdict.rimSellable === true
 })
 
-/*
- * Where the tyres wait for the car's papers (D-286) the button is the way on, not a dead disabled one: it reads
- * „Werte eintragen“ and takes the keyboard to the papers form in the panel. Nothing is added until they are in — but
- * the rim alone, where it sells (D-289): then only the Komplettrad waits for them.
- */
-const papersFirst = computed(
-    () => offerNow.value !== null && offerNow.value.inStock && waitsForPapers(offerNow.value.verdict) && (isSet.value || offerNow.value.verdict?.rimSellable !== true)
-)
-
 const buyLabel = computed(() => {
     if (basket.processing) {
         return 'Wird hinzugefügt …'
@@ -570,10 +587,6 @@ const buyLabel = computed(() => {
     // and is only switched off — never „Nicht verfügbar“ said twice.
     if (offerNow.value !== null && !offerNow.value.inStock) {
         return 'In den Warenkorb'
-    }
-
-    if (papersFirst.value) {
-        return 'Werte eintragen'
     }
 
     if (isSet.value) {
@@ -607,12 +620,6 @@ const shownNote = computed(() => {
 const addError = computed(() => basket.errors.tyreVariantId ?? basket.errors.wheelConfigId ?? basket.errors.quantity ?? (offline.value ? OFFLINE_ADD : null))
 
 function addToBasket(): void {
-    if (papersFirst.value) {
-        focusPapersForm()
-
-        return
-    }
-
     // One add at a time: a second press while the first is on its way does nothing.
     if (selected.value === null || !canBuy.value || basket.processing) {
         return
@@ -679,10 +686,12 @@ claimBottomEdge(() => stickyShown.value)
                      finish without a photograph is drawn, alone. The finish is chosen once, with
                      the swatches in the purchase panel. -->
                 <div class="pdp__gallery">
-                    <div class="well pdp__well" :class="{ 'pdp__well--photo': shot }">
-                        <!-- The photograph is its own button: it opens the large view. -->
+                    <div class="well pdp__well" :class="{ 'pdp__well--photo': shown }">
+                        <!-- The photograph is its own button: it opens the large view. Every view of the finish stands in it,
+                             stacked; the one on screen changes only once the next is decoded (D-530). -->
                         <button
-                            v-if="shot"
+                            v-if="shown"
+                            ref="photoRoot"
                             type="button"
                             class="pdp__zoom"
                             aria-haspopup="dialog"
@@ -690,12 +699,17 @@ claimBottomEdge(() => stickyShown.value)
                             @click="zoomOpen = true"
                         >
                             <Picture
-                                :key="shot.name"
-                                :image="shot"
-                                :alt="shotAlt"
+                                v-for="view in photo.layers.value"
+                                :key="view.name"
+                                :data-layer="view.name"
+                                :image="view"
+                                :alt="view.name === shown.name ? shotAlt : ''"
+                                :aria-hidden="view.name === shown.name ? undefined : 'true'"
                                 sizes="(min-width: 900px) 56vw, 100vw"
-                                eager
+                                :eager="view.name === shots[0]?.name"
+                                :soon="view.name !== shots[0]?.name"
                                 class="pdp__picture"
+                                :class="{ 'pdp__picture--on': view.name === shown.name }"
                             />
                         </button>
                         <ProductPhoto
@@ -737,9 +751,9 @@ claimBottomEdge(() => stickyShown.value)
                                 </div>
                                 <div class="pdp-zoom__frame">
                                     <Picture
-                                        v-if="shot"
-                                        :key="`zoom-${shot.name}`"
-                                        :image="shot"
+                                        v-if="shown"
+                                        :key="`zoom-${shown.name}`"
+                                        :image="shown"
                                         :alt="shotAlt"
                                         sizes="(min-width: 900px) 80vw, 100vw"
                                         eager
@@ -858,6 +872,10 @@ claimBottomEdge(() => stickyShown.value)
                             </div>
                             <p class="price-note pdp__version-terms">Preis für 4 Felgen, {{ terms.note }}</p>
                         </div>
+                        <!-- „Nur Felgen“ sells no set (D-529): where the car's papers name one for this colour, the way to it. -->
+                        <p v-else-if="setsElsewhere && !axleOnlyHere" class="t-small quiet pdp__note" data-sets-hint>
+                            Vorne und hinten verschiedene Größen gibt es als <button class="link" type="button" @click="mode = 'komplettrad'">Kompletträder</button>.
+                        </p>
 
                         <!-- One chip per version of the rim (the Gutachten rework §8, finding 138): width, ET, bolt pattern and
                          price chosen together, so nothing can combine into a wheel that does not exist. -->
@@ -907,7 +925,7 @@ claimBottomEdge(() => stickyShown.value)
                                     :class="{ 'pdp__version--on': selected?.id === version.id, 'pdp__version--open': version.standing === 'open' }"
                                 >
                                     <span class="pdp__version-spec" translate="no">{{ version.label }}</span>
-                                    <span class="pdp__version-why">{{ version.standing ? STANDING_WORD[version.standing] : '' }}</span>
+                                    <span class="pdp__version-why">{{ version.axle ? AXLE_WORD[version.axle] : version.standing ? STANDING_WORD[version.standing] : '' }}</span>
                                 </span>
                             </div>
 
@@ -920,21 +938,8 @@ claimBottomEdge(() => stickyShown.value)
                         <p>Hinten: <ValueText :text="chosenSet.rearFull" /></p>
                     </div>
 
-                    <FitmentPanel
-                        class="pdp__fit"
-                        :verdict="offerNow?.verdict ?? null"
-                        :vehicle="shared.vehicle"
-                        :config-id="chosenSet ? null : (selected?.id ?? null)"
-                        :ask-href="askAboutTyres"
-                        :links-only="plainGreenForSet"
-                    >
-                        <Link v-if="!hasVehicle" :href="carHref" class="btn btn--secondary btn--sm pdp__fit-cta">
-                            Fahrzeug wählen
-                        </Link>
-                    </FitmentPanel>
-
                     <!-- Nur Felgen or Komplettrad (#18): switching keeps the finish, the size, the amount and the tyre. -->
-                    <BuyModeChoice v-model="mode" class="pdp__block pdp__mode" :rim-price="offerNow?.price ?? null" :rim-price-unit="chosenSet ? 'für 4 Felgen' : 'pro Felge'" :set-from="setFrom" :set-from-unit="setFromUnit" />
+                    <BuyModeChoice v-model="mode" class="pdp__block pdp__mode" :rim-price="chosenSet ? null : (offerNow?.price ?? null)" :rim-price-unit="'pro Felge'" :set-from="setFrom" :set-from-unit="setFromUnit" />
 
                     <!-- Why this size has no Komplettrad, with the way forward; where it has one, its steps are the button below. -->
                     <KomplettradRefusal v-if="isSet && setOffer.refusal" class="pdp__block" :sentence="setOffer.refusal" :code="setOffer.refusalCode" />
@@ -983,7 +988,7 @@ claimBottomEdge(() => stickyShown.value)
                             Anfrage
                         </Link>
                         <!-- The Komplettrad's way on: its steps, from this size. -->
-                        <Link v-else-if="isSet && setOffer.ready && !papersFirst" :href="komplettradHref" class="btn btn--primary btn--block btn--lg pdp__next">
+                        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary btn--block btn--lg pdp__next">
                             Weiter zum Komplettrad
                             <Icon name="arrow-right" :size="20" />
                         </Link>
@@ -992,13 +997,17 @@ claimBottomEdge(() => stickyShown.value)
                             v-else
                             class="btn btn--primary btn--block btn--lg pdp__add"
                             type="button"
-                            :disabled="!canBuy && !papersFirst"
+                            :disabled="!canBuy"
                             :aria-busy="basket.processing ? 'true' : undefined"
                             :aria-describedby="unavailableHint ? 'pdp-unavailable' : undefined"
                             @click="addToBasket"
                         >
                             {{ buyLabel }}
                         </button>
+                        <p v-if="axleOnlyHere" class="notice pdp__axle-only" data-axle-only>
+                            <Icon name="info" :size="20" />
+                            <span>{{ axleOnlyLine }}<template v-if="setsElsewhere"> Vorne und hinten verschieden gibt es diese Felge als <button class="link" type="button" @click="mode = 'komplettrad'">Kompletträder</button>.</template></span>
+                        </p>
                         <p v-if="addError" class="notice notice--bad pdp__add-error" role="alert">
                             <Icon name="warning" :size="20" />
                             <span>{{ addError }}</span>
@@ -1007,10 +1016,25 @@ claimBottomEdge(() => stickyShown.value)
                 </div>
             </div>
 
-            <!-- What the Gutachten asks of the car, in full: the panel above gives the overview and links here. -->
+            <!-- The RIMIFY-Check under the purchase, the page's full width, right above what the Gutachten asks — on a phone right
+                 after „In den Warenkorb“ (the client's lists: Storefront 2.1 items 10 and 12; D-528). -->
+            <RimifyCheckBox
+                v-if="!axleOnlyHere"
+                class="pdp__check"
+                :verdict="offerNow?.verdict ?? null"
+                :vehicle="shared.vehicle"
+                :texts="checkTexts ?? {}"
+                :config-id="chosenSet ? null : (selected?.id ?? null)"
+                :ask-href="askAboutTyres"
+                :links-only="plainGreenForSet"
+            >
+                <Link v-if="!hasVehicle" :href="carHref" class="btn btn--secondary btn--sm pdp__fit-cta">Fahrzeug wählen</Link>
+            </RimifyCheckBox>
+
+            <!-- What the Gutachten asks of the car, in full: the box above says the rim's own and links here. -->
             <!-- The papers' sentence is the verdict's (#21): not listed here a second time. -->
             <FitmentDetail
-                v-if="offerNow?.verdict?.detail && shared.vehicle"
+                v-if="!axleOnlyHere && offerNow?.verdict?.detail && shared.vehicle"
                 :detail="offerNow.verdict.detail"
                 :vehicle-label="shared.vehicle.label"
                 :omit="[ENTRY_REQUIRED, ABNAHME_REQUIRED]"
@@ -1171,12 +1195,12 @@ claimBottomEdge(() => stickyShown.value)
             <p class="price-legal pdp__sticky-legal">{{ terms.note }}</p>
         </div>
         <Link v-if="enquiryHref" :href="enquiryHref" class="btn btn--primary pdp__sticky-btn">Anfrage</Link>
-        <Link v-else-if="isSet && setOffer.ready && !papersFirst" :href="komplettradHref" class="btn btn--primary pdp__sticky-btn">Weiter zum Komplettrad</Link>
+        <Link v-else-if="isSet && setOffer.ready" :href="komplettradHref" class="btn btn--primary pdp__sticky-btn">Weiter zum Komplettrad</Link>
         <button
             v-else
             class="btn btn--primary pdp__sticky-btn"
             type="button"
-            :disabled="!canBuy && !papersFirst"
+            :disabled="!canBuy"
             :aria-busy="basket.processing ? 'true' : undefined"
             @click="addToBasket"
         >
@@ -1272,10 +1296,16 @@ claimBottomEdge(() => stickyShown.value)
     background: var(--c-surface);
 }
 
-/* The photograph fills the square well; the cut-out is framed in the pipeline, so no padding. */
+/* The photograph fills the square well; the cut-out is framed in the pipeline, so no padding. The views stand stacked and
+   only the one on screen is seen: no fade, so two angles never show at once (D-530). */
 .pdp__picture {
     position: absolute;
     inset: 0;
+    opacity: 0;
+}
+
+.pdp__picture--on {
+    opacity: 1;
 }
 
 .pdp__picture :deep(img),
@@ -1631,12 +1661,12 @@ button.pdp__version:focus-visible {
     margin-top: var(--sp-16);
 }
 
-.pdp__fit {
-    margin-top: var(--space-5);
+.pdp__check {
+    margin-top: var(--space-6);
 }
 
 .pdp__fit-cta {
-    margin-top: var(--space-3);
+    justify-self: start;
 }
 
 .pdp__price {
@@ -1752,7 +1782,8 @@ a.pdp__rating {
     margin-top: var(--space-4);
 }
 
-.pdp__add-error {
+.pdp__add-error,
+.pdp__axle-only {
     margin-top: var(--space-3);
 }
 

@@ -35,7 +35,7 @@ describe('Rechtliches', () => {
         const byName = Object.fromEntries(rows.map((cells) => [cells[0], cells]))
 
         expect(byName.rmf_papiere?.[1]).toBe('Funktional')
-        expect(byName.rmf_papiere?.[4]).toContain('Werte löschen')
+        expect(byName.rmf_papiere?.[4]).toContain('Karosserieform und Antriebsart löschen')
         expect(byName.rmf_geraet?.[1]).toBe('Funktional')
         expect(byName.rmf_geraet?.[2]).toContain('zufällige Kennung')
         expect(byName.rmf_geraet?.[4]).toContain('Lösch die Cookies für diese Seite in deinem Browser')

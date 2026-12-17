@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Domain\Fitment\Resolver\FitmentResolver;
 use App\Domain\Fitment\Verdict\ConditionKind;
+use App\Domain\Fitment\Verdict\FitmentVerdict;
 use App\Domain\Fitment\Verdict\ScopedAnswer;
+use App\Domain\Fitment\Verdict\SetAnswerFloor;
 use App\Domain\Fitment\Verdict\VerdictStatus;
 use App\Mail\OrderConfirmationMail;
 use App\Models\DocumentCondition;
@@ -16,7 +18,6 @@ use App\Models\WheelModel;
 use App\Services\Admin\Orders\OrderDetail;
 use App\Services\Commerce\KomplettradSettings;
 use App\Support\CatalogueVersion;
-use App\Support\Switches;
 use Database\Seeders\CommerceSeeder;
 use Database\Seeders\KomplettradOptionsSeeder;
 use Illuminate\Support\Facades\DB;
@@ -24,9 +25,10 @@ use Illuminate\Support\Facades\URL;
 use Tests\Support\Storefront\KomplettradFixture;
 
 /*
- * A4 of the operator's brief of 22.11.2026, behind `rimify.features.scoped_auflagen` (off): a Komplettrad's answer scoped to
- * the sizes chosen — the reverse of D-501's floor, and less strict. The case is D-501's own (order 2611-11406 on the preview):
- * an Abnahme the paper prints beside another size of the row. D-506.
+ * D-523 (the client's decision of 09.12.2026: Admin 2.1 item 1, Storefront 2.1 item 5), built as A4 behind a switch (D-506): a
+ * Komplettrad's answer is the set's own — an Auflage the paper prints beside another size of the row is not said for this set,
+ * in the step, the basket, the order, its mail or the admin. Less strict than D-501's floor, on purpose. An order sold before
+ * D-523 keeps what it was sold with, on every page that reads it.
  */
 
 beforeEach(function (): void {
@@ -64,22 +66,7 @@ beforeEach(function (): void {
     $this->page = fn (Order $o): array => collect($this->get(URL::temporarySignedRoute('bestellung.show', now()->addDay(), ['order' => $o->public_id]))->assertOk()->viewData('page')['props']['lines'])->first();
 });
 
-it('is off, and off it says D-501’s stricter answer everywhere', function (): void {
-    expect(config('rimify.features.scoped_auflagen'))->toBeFalse()
-        ->and(($this->step)()['standing'])->toBe('auflagen')
-        ->and(($this->step)()['combination'])->toContain('Braucht eine Abnahme.');
-
-    [$line, $order] = ($this->buy)();
-
-    expect($line['verdict']['status'])->toBe('CONDITIONAL')
-        ->and($line['verdict']['conditionGroups']['combination'])->toContain('Braucht eine Abnahme.')
-        ->and(array_column(($this->frozen)($order)['conditions'], 'code'))->toContain('A11');
-});
-
-it('on, says for the set only what the paper prints for its size — in the step, the basket, the order, its mail and the admin', function (): void {
-    config(['rimify.features.scoped_auflagen' => true]);
-    expect(Switches::fingerprint())->toBe('~sa');
-
+it('says for the set only what the paper prints for its size — in the step, the basket, the order, its mail and the admin', function (): void {
     $answer = ($this->step)();
     expect($answer['standing'])->toBe('keine')
         ->and($answer['combination'])->toBe([]);
@@ -98,18 +85,22 @@ it('on, says for the set only what the paper prints for its size — in the step
         ->and(collect(app(OrderDetail::class)->for($order)['lines'])->first()['snapshot']['conditionGroups']['combination'])->not->toContain('Braucht eine Abnahme.');
 });
 
-it('leaves an order sold before the switch as it was sold, on every page that reads it', function (): void {
-    [, $before] = ($this->buy)();
+it('reads an order line frozen before D-523 as it was sold — with every Auflage of the row — and one frozen since as it is', function (): void {
+    $verdict = app(FitmentResolver::class)->resolve($this->fx->vehicle->id, $this->fx->config->id);
+    $key = $this->fx->size->key();
+    // As OrderWriter froze a line before D-523: the row's whole answer, no `scoped`.
+    $before = FitmentVerdict::fromArray($verdict->toArray());
+    $since = FitmentVerdict::fromArray(ScopedAnswer::of($verdict, $key)->toArray());
 
-    config(['rimify.features.scoped_auflagen' => true]);
-
-    expect(($this->page)($before)['verdict']['conditionGroups']['combination'])->toContain('Braucht eine Abnahme.')
-        ->and(collect((new OrderConfirmationMail($before, null))->content()->with['lines'])->first()['conditions'])->toContain('Braucht eine Abnahme.')
-        ->and(collect(app(OrderDetail::class)->for($before)['lines'])->first()['snapshot']['conditionGroups']['combination'])->toContain('Braucht eine Abnahme.');
+    expect($verdict->status)->toBe(VerdictStatus::Conditional)
+        ->and($before->scoped)->toBeFalse()
+        ->and(SetAnswerFloor::frozenGroups($before, $key)['combination'])->toContain('Braucht eine Abnahme.')
+        ->and($since->scoped)->toBeTrue()
+        ->and(SetAnswerFloor::frozenGroups($since, $key)['combination'])->not->toContain('Braucht eine Abnahme.')
+        ->and(SetAnswerFloor::frozenGroups($since, $key)['standing'])->toBe('keine');
 });
 
-it('fails closed: a size the answer does not name keeps every Auflage, and a rim alone or a plain answer is left as it is', function (): void {
-    config(['rimify.features.scoped_auflagen' => true]);
+it('fails closed: a size the answer does not name keeps every Auflage, and with no size chosen the answer is left as it is', function (): void {
     $verdict = app(FitmentResolver::class)->resolve($this->fx->vehicle->id, $this->fx->config->id);
     $unnamed = ScopedAnswer::of($verdict, '999/99R99');
 
@@ -117,7 +108,4 @@ it('fails closed: a size the answer does not name keeps every Auflage, and a rim
         ->and($unnamed->status)->toBe(VerdictStatus::Conditional)
         ->and(array_map(static fn ($c): string => $c->code, $unnamed->conditions))->toContain('A11')
         ->and(ScopedAnswer::of($verdict, null))->toBe($verdict);
-
-    config(['rimify.features.scoped_auflagen' => false]);
-    expect(ScopedAnswer::of($verdict, $this->fx->size->key()))->toBe($verdict);
 });

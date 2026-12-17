@@ -66,7 +66,6 @@ const HEADER: NavItem[] = [
 const MEGA = {
     brands: [{ label: 'Borbet', href: '/felgen?marke=Borbet' }],
     sizes: [{ label: '18 Zoll', href: '/felgen?zoll=18', count: 6 }, { label: '19 Zoll', href: '/felgen?zoll=19', count: 1 }],
-    makes: [{ label: 'BMW', href: '/felgen-suchen?marke=BMW' }],
     popular: [{ label: 'DB8GT2', sub: 'Borbet', href: '/felgen/borbet-db8gt2' }],
 }
 
@@ -109,13 +108,14 @@ describe('MainMenu', () => {
         await felgen.trigger('click')
 
         expect(felgen.attributes('aria-expanded')).toBe('true')
-        expect(wrapper.findAll('.mainmenu__group').map((g) => g.text())).toEqual(['Nach Marke', 'Nach Größe', 'Nach Fahrzeug', 'Günstigste Modelle'])
+        // „Nach Fahrzeug“ is gone (Storefront 2.1 item 2, D-525): the car is chosen in „Fahrzeug wählen“.
+        expect(wrapper.findAll('.mainmenu__group').map((g) => g.text())).toEqual(['Nach Marke', 'Nach Größe', 'Günstigste Modelle'])
+        expect(wrapper.text()).not.toContain('Nach Fahrzeug')
         expect(wrapper.findAll('.mainmenu__row').map((a) => a.attributes('href'))).toEqual([
             '/felgen',
             '/felgen?marke=Borbet',
             '/felgen?zoll=18',
             '/felgen?zoll=19',
-            '/felgen-suchen?marke=BMW',
             '/felgen/borbet-db8gt2',
         ])
         // As the desktop writes them: one model, several models, and the maker beside a model.
@@ -129,15 +129,15 @@ describe('MainMenu', () => {
     })
 
     it('leaves out a group with nothing in it', async () => {
-        const wrapper = mountMenu({ mega: { ...MEGA, makes: [] } })
+        const wrapper = mountMenu({ mega: { ...MEGA, sizes: [] } })
 
         await wrapper.get('[role="menuitem"][aria-expanded]').trigger('click')
 
-        expect(wrapper.findAll('.mainmenu__group').map((g) => g.text())).toEqual(['Nach Marke', 'Nach Größe', 'Günstigste Modelle'])
+        expect(wrapper.findAll('.mainmenu__group').map((g) => g.text())).toEqual(['Nach Marke', 'Günstigste Modelle'])
     })
 
     it('keeps „Felgen“ the plain link where the catalogue has nothing to group', () => {
-        const wrapper = mountMenu({ mega: { brands: [], sizes: [], makes: [], popular: [] } })
+        const wrapper = mountMenu({ mega: { brands: [], sizes: [], popular: [] } })
 
         expect(wrapper.find('[role="menuitem"][aria-expanded]').exists()).toBe(false)
         expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toContain('/felgen')

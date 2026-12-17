@@ -16,7 +16,6 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import FitmentDetail from '../../Components/Product/FitmentDetail.vue'
-import FitmentPanel from '../../Components/Product/FitmentPanel.vue'
 import KomplettradRefusal from '../../Components/Product/KomplettradRefusal.vue'
 import ProductPhoto from '../../Components/Product/ProductPhoto.vue'
 import Icon from '../../Components/Ui/Icon.vue'
@@ -74,7 +73,8 @@ const page = usePage()
 const offer = computed(() => offerOf(props.config, props.photos))
 const tpms = computed(() => props.options?.tpms ?? null)
 const colours = computed(() => props.options?.colours ?? [])
-const productHref = computed(() => `/felgen/${props.product.slug}?ausfuehrung=${props.product.finishId}&groesse=${props.config.id}${props.config.rearId ? `&satz=${props.config.id}-${props.config.rearId}` : ''}`)
+// Back to the rim as it was left: in „Kompletträder“, where a set front and rear is offered at all (D-529).
+const productHref = computed(() => `/felgen/${props.product.slug}?ausfuehrung=${props.product.finishId}&groesse=${props.config.id}${props.config.rearId ? `&satz=${props.config.id}-${props.config.rearId}` : ''}&modus=komplettrad`)
 const canGoOn = computed(() => props.config.inStock && offer.value.refusal === null)
 
 /* ── The choices ─────────────────────────────────────────────────────────────── */
@@ -87,8 +87,6 @@ const mode = ref<TyreMode>(offer.value.same.length > 0 ? 'same' : 'mixed')
 const pairKey = ref<string | null>(offer.value.pairs.find((pair) => pair.cards.length > 0)?.key ?? offer.value.pairs[0]?.key ?? null)
 
 const pair = computed(() => offer.value.pairs.find((item) => item.key === pairKey.value) ?? null)
-/* The minimum as the tyre step named it for this choice: the last step says the same, never the version's general one, which asks less (D-426). */
-const chosenMinimum = computed(() => (mode.value === 'same' ? offer.value.minSentence : pair.value?.minSentence) ?? null)
 const inMode = computed<TyreCardView[]>(() => (mode.value === 'same' ? offer.value.same : (pair.value?.cards ?? [])))
 const allCards = computed<TyreCardView[]>(() => [...offer.value.same, ...offer.value.pairs.flatMap((item) => item.cards)])
 const chosen = computed(() => allCards.value.find((card) => card.key === chosenKey.value) ?? null)
@@ -455,8 +453,6 @@ function addToBasket(): void {
 
 /* The step's bar owns the bottom edge: the compare tray steps aside for it (PDP-02). */
 claimBottomEdge(() => true)
-
-const askHref = computed(() => contactHref({ subject: `Frage zum Komplettrad: ${props.product.brandName} ${props.product.modelName}, ${props.config.sizeLabel}`, from: page.url }))
 </script>
 
 <template>
@@ -711,9 +707,9 @@ const askHref = computed(() => contactHref({ subject: `Frage zum Komplettrad: ${
                     </div>
                 </template>
                 <template v-else-if="chosen && sum">
-                    <!-- With the tyre chosen, the answer for that tyre's size: its Eintragung, its Auflagen — as the basket line says them. -->
-                    <FitmentPanel class="kf-panel" :verdict="config.verdict ?? null" :vehicle="shared.vehicle" :config-id="config.rearId ? null : config.id" :chosen="chosen.answer" :tyre-summary="chosenMinimum" :ask-href="askHref" />
-
+                    <!-- What goes into the basket and what it costs — no RIMIFY-Check and no Gutachten text here (D-526, the client's
+                         lists: Storefront 2.1 item 6): the tyre step showed this combination's Auflagen before; the order's
+                         confirmation, its mail and its page keep them. -->
                     <div class="kf-sum">
                         <table class="kf-basket">
                             <caption class="visually-hidden">Was in den Warenkorb kommt</caption>
@@ -743,8 +739,6 @@ const askHref = computed(() => contactHref({ subject: `Frage zum Komplettrad: ${
                         <button class="btn btn--secondary kf-actions__left" type="button" :disabled="basket.processing" @click="go(1)">Zurück</button>
                         <button class="btn btn--primary kf-add" type="button" :aria-busy="basket.processing ? 'true' : undefined" @click="addToBasket"><Icon name="cart" :size="20" /> {{ basket.processing ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button>
                     </div>
-
-                    <FitmentDetail v-if="config.verdict?.detail && shared.vehicle" :detail="config.verdict.detail" :vehicle-label="shared.vehicle.label" :omit="[ENTRY_REQUIRED, ABNAHME_REQUIRED]" />
                 </template>
                 <p v-else class="kf-empty">Noch kein Reifen gewählt. <button class="link" type="button" @click="go(0)">Reifen wählen</button></p>
             </section>

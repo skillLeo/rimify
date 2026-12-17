@@ -125,7 +125,7 @@ final readonly class CompareRows
 
                 $totals = array_map(static fn (WheelSet $set): int => TyreEligibility::MIXED_PER_AXLE * (($prices[$set->frontConfigId] ?? 0) + ($prices[$set->rearConfigId] ?? 0)), $offer->sets);
                 $fitment = [...(array) $fitment, 'onlyAsSet' => true, 'setPrice' => GermanFormat::money(min($totals))];
-                $buy = ['kind' => 'choose', 'href' => '/felgen/'.$slug.'?ausfuehrung='.$finishId.'&satz='.$offer->sets[0]->key().'#groessen', 'set' => true];
+                $buy = ['kind' => 'choose', 'href' => '/felgen/'.$slug.'?ausfuehrung='.$finishId.'&satz='.$offer->sets[0]->key().'&modus=komplettrad#groessen', 'set' => true];
             }
         }
 

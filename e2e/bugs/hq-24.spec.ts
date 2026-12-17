@@ -48,56 +48,49 @@ async function photograph(page: Page, lines: string[], blur: number): Promise<{ 
     return { name: 'zulassungsbescheinigung.png', mimeType: 'image/png', buffer: Buffer.from(data.split(',')[1] ?? '', 'base64') };
 }
 
-test('HQ-24 closing the help sheet, by its button or by Back, keeps the HSN and TSN typed', async ({ page }) => {
+/*
+ * Since the client's #15 (D-531) the phone's homepage panel is the shop's one vehicle selector, as tabs: the help is the
+ * facsimile under the fields and the scan a route of its own — no sheet opens, so none can take the page's state with
+ * it. What HQ-24 asked of the panel still holds: the numbers typed stay, the numbers read are used, a photo it cannot read
+ * says so.
+ */
+test('HQ-24 opening and closing the help keeps the HSN and TSN typed', async ({ page }) => {
     const panel = await home(page);
     await panel.getByRole('tab', { name: 'HSN/TSN' }).click();
-    const hsn = panel.getByRole('textbox', { name: 'HSN (Feld 2.1)' });
-    const tsn = panel.getByRole('textbox', { name: 'TSN (Feld 2.2)' });
+    const hsn = panel.getByRole('textbox', { name: 'HSN', exact: true });
+    const tsn = panel.getByRole('textbox', { name: 'TSN', exact: true });
     await hsn.fill('0005');
     await tsn.fill('Z9');
 
-    await panel.getByRole('button', { name: 'Wo finde ich HSN und TSN?' }).click();
-    const sheet = page.getByRole('dialog', { name: 'Wo finde ich HSN und TSN?' });
-    await expect(sheet).toBeVisible();
-    await sheet.getByRole('button', { name: 'Schließen' }).click();
-    await expect(sheet).toBeHidden();
+    await panel.getByRole('button', { name: 'Abbildung zeigen' }).click();
+    await expect(panel.getByRole('button', { name: 'Neue Zulassungsbescheinigung' })).toBeVisible();
+    await panel.getByRole('button', { name: 'Abbildung ausblenden' }).click();
 
     await expect(panel.getByRole('tab', { name: 'HSN/TSN' })).toHaveAttribute('aria-selected', 'true');
     await expect(hsn).toHaveValue('0005');
     await expect(tsn).toHaveValue('Z9');
-
-    // Back closes the sheet and leaves the page as it was.
-    await panel.getByRole('button', { name: 'Wo finde ich HSN und TSN?' }).click();
-    await expect(sheet).toBeVisible();
-    await page.goBack();
-    await expect(sheet).toBeHidden();
     expect(new URL(page.url()).pathname).toBe('/');
-    await expect(hsn).toHaveValue('0005');
-    await expect(tsn).toHaveValue('Z9');
 });
 
-test('HQ-24 the Fahrzeugschein read and „Übernehmen“ pressed: the numbers stand in the fields in view', async ({ page }) => {
+test('HQ-24 the Fahrzeugschein read and „Übernehmen“ pressed: the numbers are asked with', async ({ page }) => {
     test.setTimeout(120_000);
     const panel = await home(page);
 
+    await panel.getByRole('tab', { name: 'Fahrzeugschein scannen' }).click();
     await panel.locator('input[type="file"]').setInputFiles(await photograph(page, ['Zulassungsbescheinigung Teil I', '2.1   0005', '2.2   582AAB12345'], 0));
-    const sheet = page.getByRole('dialog', { name: 'Fahrzeugschein' });
-    await sheet.getByRole('button', { name: 'Übernehmen' }).click({ timeout: 90_000 });
-    await expect(sheet).toBeHidden();
 
-    await expect(panel.getByRole('tab', { name: 'HSN/TSN' })).toHaveAttribute('aria-selected', 'true');
-    await expect(panel.getByRole('textbox', { name: 'HSN (Feld 2.1)' })).toBeVisible();
-    await expect(panel.getByRole('textbox', { name: 'HSN (Feld 2.1)' })).toHaveValue('0005');
-    await expect(panel.getByRole('textbox', { name: 'TSN (Feld 2.2)' })).toHaveValue('582');
+    const asked = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/fahrzeug/schluesselnummern'));
+    await panel.getByRole('button', { name: 'Übernehmen' }).click({ timeout: 90_000 });
+    // JSON or a form, as the client sends it: Playwright reads both.
+    expect((await asked).postDataJSON()).toMatchObject({ hsn: '0005', tsn: '582' });
 });
 
-test('HQ-24 a photo it cannot read says so beside the fields', async ({ page }) => {
+test('HQ-24 a photo it cannot read says so in the scan', async ({ page }) => {
     test.setTimeout(120_000);
     const panel = await home(page);
 
+    await panel.getByRole('tab', { name: 'Fahrzeugschein scannen' }).click();
     await panel.locator('input[type="file"]').setInputFiles(await photograph(page, ['Zulassungsbescheinigung Teil I', '2.1   0005', '2.2   582AAB12345'], 9));
 
-    await expect(panel.getByRole('status').filter({ hasText: 'Wir konnten HSN und TSN nicht lesen' })).toBeVisible({ timeout: 90_000 });
-    await expect(panel.getByRole('tab', { name: 'HSN/TSN' })).toHaveAttribute('aria-selected', 'true');
-    await expect(panel.getByRole('textbox', { name: 'HSN (Feld 2.1)' })).toBeFocused();
+    await expect(panel.getByRole('alert').filter({ hasText: 'Wir konnten HSN und TSN nicht lesen' })).toBeVisible({ timeout: 90_000 });
 });

@@ -10,8 +10,12 @@ test.use({ baseURL: SHOP });
  * brings a <style> element of its own and takes the CSP nonce from its ConfigProvider, and ours gave it none.
  */
 
-test('HQ-25 the Marke, Modell and Variante lists open without a CSP refusal in the console', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop-1440', 'the desktop hero\'s comboboxes');
+/*
+ * Since the client's #15 (D-531) the homepage selects a car with the /felgen-suchen component — no reka combobox is left
+ * on the homepage. What HQ-25 asked still holds: choosing a car by Marke & Modell writes no CSP refusal to the console.
+ */
+test('HQ-25 choosing a car by Marke & Modell on the homepage writes no CSP refusal to the console', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'the desktop hero');
     const refused: string[] = [];
     page.on('console', (m) => {
         if (m.type() === 'error' && /Content Security Policy/.test(m.text())) {
@@ -24,15 +28,10 @@ test('HQ-25 the Marke, Modell and Variante lists open without a CSP refusal in t
     const hero = page.getByRole('region', { name: 'Felgen, die an dein Auto dürfen.' });
     await hero.getByRole('tab', { name: 'Marke & Modell' }).click();
 
-    await hero.getByLabel('Marke', { exact: true }).click();
-    const makes = page.getByRole('listbox', { name: 'Marken' });
-    await expect(makes).toBeVisible();
-    // The list's own style is in force: its scrollbar hidden, as reka's <style> sets it.
-    await expect(makes.locator('[data-reka-combobox-viewport]')).toHaveCSS('scrollbar-width', 'none');
-    await page.getByRole('option', { name: /^BMW/ }).first().click();
-
-    await hero.getByLabel('Modell', { exact: true }).click();
-    await expect(page.getByRole('listbox', { name: 'Modelle' })).toBeVisible();
+    await hero.locator('.vsel__rows .row-item').first().click();
+    await expect(hero.getByRole('heading', { name: 'Modell wählen' })).toBeVisible();
+    await hero.getByRole('searchbox').fill('ab');
+    await expect(hero.locator('.vsel__found')).toBeVisible();
 
     expect(refused, 'a <style> refused by the CSP').toEqual([]);
 });

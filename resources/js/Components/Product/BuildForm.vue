@@ -6,7 +6,7 @@
  * filled answer with „stimmt das?“ and one click to change it. What the answer waits for and nothing gives is
  * asked, in plain words with small silhouettes: „Für dieses Fahrzeug fehlt die Karosserieform. Trag sie ein und
  * wir prüfen sofort.“ — a choice is sent at once and the answer above is given again, with no button to find.
- * Kept with THIS car beside 8.1, 8.2 and T (`rmf_papiere`).
+ * Kept with THIS car in the browser (`rmf_papiere`).
  */
 
 import { router } from '@inertiajs/vue3'

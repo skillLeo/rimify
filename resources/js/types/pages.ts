@@ -25,6 +25,18 @@ export interface MakeOption {
     models: number
 }
 
+/**
+ * The homepage's vehicle selector (#15, D-531): the same tree /felgen-suchen draws — the makes, and once chosen in the
+ * address the make's models and the model's cars.
+ */
+export interface HomeSelector {
+    makes: MakeOption[]
+    models?: ModelOption[]
+    variants?: VariantOption[]
+    selectedMake?: string | null
+    selectedModel?: string | null
+}
+
 export interface ModelOption {
     model: string
     variants: number
@@ -227,7 +239,7 @@ export interface StartseiteProps {
     /** The wheel in the hero's photograph where the shop sells it, for the numbers section (H8); null otherwise. */
     /** The numbers section's wheel (H8, PROTECTED.md P4): the hero's photograph with its own values, never a catalogue row (D-444). */
     photoWheel: HeroPhoto | null
-    selector: { makes: MakeOption[] }
+    selector: HomeSelector
     /** F1 for the shared vehicle, in the first paint; null without a vehicle. `shopEmpty`: no wheel published at all. */
     fitmentCount: { count: number; permitted: number; conditional: number; shopEmpty?: boolean } | null
     promises: { title: string; text: string; icon: string }[]
@@ -352,6 +364,8 @@ export interface FelgenProps {
 }
 
 export interface ProduktProps {
+    /** The RIMIFY-Check's words per answer, as the admin worded them (Inhalte › Texte, D-528): `freigegeben.titel`, … Additive. */
+    checkTexts?: Record<string, string>
     /** The sets of two versions the car's papers name. */
     wheelSets?: ProduktSet[]
     product: {
@@ -459,6 +473,8 @@ export interface ProduktConfig {
     setBolt?: string
     setBore?: string
     setPriceNote?: string
+    /** Each axle's two rims, priced on the server, for the Komplettrad's lines (D-527). */
+    setRims?: { axle: 'vorne' | 'hinten'; size: string; each: string; total: string }[]
     /** The set it stands in, for a page that answers for this one version. */
     setKey?: string | null
     id: number
@@ -531,6 +547,9 @@ export interface ConfigVerdict {
     label: string
     /** The colour of the „Mit Auflagen“ hint (#23): how it looks, never what it says. */
     hint?: 'green' | 'yellow' | 'red'
+    /** The rim's own box (D-528): the colour over the vehicle-general Auflagen alone, and whether the wheel itself needs the Abnahme. Additive. */
+    wheelHint?: 'green' | 'yellow' | 'red'
+    wheelEntry?: boolean
     /** Every Auflage a Hinweis (#23, D-104): „Freigegeben“, quietly „mit Hinweisen“. Additive. */
     notesOnly?: boolean
     sellable: boolean
@@ -745,6 +764,9 @@ export interface MischbereifungSetProp {
     /** Each axle's tyre alone, and the 2 + 2 of them, added up on the server. */
     frontTyrePrice?: string
     rearTyrePrice?: string
+    /** Each axle's two tyres, added up on the server (D-527). */
+    frontTyreSet?: string
+    rearTyreSet?: string
     tyreSetCents?: number
     tyreSet?: string
     frontFacts?: string
@@ -851,7 +873,7 @@ export interface CheckResultView {
     conditionGroups?: ConditionGroupsView
     front: string[]
     rear: string[]
-    tyre: { statusLabel: string; summary: string | null; basis: string | null; lines: string[]; stricterByPapers: boolean } | null
+    tyre: { statusLabel: string; granted?: boolean; summary: string | null; basis: string | null; lines: string[]; stricterByPapers: boolean } | null
     /** The figures the customer typed; one they were not asked for and did not give is null (D-291). */
     papers: { axleFrontKg: number | null; axleRearKg: number | null; topSpeedKmh: number | null; powerKw?: number | null } | null
     /** What the answer assumed that the vehicle data does not hold, and from where (G-02). Additive. */

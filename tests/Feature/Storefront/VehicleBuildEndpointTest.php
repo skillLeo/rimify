@@ -8,8 +8,9 @@ use App\Support\VehicleName;
 use Illuminate\Testing\TestResponse;
 
 /*
- * The owner's body style and drive for a car whose data has none (the operator's last prompt §1.1): the same
- * cookie as 8.1, 8.2 and T, the same policy, refused in words where it is not one the engine knows.
+ * The owner's body style and drive for a car whose data has none (the operator's last prompt §1.1): kept in the
+ * `rmf_papiere` cookie, refused in words where it is not one the engine knows. Since D-524 the cookie holds nothing else:
+ * the papers' figures a cookie from before holds are not carried on.
  */
 function buildCookieOf(TestResponse $response): ?string
 {
@@ -22,7 +23,7 @@ function buildCookieOf(TestResponse $response): ?string
     return null;
 }
 
-it('keeps the answer beside the figures, and a second answer for one of the two keeps the other', function (): void {
+it('keeps the answer, a second answer for one of the two keeps the other, and an old cookie’s figures are dropped', function (): void {
     $vehicle = Vehicle::factory()->create(['hsn' => null, 'tsn' => null, 'body_form' => null, 'drive_axle' => null]);
     // The toast names the car the answer went to: another tab may show a car chosen since (G-10).
     $name = VehicleName::forShop($vehicle->make, $vehicle->model, $vehicle->variant, $vehicle->type_designation);
@@ -33,19 +34,19 @@ it('keeps the answer beside the figures, and a second answer for one of the two 
         ->assertSessionHasNoErrors()
         ->assertSessionHas('toast', "Angabe für {$name} übernommen und neu geprüft.");
 
-    expect(buildCookieOf($first))->toBe("{$vehicle->id}.1100.1100.250_{$vehicle->id}-k20");
+    expect(buildCookieOf($first))->toBe("{$vehicle->id}-k20");
 
     $second = $this->withUnencryptedCookie(PapersBook::COOKIE, (string) buildCookieOf($first))
         ->post("/fahrzeug/{$vehicle->id}/aufbau", ['drive_axle' => 'Allrad']);
 
-    expect(buildCookieOf($second))->toBe("{$vehicle->id}.1100.1100.250_{$vehicle->id}-k21");
+    expect(buildCookieOf($second))->toBe("{$vehicle->id}-k21");
 
-    // Forgotten again: the figures stay.
+    // Forgotten again: nothing is left, and the cookie goes.
     $gone = $this->withUnencryptedCookie(PapersBook::COOKIE, (string) buildCookieOf($second))
         ->delete("/fahrzeug/{$vehicle->id}/aufbau")
         ->assertSessionHas('toast', "Angaben zu Karosserieform und Antriebsart für {$name} gelöscht.");
 
-    expect(buildCookieOf($gone))->toBe("{$vehicle->id}.1100.1100.250");
+    expect(buildCookieOf($gone))->toBeIn([null, '']);
 });
 
 it('refuses, in words, a body style or drive the engine does not know, and an empty answer', function (): void {

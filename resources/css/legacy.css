@@ -820,6 +820,12 @@
         background: var(--field);
     }
 
+    /* „Freigegeben“, and „Mit Auflagen“ whose codes the admin coloured green (D-439): green, not the blue wash every answer wore
+       before D-528 (the client's lists: Storefront 2.1 item 12). */
+    .rcheck-panel--ok {
+        background: var(--ok-w);
+    }
+
     /* A label is a word, not a tracked-out capital (DIRECTION §3): `--fs-small`, weight 500.
        The `<svg>` beside it inherited the tracking too, which did nothing but widen the icon. */
     .rcheck-panel__head {
@@ -841,6 +847,10 @@
 
     .rcheck-panel--unknown .rcheck-panel__head {
         color: var(--ink2);
+    }
+
+    .rcheck-panel--ok .rcheck-panel__head {
+        color: var(--ok);
     }
 
     /* The verdict is the panel's headline: a step above the tyre names and the lines under it (D-132). */

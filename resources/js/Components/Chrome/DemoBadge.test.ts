@@ -23,7 +23,7 @@ const { default: SiteHeader } = await import('./SiteHeader.vue')
 const CONTACT: ContactProp = { email: 'service@example.com', phone: null, phoneIntl: null, whatsapp: null, hours: 'Mo–Fr 9:00–17:00 Uhr' }
 
 function shared(demo: boolean | undefined): Record<string, unknown> {
-    return { demoBadge: demo, contact: CONTACT, vehicle: null, cartCount: 0, routeName: 'startseite', menus: {}, mega: { brands: [], sizes: [], makes: [], popular: [] } }
+    return { demoBadge: demo, contact: CONTACT, vehicle: null, cartCount: 0, routeName: 'startseite', menus: {}, mega: { brands: [], sizes: [], popular: [] } }
 }
 
 let mounted: VueWrapper[] = []

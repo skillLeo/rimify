@@ -128,6 +128,11 @@ final readonly class FitmentVerdict
          * @var list<PairConditions>
          */
         public array $pairConditions = [],
+        /**
+         * True on the answer for one chosen set (ScopedAnswer, D-523): it holds that set's Auflagen only, and an order line
+         * frozen with it is read as it is — never raised to every Auflage of the row, as a line sold before D-523 is.
+         */
+        public bool $scoped = false,
     ) {}
 
     /** The rim on this axle: a set's own for each, otherwise the one wheel. */
@@ -175,12 +180,13 @@ final readonly class FitmentVerdict
             rimAlone: true,
             rimAloneNoteDe: $this->rimAloneSentence(),
             pairConditions: $this->pairConditions,
+            scoped: $this->scoped,
         );
     }
 
     /**
-     * The same answer with the Auflagen, the Eintragung and the status of one chosen set (ScopedAnswer, A4 behind its switch,
-     * D-506). Everything else — the document, the sizes and their own Auflagen, the tyre half — as it is.
+     * The same answer with the Auflagen, the Eintragung and the status of one chosen set (ScopedAnswer, D-506, D-523).
+     * Everything else — the document, the sizes and their own Auflagen, the tyre half — as it is.
      *
      * @param  list<Condition>  $conditions
      */
@@ -214,6 +220,7 @@ final readonly class FitmentVerdict
             rimAloneNoteDe: $this->rimAloneNoteDe,
             rearWheel: $this->rearWheel,
             pairConditions: $this->pairConditions,
+            scoped: true,
         );
     }
 
@@ -307,6 +314,7 @@ final readonly class FitmentVerdict
             rimAlone: $this->rimAlone,
             rimAloneNoteDe: $this->rimAloneNoteDe,
             pairConditions: $this->pairConditions,
+            scoped: $this->scoped,
         );
     }
 
@@ -379,17 +387,73 @@ final readonly class FitmentVerdict
      */
     public function hintColour(): HintColour
     {
+        return self::colourOf($this->conditions) ?? HintColour::Yellow;
+    }
+
+    /**
+     * The same colour over the vehicle-general Auflagen alone, for the rim's own RIMIFY-Check (the client's lists: Storefront 2.1
+     * items 10 and 12, D-528): the box lists those and nothing a tyre combination or one size brings. Where none of them makes the
+     * answer conditional, the whole answer's colour — it is conditional for the tyres' sake, and says so.
+     */
+    public function wheelHintColour(): HintColour
+    {
+        return self::colourOf($this->conditionGroups()->combination) ?? $this->hintColour();
+    }
+
+    /**
+     * Whether the wheel itself needs the Abnahme or Eintragung, whatever tyres it carries (D-528): a vehicle-general Auflage asks for
+     * it, every size does, or the flag stands with no size's or combination's code behind it — a Prüfer's own, the cautious reading.
+     * One combination's or one size's Abnahme is said with that combination or size, never as the rim's.
+     */
+    public function wheelRequiresEntry(): bool
+    {
+        if (! $this->requiresEntry) {
+            return false;
+        }
+
+        $groups = $this->conditionGroups();
+
+        foreach ($groups->combination as $condition) {
+            if ($condition->requiresEntry()) {
+                return true;
+            }
+        }
+
+        $sizes = array_map(static fn (array $size): bool => $size['entry'], $groups->sizes);
+        $pairs = array_map(static fn (array $pair): bool => $pair['entry'], $groups->pairs);
+
+        if ($sizes !== [] && ! in_array(false, $sizes, true)) {
+            return true;
+        }
+
+        return ! in_array(true, $sizes, true) && ! in_array(true, $pairs, true);
+    }
+
+    /**
+     * Red if any code that makes the answer conditional is red, otherwise yellow if any is yellow, otherwise green — and the yellow
+     * caution where none of them carries a colour. Null where none of them makes the answer conditional.
+     *
+     * @param  list<Condition>  $conditions
+     */
+    private static function colourOf(array $conditions): ?HintColour
+    {
         $coded = false;
+        $any = false;
         $colour = HintColour::Green;
 
-        foreach ($this->conditions as $condition) {
+        foreach ($conditions as $condition) {
             if (! $condition->downgradesVerdict()) {
                 continue;
             }
 
+            $any = true;
             $own = $condition->hintColour ?? HintColour::Yellow;
             $colour = $own->rank() > $colour->rank() ? $own : $colour;
             $coded = $coded || $condition->hintColour !== null;
+        }
+
+        if (! $any) {
+            return null;
         }
 
         return ! $coded && $colour === HintColour::Green ? HintColour::Yellow : $colour;
@@ -507,6 +571,8 @@ final readonly class FitmentVerdict
             ...($this->rimAloneNoteDe === null ? [] : ['rimAloneNote' => $this->rimAloneNoteDe]),
             // Additive (D-451): each combination's own Auflagen, as the customer read them with it.
             ...($this->pairConditions === [] ? [] : ['pairConditions' => array_map(static fn (PairConditions $p): array => $p->toArray(), $this->pairConditions)]),
+            // Additive (D-523): the answer for the set sold, its Auflagen only.
+            ...($this->scoped ? ['scoped' => true] : []),
         ];
     }
 
@@ -618,6 +684,8 @@ final readonly class FitmentVerdict
                 static fn (mixed $p): PairConditions => PairConditions::fromArray((array) $p),
                 is_array($data['pairConditions'] ?? null) ? $data['pairConditions'] : [],
             )),
+            // Frozen before D-523: the row's whole answer, read with every Auflage (SetAnswerFloor::frozenGroups).
+            scoped: ($data['scoped'] ?? false) === true,
         );
     }
 

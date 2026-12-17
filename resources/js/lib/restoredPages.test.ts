@@ -59,15 +59,15 @@ describe('restoredPages', () => {
         expect(listeners.navigate).toHaveLength(1)
     })
 
-    // The interaction review of D-286: figures entered on another page, then Back — the restored page carried the answers
-    // of the figures before. Asked again whole where what they rest on changed; left as it is where it did not.
-    it('asks a restored page again whole where the car’s papers or build changed while it lay in history', () => {
-        const car = { id: 127, papers: null, build: null }
+    // The interaction review of D-286: the build entered on another page, then Back — the restored page carried the answers
+    // of the build before. Asked again whole where what they rest on changed; left as it is where it did not.
+    it('asks a restored page again whole where the car’s build changed while it lay in history', () => {
+        const car = { id: 127, build: null }
 
         back('/felgen', { vehicle: car })
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['vehicle'] }))
 
-        answer({ vehicle: { ...car, papers: { axleFrontKg: 1130, axleRearKg: 1240, topSpeedKmh: 198 } } })
+        answer({ vehicle: { ...car, build: { body: 'limousine', drive: null } } })
         expect(reload).toHaveBeenCalledTimes(2)
         expect(reload.mock.calls[1]).toEqual([])
 
@@ -83,7 +83,7 @@ describe('restoredPages', () => {
 
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ['vehicle', 'catalogue', 'flash', 'cartCount'] }))
 
-        answer({ vehicle: { id: 127, papers: null, build: null }, catalogue: 'k1' })
+        answer({ vehicle: { id: 127, build: null }, catalogue: 'k1' })
         expect(reload).toHaveBeenCalledTimes(2)
         expect(reload.mock.calls[1]).toEqual([])
 
@@ -138,7 +138,7 @@ describe('restoredPages', () => {
     })
 
     it('asks for the car and the catalogue in one request, and again whole where either moved on @admin-216', () => {
-        const car = { id: 127, papers: null, build: null }
+        const car = { id: 127, build: null }
 
         back('/felgen?fahrzeug=0005-Z46-00001', { vehicle: car, catalogue: 'k1' })
         expect(reload).toHaveBeenCalledTimes(1)

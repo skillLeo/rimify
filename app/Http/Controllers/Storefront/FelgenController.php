@@ -23,7 +23,6 @@ use App\Domain\Fitment\Verdict\ConditionGroups;
 use App\Domain\Fitment\Verdict\FitmentVerdict;
 use App\Domain\Fitment\Verdict\HintColour;
 use App\Domain\Fitment\Verdict\MinSource;
-use App\Domain\Fitment\Verdict\SetAnswerFloor;
 use App\Domain\Fitment\Verdict\VerdictReason;
 use App\Domain\Fitment\Verdict\VerdictStatus;
 use App\Domain\Storefront\VehicleContext;
@@ -41,6 +40,7 @@ use App\Models\WheelConfig;
 use App\Models\WheelModel;
 use App\Services\Admin\Catalogue\StatedRatings;
 use App\Services\Commerce\KomplettradPricer;
+use App\Services\Content\ShopTexts;
 use App\Services\Storage\DocumentFiles;
 use App\Services\Storefront\Basket;
 use App\Services\Storefront\FitmentDetail;
@@ -487,6 +487,11 @@ class FelgenController extends Controller
             ],
             'setBolt' => $bolt($front) === $bolt($rear) ? 'Lochkreis'.GermanFormat::NBSP.$bolt($front) : 'Lochkreis vorne'.GermanFormat::NBSP.$bolt($front).' '.GermanFormat::MIDDOT.' hinten'.GermanFormat::NBSP.$bolt($rear),
             'setBore' => 'Mittenlochbohrung vorne'.GermanFormat::NBSP.$bore($front).' '.GermanFormat::MIDDOT.' hinten'.GermanFormat::NBSP.$bore($rear),
+            // Each axle's two rims on their own, for the Komplettrad's lines (the client's lists: Storefront 2.1 item 6, D-527).
+            'setRims' => [
+                ['axle' => 'vorne', 'size' => GermanFormat::wheelSize((float) $front->width_in, (float) $front->diameter_in, (int) $front->et_mm), 'each' => $this->rimPrice($front)->format(), 'total' => LinePrice::total($this->rimPrice($front), $perAxle)->format()],
+                ['axle' => 'hinten', 'size' => GermanFormat::wheelSize((float) $rear->width_in, (float) $rear->diameter_in, (int) $rear->et_mm), 'each' => $this->rimPrice($rear)->format(), 'total' => LinePrice::total($this->rimPrice($rear), $perAxle)->format()],
+            ],
             'setPriceNote' => $perAxle.GermanFormat::NBSP.GermanFormat::TIMES.GermanFormat::NBSP.$this->rimPrice($front)->format().' + '.$perAxle.GermanFormat::NBSP.GermanFormat::TIMES.GermanFormat::NBSP.$this->rimPrice($rear)->format(),
         ];
     }
@@ -523,6 +528,8 @@ class FelgenController extends Controller
         $jsonLd = ProductJsonLd::for($wheel, url('/felgen/'.$wheel->slug));
 
         return Inertia::render('Produkt/Index', [
+            // The RIMIFY-Check's own words per answer, as the admin worded them (Inhalte › Texte, D-528).
+            'checkTexts' => app(ShopTexts::class)->group('check.'),
             'product' => [
                 'modelId' => $wheel->id,
                 'slug' => $wheel->slug,
@@ -743,8 +750,8 @@ class FelgenController extends Controller
                 })->values()->all(),
                 'label' => Basket::euLabel($variant),
                 'isDemo' => $variant->refusedAsDemo(),
-                // The answer the basket, the Kasse and the order give for this line, the stricter one (D-501).
-                'answer' => SetAnswerFloor::answer($groups->toArray($sizeKey = TyreSize::keyOf((int) $variant->width_mm, (int) $variant->aspect, (float) $variant->diameter_in)), $groups->forSet($sizeKey, null), $verdict),
+                // The answer the basket, the Kasse and the order give for this set: its own Auflagen and the car's (D-523).
+                'answer' => $groups->toArray(TyreSize::keyOf((int) $variant->width_mm, (int) $variant->aspect, (float) $variant->diameter_in)),
             ];
         }
 
@@ -1066,6 +1073,9 @@ class FelgenController extends Controller
                     // The four tyres alone, as their card says it: each axle's own price, the set added up on the server.
                     'frontTyrePrice' => $frontTyre->format(),
                     'rearTyrePrice' => $rearTyre->format(),
+                    // Each axle's two on their own, for the Komplettrad's lines (the client's lists: Storefront 2.1 item 6, D-527).
+                    'frontTyreSet' => LinePrice::total($frontTyre, TyreEligibility::MIXED_PER_AXLE)->format(),
+                    'rearTyreSet' => LinePrice::total($rearTyre, TyreEligibility::MIXED_PER_AXLE)->format(),
                     'tyreSetCents' => $tyreSet->toMinor(),
                     'tyreSet' => $tyreSet->format(),
                     'frontFacts' => $front->factsDe(),
@@ -1107,7 +1117,7 @@ class FelgenController extends Controller
                 'minSentence' => null,
                 // Why there is no set: the axle we have no tyre for, by name — never another size in its stead (D-335).
                 'noSet' => $pair->noSetSentenceDe(),
-                'answer' => SetAnswerFloor::answer(self::pairAnswer($pair, $groups, $verdict->requiresEntry), $groups->forPair($pair->front->key(), $pair->rear->key()), $verdict),
+                'answer' => self::pairAnswer($pair, $groups, $verdict->requiresEntry),
                 'sets' => $sets,
             ];
         }
@@ -1130,7 +1140,8 @@ class FelgenController extends Controller
             'size' => $size->labelDe(),
             'axle' => $name,
             'conditions' => $sentences($conditions),
-            'entry' => $groups->entryFor($size->key(), $requiresEntry),
+            // One axle of a set of two sizes: that size's own Abnahme, never that of four of it (D-523).
+            'entry' => $pair->pairing->sameSize() ? $groups->entryFor($size->key(), $requiresEntry) : $groups->sizeEntry($size->key(), $requiresEntry),
         ];
         $same = $pair->pairing->sameSize();
         $axles = $same
@@ -1239,6 +1250,10 @@ class FelgenController extends Controller
             'notesOnly' => $verdict->notesOnly(),
             // The colour of the „Mit Auflagen“ hint (#23): how it looks, never what it says.
             'hint' => $verdict->hintColour()->value,
+            // The rim's own box (D-528): its colour and its Abnahme from the vehicle-general Auflagen alone — a tyre combination's or
+            // one size's are said with that combination or size.
+            'wheelHint' => $verdict->wheelHintColour()->value,
+            'wheelEntry' => $verdict->wheelRequiresEntry(),
             'sellable' => $verdict->isSellable(),
             // The rim alone sells while the tyres wait for the papers, where the wheel's approval does not (D-289).
             'rimSellable' => $verdict->forRimAlone() !== null,

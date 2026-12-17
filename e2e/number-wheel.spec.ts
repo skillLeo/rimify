@@ -1,5 +1,4 @@
 import { expect, test } from './fixtures';
-import { chooseCar, openProductWithPapers } from './bugs/c-support';
 import { SHOP } from './shop';
 import { consentGiven, open } from './support';
 
@@ -10,7 +9,7 @@ test.use({ baseURL: SHOP });
  * D-290 (the operator's brief of 18.10.2026, §2): in Chrome a focused `<input type="number">` steps its value when the
  * mouse wheel turns over it — a customer types 1160 into a field, scrolls on to read the page, and the figure a verdict
  * is computed from has moved. Every number field lets go of the keyboard when the wheel turns over it
- * (numberWheelGuard.ts, installed for the shop and the admin alike), and the papers form's fields are text fields.
+ * (numberWheelGuard.ts, installed for the shop and the admin alike).
  *
  * A wheel is a mouse's: the phone project has none.
  */
@@ -41,23 +40,5 @@ test.describe('D-290 a mouse wheel never moves a figure', () => {
         await page.mouse.wheel(0, -120);
 
         await expect(et).toHaveValue('35');
-    });
-
-    test('the papers form has no number field, and what is typed there stays under the wheel', async ({ page }) => {
-        test.slow();
-
-        await chooseCar(page);
-        await openProductWithPapers(page);
-
-        await expect(page.locator('.pp input[type="number"]'), 'a number field in the papers form').toHaveCount(0);
-
-        const field = page.locator('.pp__form input.input').first();
-        await field.fill('1160');
-        await field.focus();
-        await field.hover();
-        await page.mouse.wheel(0, -120);
-        await page.mouse.wheel(0, -120);
-
-        await expect(field).toHaveValue('1160');
     });
 });

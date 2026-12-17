@@ -303,7 +303,8 @@ test.describe('as the Super-Admin', () => {
             await withCar(page, 'x3', PRODUCT)
             await onSize(page, 19, 'Schwarz matt')
             await expect(page.locator('.rcheck-panel__vehicle').first()).toHaveText(/^Mit Auflagen freigegeben für /)
-            await expect(page.locator('.fit__entry--verdict').first()).toContainText('Eintragung')
+            // The X3's Abnahme comes with one size (ABE 55255, A01): said with that size in the section below, not as the rim's (D-528).
+            await expect(page.locator('#auflagen')).toContainText(/Abnahme|Eintragung/)
         }
 
         // The level it found, put back by the afterEach should the run stop before its last step does it.

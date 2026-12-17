@@ -103,9 +103,12 @@ const emit = defineEmits<{ (e: 'loaded'): void; (e: 'failed'): void }>()
 const loaded = ref(false)
 const img = ref<HTMLImageElement | null>(null)
 
-/* A file that failed before the page was hydrated fired its error with nobody listening: asked once here. */
+/* A file that loaded or failed before the page was hydrated fired its event with nobody listening: asked once here. Loaded,
+ * the placeholder goes at once — never the blurred square behind a photograph that is there (D-530). */
 onMounted(() => {
-    if (img.value?.complete && img.value.naturalWidth === 0 && img.value.currentSrc !== '') {
+    if (img.value?.complete && img.value.naturalWidth > 0) {
+        onLoad()
+    } else if (img.value?.complete && img.value.naturalWidth === 0 && img.value.currentSrc !== '') {
         emit('failed')
     }
 })

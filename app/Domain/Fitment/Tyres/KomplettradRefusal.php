@@ -22,7 +22,7 @@ enum KomplettradRefusal: string
     case VerdictOpen = 'VERDICT_OPEN';
     /** The wheel is approved, the tyres are not settled (R-03 split): never „kein Gutachten“ about a car the document names. */
     case TyresUnknown = 'TYRES_UNKNOWN';
-    /** The wheel is approved, the tyres wait for fields of the car's papers (D-286): the way on is the customer's own. */
+    /** The wheel is approved, the tyres wait for fields of the car's papers (D-286): the way on is a message to us (D-524). */
     case TyresAwaitPapers = 'TYRES_AWAIT_PAPERS';
     /** The wheel is approved, no tyre the document names may go on the car. */
     case TyresNotPermitted = 'TYRES_NOT_PERMITTED';
@@ -65,11 +65,11 @@ enum KomplettradRefusal: string
             self::VerdictUnknown => 'Zu dieser Felge liegt uns für dein Fahrzeug kein Gutachten vor. Ein Komplettrad können wir dir deshalb nicht anbieten – schreib uns, dann prüfen wir das für dich.',
             self::VerdictOpen => 'Die Freigabe dieser Felge für dein Fahrzeug können wir noch nicht bestätigen. Ein Komplettrad können wir dir deshalb noch nicht anbieten – schreib uns, dann prüfen wir das für dich.',
             self::TyresUnknown => 'Die Felge ist für dein Fahrzeug freigegeben, die Reifen dazu können wir aber nicht bestätigen. Ein Komplettrad können wir dir deshalb nicht anbieten – schreib uns, dann prüfen wir das für dich.',
-            self::TyresAwaitPapers => 'Die Felge ist für dein Fahrzeug freigegeben. Für die Reifen fehlen uns noch Werte aus deiner Zulassungsbescheinigung Teil I – sobald du sie eingetragen hast, zeigen wir dir die Reifen, die du fahren darfst.',
+            self::TyresAwaitPapers => 'Die Felge ist für dein Fahrzeug freigegeben. Für die Reifen fehlen in unseren Fahrzeugdaten noch Achslasten oder Höchstgeschwindigkeit aus der Zulassungsbescheinigung Teil I – schreib uns, dann prüfen wir das für dich.',
             self::TyresNotPermitted => 'Die Felge ist für dein Fahrzeug freigegeben, die Reifen, die das Gutachten dazu nennt, aber nicht. Ein Komplettrad können wir dir deshalb nicht anbieten.',
             self::VerdictRestored => 'Diese Zusammenstellung können wir dir gerade nicht neu prüfen. Bitte wähle dein Fahrzeug noch einmal aus.',
             self::NoPermittedSizes => 'Für diese Kombination ist bei uns keine Reifengröße hinterlegt. Ein Komplettrad können wir dir deshalb nicht anbieten – die Felge allein kannst du bestellen.',
-            self::NoUsableMinimum => 'Für dein Fahrzeug fehlen uns Achslast oder Höchstgeschwindigkeit. Trag die zulässigen Achslasten und die Höchstgeschwindigkeit aus deiner Zulassungsbescheinigung Teil I ein, dann zeigen wir dir die zulässigen Reifen. Die Felge allein kannst du sofort bestellen.',
+            self::NoUsableMinimum => 'Für dein Fahrzeug fehlen uns Achslast oder Höchstgeschwindigkeit – schreib uns, dann prüfen wir die zulässigen Reifen für dich. Die Felge allein kannst du sofort bestellen.',
             // Never „stellen wir persönlich zusammen“ beside a Mischbereifung the page offers itself (D-105).
             self::StaggeredLayout => 'Vorne und hinten sind für dein Fahrzeug unterschiedliche Reifengrößen freigegeben – vier gleiche Reifen gibt es dafür nicht. Die Felge allein kannst du sofort bestellen.',
             self::TyreChoiceRestricted => 'Das Gutachten schreibt für diese Kombination bestimmte Reifen vor. Welche das sind, klären wir persönlich mit dir – die Felge allein kannst du sofort bestellen.',

@@ -22,17 +22,10 @@ const current = vi.hoisted(() => ({ url: '/felgen/motec-mcr4', routeName: 'felge
 const remembered = vi.hoisted(() => ({} as Record<string, object>))
 const replaced = vi.hoisted(() => [] as Array<{ url: string; preserveState?: boolean; preserveScroll?: boolean }>)
 
-// The way on to the papers form (lib/papersForm): what the page's button calls where the tyres wait for the car's papers.
-const focusPapers = vi.hoisted(() => vi.fn())
 /* The car chosen in the header, as the shared props carry it: none unless a test sets one. */
 const sharedVehicle = vi.hoisted(() => ({ value: null as Record<string, unknown> | null }))
 /* The Part A switches the server shares (A1, D-509): off unless a test turns one on. */
 const sharedSwitches = vi.hoisted(() => ({ value: { d6: false } as { d6: boolean } }))
-
-vi.mock('../../lib/papersForm', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('../../lib/papersForm')>()),
-    focusPapersForm: focusPapers,
-}))
 
 vi.mock('@inertiajs/vue3', () => ({
     Head: defineComponent({ setup: () => () => null }),
@@ -603,10 +596,10 @@ describe('Produkt page', () => {
         expect(wrapper.find('.pdp__demo').exists()).toBe(false)
     })
 
-    // D-286, the look review: where the tyres wait for the car's papers the page's button is the way on — never a disabled
-    // „In den Warenkorb“ with no reason beside it. Nothing is added until the figures are in.
-    it('turns the button into „Werte eintragen“ where the tyres wait for the car’s papers, and adds nothing', async () => {
-        focusPapers.mockClear()
+    // D-524 (Storefront 2.1 items 1 and 8): where the tyres wait for the car's papers the shop asks the customer for no
+    // figure — the button never reads „Werte eintragen“, the page offers no form, and nothing is added.
+    it('never asks for the papers’ values where the tyres wait for them, and adds nothing', async () => {
+        post.mockClear()
         const owed = verdict({
             status: 'UNKNOWN', label: 'Noch nicht bestätigt', sellable: false, wheelStatus: 'CONDITIONAL', wheelLabel: 'Freigegeben mit Auflagen',
             tyre: { status: 'UNKNOWN', label: 'Noch nicht bestätigt', lines: [], thresholds: [], fromVehicleData: false, owed: ['8.1', '8.2', 'T'] },
@@ -614,12 +607,12 @@ describe('Produkt page', () => {
         const wrapper = mountPage({ hasVehicle: true, configs: [config({ verdict: owed })] })
         const button = wrapper.find('button.pdp__add')
 
-        expect(button.text()).toBe('Werte eintragen')
-        expect(button.attributes('disabled')).toBeUndefined()
+        expect(button.text()).not.toBe('Werte eintragen')
+        expect(wrapper.text()).not.toContain('Werte aus der Zulassungsbescheinigung eintragen')
+        expect(button.attributes('disabled')).toBeDefined()
 
         await button.trigger('click')
 
-        expect(focusPapers).toHaveBeenCalledTimes(1)
         expect(post).not.toHaveBeenCalled()
 
         // Not available stays not available: the figures would not change that. „Anfrage“ takes the button's place (his
@@ -670,7 +663,6 @@ describe('Produkt page', () => {
     // D-289: where the document does not itself limit the axle load, the rim alone sells while the tyres wait for the
     // papers — „In den Warenkorb“ adds it; only the Komplettrad waits for them.
     it('adds the rim alone where it sells while the tyres wait for the papers', async () => {
-        focusPapers.mockClear()
         post.mockClear()
         const rim = verdict({
             status: 'UNKNOWN', label: 'Noch nicht bestätigt', sellable: false, rimSellable: true, wheelStatus: 'PERMITTED', wheelLabel: 'Freigegeben',
@@ -684,7 +676,6 @@ describe('Produkt page', () => {
         await button.trigger('click')
 
         expect(post).toHaveBeenCalledTimes(1)
-        expect(focusPapers).not.toHaveBeenCalled()
     })
 
     it('shows a demo model as Beispielsortiment, says it cannot be ordered yet, and keeps the basket usable', async () => {
@@ -943,8 +934,8 @@ describe('Produkt page', () => {
             await chooseSet(green)
 
             expect(green.find('.rcheck-panel').exists()).toBe(false)
-            expect(green.find('[data-fit-links] a').text()).toBe('Gutachten öffnen (PDF, Seite 2)')
-            expect(green.find('[data-fit-links] .fit__issue').text()).toBe('RIMIFY-Check drucken oder teilen')
+            expect(green.find('[data-check-links] a').text()).toBe('Gutachten öffnen (PDF, Seite 2)')
+            expect(green.find('[data-check-links] .rcb__issue').text()).toBe('RIMIFY-Check drucken oder teilen')
 
             await green.find('input[name="pdp-mode"][value="felgen"]').setValue()
 
@@ -958,7 +949,7 @@ describe('Produkt page', () => {
                 await chooseSet(page)
 
                 expect(page.find('.rcheck-panel').exists()).toBe(true)
-                expect(page.find('[data-fit-links]').exists()).toBe(false)
+                expect(page.find('[data-check-links]').exists()).toBe(false)
             }
         } finally {
             sharedVehicle.value = null
@@ -981,7 +972,7 @@ describe('Produkt page', () => {
 
             await chooseSet(page)
 
-            const list = page.find('[data-fit-links] details[data-document-files]')
+            const list = page.find('[data-check-links] details[data-document-files]')
             expect(list.find('summary').text()).toBe('Gutachten öffnen (3 PDFs)')
             expect(list.findAll('a').map((a) => a.attributes('target'))).toEqual(['_blank', '_blank', '_blank'])
             expect(list.findAll('a').map((a) => a.find('span').text())).toEqual(['Gutachten', 'Nachtrag 1', 'Anlage'])
@@ -1158,6 +1149,82 @@ describe('Produkt page', () => {
     })
 })
 
+describe('„Nur Felgen“: single sizes only, front and rear different as Kompletträder (D-529, Storefront 2.1 item 16)', () => {
+    const nineteen = config()
+    const rear = config({ id: 13, widthIn: 9.5, etMm: 40, sizeLabel: '9,5J × 19 · ET 40', versionLabel: 'Breite 9,5J · ET 40 · Lochkreis 5 × 112', fullLabel: '9,5J × 19 · ET 40 · LK 5 × 112 · 66,5 mm', onlyInSet: true, priceCents: 89_600, price: '896,00 €' })
+    const set = {
+        key: '11-13', frontId: 11, rearId: 13, finishId: 1, diameters: [19],
+        label: 'Vorne 2 × 8,5J × 19 ET 45 · Hinten 2 × 9,5J × 19 ET 40', axles: ['Vorne 2 × 8,5J × 19 ET 45', 'Hinten 2 × 9,5J × 19 ET 40'], bolt: '5 × 112',
+        frontFull: '8,5J × 19 · ET 45 · LK 5 × 112', rearFull: '9,5J × 19 · ET 40 · LK 5 × 112',
+        priceCents: 338_400, price: '3.384,00 €', priceNote: 'für 4 Felgen', inStock: true, enquiry: null, verdict: null,
+    }
+
+    afterEach(() => {
+        current.url = '/felgen/motec-mcr4'
+        sharedVehicle.value = null
+    })
+
+    it('offers no set in Nur Felgen, says once where they are, and shows them in Kompletträder', async () => {
+        const wrapper = mountPage({ configs: [nineteen, rear], wheelSets: [set] } as never)
+
+        expect(wrapper.find('[data-wheel-sets]').exists()).toBe(false)
+        expect(wrapper.find('[data-sets-hint]').text()).toBe('Vorne und hinten verschiedene Größen gibt es als Kompletträder.')
+
+        await wrapper.find('[data-sets-hint] button').trigger('click')
+        await nextTick()
+
+        expect(wrapper.find('[data-wheel-sets]').exists()).toBe(true)
+        expect(wrapper.find('[data-sets-hint]').exists()).toBe(false)
+        expect(replaced.at(-1)?.url).toContain('modus=komplettrad')
+    })
+
+    it('strikes the set\'s version for one axle through, named by it, and never offers it', async () => {
+        sharedVehicle.value = { id: 5, label: 'BMW 330CI' }
+        const wrapper = mountPage({ configs: [nineteen, rear], wheelSets: [set], hasVehicle: true } as never)
+
+        expect(wrapper.findAll('.pdp__versions:not(.pdp__versions--others) .pdp__version').map((v) => v.find('.pdp__version-spec').text())).toEqual(['Breite 8,5J · ET 45 · Lochkreis 5 × 112'])
+
+        await wrapper.find('.pdp__version-more').trigger('click')
+
+        expect(wrapper.find('.pdp__version--struck .pdp__version-why').text()).toBe('nur für die Hinterachse freigegeben')
+    })
+
+    it('says of a colour the car may have only front and rear different that it is one axle\'s, with no answer of its own and the way on', async () => {
+        sharedVehicle.value = { id: 5, label: 'BMW 330CI' }
+        const front = config({ id: 11, onlyInSet: true, verdict: { ...config().verdict!, tyreSizesFront: ['225/35 R19'], tyreSizesRear: [] } as never })
+        const wrapper = mountPage({ configs: [front, rear], wheelSets: [set], hasVehicle: true } as never)
+
+        expect(wrapper.find('[data-axle-only]').text()).toBe('Diese Ausführung ist für dein Fahrzeug nur für die Vorderachse freigegeben. Vorne und hinten verschieden gibt es diese Felge als Kompletträder.')
+        expect(wrapper.find('[data-rimify-check]').exists()).toBe(false)
+        expect(wrapper.find('.pdp__add').attributes('disabled')).toBeDefined()
+        expect(wrapper.find('[data-sets-hint]').exists()).toBe(false)
+
+        await wrapper.find('[data-axle-only] button').trigger('click')
+        await nextTick()
+
+        expect(wrapper.find('[data-axle-only]').exists()).toBe(false)
+        expect(wrapper.find('[data-set-chosen]').text()).toContain('Vorne: 8,5J × 19 · ET 45')
+        expect(wrapper.find('[data-rimify-check]').exists()).toBe(true)
+    })
+
+    it('opens an old link to a set on the first fitting single size, without an error', () => {
+        current.url = '/felgen/motec-mcr4?ausfuehrung=1&groesse=13&satz=11-13'
+        const wrapper = mountPage({ configs: [nineteen, rear], wheelSets: [set] } as never)
+
+        expect(wrapper.find('[data-set-chosen]').exists()).toBe(false)
+        expect(wrapper.find('.pdp__chosen').text()).toContain('8,5J × 19 · ET 45')
+        expect(wrapper.find('.pdp__add-error').exists()).toBe(false)
+    })
+
+    it('opens a link that names Kompletträder on that mode, with the set it names', () => {
+        current.url = '/felgen/motec-mcr4?ausfuehrung=1&groesse=11&satz=11-13&modus=komplettrad'
+        const wrapper = mountPage({ configs: [nineteen, rear], wheelSets: [set] } as never)
+
+        expect(wrapper.find('.pdp__mode .bmc-tile--on').text()).toContain('Kompletträder')
+        expect(wrapper.find('[data-set-chosen]').text()).toContain('Hinten: 9,5J × 19 · ET 40')
+    })
+})
+
 describe('A1: one dropdown of dimensions and combinations, behind the D6 switch (D-509)', () => {
     const nineteen = config()
     const eighteen = config({ id: 12, diameterIn: 18, widthIn: 8, etMm: 35, sizeLabel: '8J × 18 · ET 35', versionLabel: 'Breite 8J · ET 35 · Lochkreis 5 × 112', fullLabel: '8J × 18 · ET 35 · LK 5 × 112 · 66,5 mm', priceCents: 69_600, price: '696,00 €' })
@@ -1209,20 +1276,29 @@ describe('A1: one dropdown of dimensions and combinations, behind the D6 switch 
         expect(wrapper.find('.pdp__chosen').text()).toContain('8J × 18 · ET 35')
     })
 
-    it('shows a front/rear set as one choice with both axles and its price for four, and never one half of it alone', async () => {
+    it('lists single sizes only for Nur Felgen: the set\'s rear version struck and named by its axle, never a choice (D-529)', () => {
         const wrapper = mountPage({ configs: [nineteen, rear], wheelSets: [set] } as never)
         const listed = groups(wrapper)
 
-        expect(listed.map(([label]) => label)).toEqual(['19 Zoll', 'Vorne und hinten verschieden'])
-        expect(listed[1]?.[1]).toEqual([{ text: 'Vorne 2 × 8,5J × 19 ET 45 · Hinten 2 × 9,5J × 19 ET 40 · 3.384,00 € für 4 Felgen', disabled: false }])
-        // The rear version is sold only in the set: no option of its own.
-        expect(JSON.stringify(listed)).not.toContain('9,5J · ET 40 · Lochkreis 5 × 112 · 896,00 €')
+        // Storefront 2.1 item 16: front and rear different only as Kompletträder.
+        expect(listed.map(([label]) => label)).toEqual(['19 Zoll', 'Nicht für dein Fahrzeug'])
+        expect(listed[1]?.[1]).toEqual([{ text: '19 Zoll · Breite 9,5J · ET 40 · Lochkreis 5 × 112 – nur für die Hinterachse freigegeben', disabled: true }])
+        expect(JSON.stringify(listed)).not.toContain('für 4 Felgen')
+    })
+
+    it('chooses a front/rear set as one thing in Kompletträder', async () => {
+        const wrapper = mountPage({ configs: [nineteen, rear], wheelSets: [set] } as never)
+        const tile = wrapper.findAll('.pdp__mode label').find((b) => b.text().includes('Kompletträder'))
+        await tile?.find('input').setValue(true)
+        await nextTick()
 
         await select(wrapper).setValue('s:11-13')
         await nextTick()
 
         expect(wrapper.find('[data-set-chosen]').text()).toContain('Vorne: 8,5J × 19 · ET 45')
         expect(wrapper.find('[data-set-chosen]').text()).toContain('Hinten: 9,5J × 19 · ET 40')
+        // Nur Felgen has nothing to say a price for while a set is chosen: it sells no set.
+        expect(wrapper.find('.pdp__mode .bmc-tile').text()).not.toContain('€')
     })
 
     it('reads „Kombination“ for Kompletträder: four alike first, then the sets', async () => {

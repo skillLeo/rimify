@@ -124,73 +124,42 @@ export async function chooseById(page: Page, id: number): Promise<void> {
 }
 
 /**
- * The phone homepage's panel (#h2, VehiclePanel.vue): Marke → Modell through the native selects, then the
- * Fahrzeug select's options as the customer gets them.
+ * The homepage's vehicle selector — since the client's #15 (D-531) the /felgen-suchen component on the desktop hero and
+ * the phone panel alike: the cars of MAKE › MODEL that carry each name, found with the selector's own search, as the
+ * customer gets them. A car's row names its id (`data-vehicle`).
  */
-export async function panelOptions(page: Page): Promise<OptionInfo[]> {
-    const panel = page.locator('#h2');
+export async function homeOptions(page: Page, names: string[]): Promise<OptionInfo[]> {
+    const selector = page.locator('#h2 .vsel').first();
 
-    await panel.getByLabel('Marke', { exact: true }).selectOption(MAKE);
+    await expect(selector, 'the homepage vehicle selector is not on the page').toBeVisible();
 
-    const model = panel.getByLabel('Modell', { exact: true });
+    const search = selector.getByRole('searchbox');
+    const found: OptionInfo[] = [];
 
-    await expect(model).toBeEnabled();
-    await expect(model.locator(`option[value="${MODEL}"]`)).toHaveCount(1);
-    await model.selectOption(MODEL);
+    // Each name once: typing the same query again asks nothing, and no answer would come.
+    for (const name of [...new Set(names)]) {
+        const query = `${MODEL} ${name}`;
+        // The list shows the answer to the last search until the next one is in: read it only once this query's is (the gate of
+        // 17.12.2026 read the first car's rows three times over).
+        const answered = page.waitForResponse((response) => response.url().includes('/api/v1/vehicles/search') && new URL(response.url()).searchParams.get('q') === query);
 
-    const vehicle = panel.getByLabel('Variante', { exact: true });
+        await search.fill(query);
+        await answered;
+        await expect(selector.locator('.vsel__rows[aria-busy="true"]')).toHaveCount(0);
 
-    await expect(vehicle).toBeEnabled();
-    await expect.poll(() => vehicle.locator('option').count()).toBeGreaterThan(1);
+        const rows = selector.locator('.vsel__found .row-item[data-vehicle]');
 
-    return vehicle.locator('option').evaluateAll((options) =>
-        options.map((o) => ({
-            text: (o.textContent ?? '').trim(),
-            disabled: (o as HTMLOptionElement).disabled,
-            value: (o as HTMLOptionElement).value,
-        })),
-    );
-}
-
-/**
- * The desktop homepage's hero selector (HeroSelector.vue): Marke → Modell through the comboboxes, then the
- * Fahrzeug list opened, and its options as the customer gets them.
- */
-export async function heroOptions(page: Page): Promise<OptionInfo[]> {
-    const hero = page.locator('.hero__panel');
-
-    await expect(hero, 'the desktop hero selector is not on the page').toBeVisible();
-    await hero.getByLabel('Marke', { exact: true }).click();
-    await page.locator('[aria-label="Marken"]').getByRole('option', { name: new RegExp(`^${escape(MAKE)}\\b`) }).click();
-
-    const modelInput = hero.getByLabel('Modell', { exact: true });
-
-    await expect(modelInput).toBeEnabled();
-
-    const models = page.locator('[aria-label="Modelle"]');
-
-    // The model list opens by itself once it has loaded; a click opens it where it did not.
-    if (!(await models.isVisible())) {
-        await modelInput.click();
+        await expect(rows.first(), `the search finds no car „${MODEL} ${name}“`).toBeVisible();
+        found.push(
+            ...(await rows.evaluateAll((items) =>
+                items.map((b) => ({
+                    text: (b.textContent ?? '').replace(/\s+/g, ' ').trim(),
+                    disabled: (b as HTMLButtonElement).disabled,
+                    value: b.getAttribute('data-vehicle'),
+                })),
+            )),
+        );
     }
 
-    await models.getByRole('option', { name: new RegExp(`^${escape(MODEL)}\\b`) }).click();
-
-    const input = hero.getByLabel('Variante', { exact: true });
-
-    await expect(input).toBeEnabled();
-    await input.click();
-
-    // The third field and its list are „Variante“ since the copy review (EIGENE-FUNDE 128, D-220).
-    const list = page.locator('[aria-label="Varianten"]');
-
-    await expect(list.getByRole('option').first()).toBeVisible();
-
-    return list.getByRole('option').evaluateAll((options) =>
-        options.map((o) => ({
-            text: (o.textContent ?? '').replace(/\s+/g, ' ').trim(),
-            disabled: o.getAttribute('aria-disabled') === 'true' || o.hasAttribute('data-disabled'),
-            value: o.getAttribute('data-value'),
-        })),
-    );
+    return found;
 }

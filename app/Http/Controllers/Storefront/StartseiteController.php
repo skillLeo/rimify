@@ -85,6 +85,12 @@ class StartseiteController extends Controller
             'facts' => $this->photoFacts($photo),
         ];
 
+        // The selector's drill (#15, D-531): Marke and Modell in the address, as on /felgen-suchen.
+        $make = trim($request->string('marke')->toString());
+        $model = trim($request->string('modell')->toString());
+
+        // Every section below is a closure: a drill step of the hero's selector reloads `selector` alone and asks for
+        // nothing else (Inertia evaluates a closure only for the props a visit asks for); a whole visit reads them all.
         return Inertia::render(DevicePage::resolve('Startseite', $request), [
             'hero' => [
                 'title' => (string) ($blocks['hero']['headline'] ?? 'Felgen, die an dein Auto dürfen.'),
@@ -95,39 +101,46 @@ class StartseiteController extends Controller
                 'photo' => $shown,
             ],
             // The counts the story (H4) shows: Gutachten, cars, wheels.
-            'stats' => $this->stats->counts(),
+            'stats' => fn (): array => $this->stats->counts(),
             // The numbers section (H8, PROTECTED.md P4) explains the photograph's own wheel with the photograph's own values — the
             // same fixed assets the hero stands on, never a catalogue row: no product changed or archived can take it away (the
             // operator's decision of 09.11.2026, D-444).
             'photoWheel' => $shown,
-            'selector' => ['makes' => $this->tree->makes()],
+            // The same tree /felgen-suchen draws, for the same component (the client's #15, D-531).
+            'selector' => fn (): array => [
+                'makes' => $this->tree->makes(),
+                'models' => $make === '' ? [] : $this->tree->models($make),
+                'variants' => ($make === '' || $model === '') ? [] : $this->tree->variants($make, $model),
+                'selectedMake' => $make === '' ? null : $make,
+                'selectedModel' => $model === '' || $make === '' ? null : $model,
+            ],
             // F1 for the chosen vehicle, in the first paint rather than one round trip later.
-            'fitmentCount' => $vehicle === null ? null : $this->count->forVehicle($vehicle),
+            'fitmentCount' => fn (): ?array => $vehicle === null ? null : $this->count->forVehicle($vehicle),
             'promises' => $this->promises($blocks),
-            'popular' => $this->popular($vehicleId),
+            'popular' => fn (): ?array => $this->popular($vehicleId),
             // No wheel on sale at all — a test environment reset to an empty shop: the selector says so.
-            'shopEmpty' => ! WheelModel::query()->onSale()->exists(),
-            'recentlyViewed' => $this->cards->catalogue(
+            'shopEmpty' => fn (): bool => ! WheelModel::query()->onSale()->exists(),
+            'recentlyViewed' => fn (): array => $this->cards->catalogue(
                 limit: 12,
                 options: ['modelIds' => $this->recentlyViewed->ids($request->session())],
             ),
-            'sizes' => $this->sizes($vehicleId),
-            'brands' => $this->brands(),
+            'sizes' => fn (): array => $this->sizes($vehicleId),
+            'brands' => fn (): array => $this->brands(),
             // The dark band turns its illustration again, as before #9 (PROTECTED.md P6): the client's reply of 29.10.2026,
             // „Just return the old picture. We currently don't have any good pictures.“ (D-346).
-            'komplettrad' => ['tyre' => $this->featuredTyre(), 'wheel' => null],
+            'komplettrad' => fn (): array => ['tyre' => $this->featuredTyre(), 'wheel' => null],
             // The same service /felgenrechner reads: the teaser and the full tool start on one size.
-            'calculator' => ['prefill' => $vehicleId === null ? null : $this->calculatorPrefill->forVehicle($vehicleId)],
+            'calculator' => fn (): array => ['prefill' => $vehicleId === null ? null : $this->calculatorPrefill->forVehicle($vehicleId)],
             'partners' => [
                 'enabled' => config('rimify.features.partners') === true,
                 'demo' => app()->environment(['local', 'staging', 'testing']),
             ],
-            'guides' => $this->guides(),
-            'faq' => $this->faqPreview(),
+            'guides' => fn (): array => $this->guides(),
+            'faq' => fn (): array => $this->faqPreview(),
             // Seeded demonstration rows are on the page: it says so (OVERHAUL.md §2), and the
             // flag leaves with the rows before launch.
             // Only a demo row on show counts — and none can be (the review release §2).
-            'demo' => WheelModel::query()->where('is_demo', true)->where('status', CatalogueStatus::Published->value)->exists(),
+            'demo' => fn (): bool => WheelModel::query()->where('is_demo', true)->where('status', CatalogueStatus::Published->value)->exists(),
         ]);
     }
 

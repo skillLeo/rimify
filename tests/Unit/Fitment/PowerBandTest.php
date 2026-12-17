@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Domain\Fitment\Data\PapersFigures;
 use App\Domain\Fitment\Data\TyreSize;
 use App\Domain\Fitment\Data\VehicleRecord;
 use App\Domain\Fitment\Derivation\SpeedSymbolDeriver;
@@ -79,15 +78,6 @@ it('never answers PERMITTED while the power is unknown, and names each band with
         ->and($verdict->status)->not->toBe(VerdictStatus::Permitted)
         ->and($sentences)->toContain('215/35 R19 ist laut Gutachten nur für Fahrzeuge mit 85–125'."\u{00A0}".'kW zugelassen. Vergleiche das mit der Leistung in Feld P.2 deiner Zulassungsbescheinigung (im alten Fahrzeugschein Ziffer 7).')
         ->and($sentences)->toContain('225/35 R19 und 235/35 R19 sind laut Gutachten nur für Fahrzeuge mit 85–195'."\u{00A0}".'kW zugelassen. Vergleiche das mit der Leistung in Feld P.2 deiner Zulassungsbescheinigung (im alten Fahrzeugschein Ziffer 7).');
-});
-
-it('reads the band against P.2 from the customer’s papers where the vehicle data has no power, and never over it', function (): void {
-    $typed = PapersFigures::tryFrom(900, 1000, 200, 150);
-
-    expect($typed)->not->toBeNull()
-        ->and(sizeLabels(banded($typed?->applyTo(bmw1er187(null)) ?? bmw1er187(null))))->toBe(['225/35/19', '235/35/19'])
-        // The data knows 110 kW: a P.2 of 150 is the wrong variant chosen, not a figure to answer with.
-        ->and(sizeLabels(banded($typed?->applyTo(bmw1er187(110)) ?? bmw1er187(110))))->toBe(['215/35/19', '225/35/19', '235/35/19']);
 });
 
 it('keeps the band in the frozen verdict', function (): void {

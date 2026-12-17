@@ -59,76 +59,37 @@ test('the 500 page: what a failure shows, inside the shop\'s frame, with three w
     await evidencePage(page, 0, info, `sweep-500-eigenstaendig-${phone(info) ? 'webkit' : 'chromium'}`)
 })
 
-test('the Fahrzeugschein photograph: read on the device — the key numbers in the hero, 8.1, 8.2 and T on the product page', { tag: '@sweep' }, async ({ page }, info) => {
+test('the Fahrzeugschein photograph: read on the device — the key numbers in the hero', { tag: '@sweep' }, async ({ page }, info) => {
     test.setTimeout(240_000)
 
-    // 1 · The homepage's scan — the desktop hero's third tab, the phone panel's camera button. Closed where the key
-    // numbers are (no vehicle data opens them yet): then it says so, and the reading is shown on the product page below,
-    // where the same engine reads the same photograph.
+    // The homepage's scan: the third tab of the /felgen-suchen selector the hero and the phone panel carry since the
+    // client's #15 (D-531). Closed where the key numbers are (no vehicle data opens them yet): then it says so. The
+    // product page's photograph of 8.1, 8.2 and T is gone with the papers form (D-524).
     await open(page, '/')
     const keys = await photograph(page, ['Zulassungsbescheinigung Teil I', '2.1   0005', '2.2   582AAB12345'])
+    const hero = page.locator('#h2 .vsel').first()
 
-    if (phone(info)) {
-        const panel = page.locator('.vpanel').first()
+    await hero.getByRole('tab', { name: 'Fahrzeugschein scannen' }).click()
+    const scan = hero.getByLabel('Foto der Zulassungsbescheinigung Teil I')
 
-        if ((await panel.getByRole('button', { name: 'Fahrzeugschein scannen' }).count()) > 0) {
-            await panel.locator('input[type="file"]').setInputFiles(keys)
-            // The photo just taken is read in its sheet and shown for checking; „Übernehmen“ puts it into the panel (HQ-11).
-            const sheet = page.getByRole('dialog', { name: 'Fahrzeugschein' })
-            await sheet.getByRole('button', { name: 'Übernehmen' }).click({ timeout: 90_000 })
-            await expect(panel.getByLabel('HSN (Feld 2.1)')).toHaveValue('0005')
-            await expect(panel.getByLabel('TSN (Feld 2.2)')).toHaveValue('582')
-            info.annotations.push({ type: 'hero', description: 'HSN 0005 und TSN 582 aus dem Foto gelesen; nicht übernommen (keine Suche, nichts gespeichert).' })
-            await evidenceAround(page, [panel], 0, info, 16, 'sweep-foto-hero-webkit')
+    if ((await scan.count()) > 0) {
+        await scan.setInputFiles(keys)
+        await expect(hero.getByText('Stimmt das?')).toBeVisible({ timeout: 90_000 })
+        // By role: the HSN/TSN tab keeps its own two fields, out of sight while the scan tab is chosen.
+        await expect(hero.getByRole('textbox', { name: 'HSN (Feld 2.1)' })).toHaveValue('0005')
+        await expect(hero.getByRole('textbox', { name: 'TSN (Feld 2.2)' })).toHaveValue('582')
+        info.annotations.push({ type: 'hero', description: 'HSN 0005 und TSN 582 aus dem Foto gelesen; nicht übernommen (keine Suche, nichts gespeichert).' })
+
+        if (phone(info)) {
+            await evidenceAround(page, [hero], 0, info, 16, 'sweep-foto-hero-webkit')
         } else {
-            // The camera waits with the key numbers; the HSN/TSN tab says why.
-            await panel.getByRole('tab', { name: 'HSN/TSN' }).click()
-            await expect(panel.locator('.vpanel__closed')).toBeVisible()
-            info.annotations.push({ type: 'hero', description: `Scan geschlossen: „${(await panel.locator('.vpanel__closed p').textContent())?.trim()}“` })
+            await evidencePage(page, 0, info, 'sweep-foto-hero-chromium')
         }
     } else {
-        const hero = page.getByRole('region', { name: 'Felgen, die an dein Auto dürfen.' })
-        await hero.getByRole('tab', { name: 'Fahrzeugschein scannen' }).click()
-        const scan = hero.getByLabel('Foto der Zulassungsbescheinigung Teil I')
-
-        if ((await scan.count()) > 0) {
-            await scan.setInputFiles(keys)
-            await expect(hero.getByText('Stimmt das?')).toBeVisible({ timeout: 90_000 })
-            // By role: the HSN/TSN tab keeps its own two fields, out of sight and out of the accessibility tree while the
-            // scan tab is chosen — a label alone finds both (Human QA 28.10.2026).
-            await expect(hero.getByRole('textbox', { name: 'HSN (Feld 2.1)' })).toHaveValue('0005')
-            await expect(hero.getByRole('textbox', { name: 'TSN (Feld 2.2)' })).toHaveValue('582')
-            info.annotations.push({ type: 'hero', description: 'HSN 0005 und TSN 582 aus dem Foto gelesen; nicht übernommen (keine Suche, nichts gespeichert).' })
-            await evidencePage(page, 0, info, 'sweep-foto-hero-chromium')
-        } else {
-            // The scan tab's own notice; the HSN/TSN tab carries one of its own, hidden while its tab is not chosen.
-            const closed = hero.locator('.sel__closed:visible')
-            await expect(closed).toBeVisible()
-            info.annotations.push({ type: 'hero', description: `Scan geschlossen: „${(await closed.locator('p').first().textContent())?.trim()}“` })
-        }
+        const closed = hero.locator('.vsel__closed:visible')
+        await expect(closed).toBeVisible()
+        info.annotations.push({ type: 'hero', description: `Scan geschlossen: „${(await closed.textContent())?.trim()}“` })
     }
-
-    // 2 · The product page's papers: 8.1, 8.2 and T from the same kind of photograph, into the fields — kept only on
-    // „Werte übernehmen“, which is not pressed.
-    await withCar(page, 'x3', PRODUCT)
-    await onSize(page, 19, 'Schwarz matt')
-    await page.locator('#pp-open, #pp-change').first().click()
-
-    // The photo fills only the fields the form asks; for a car whose 8.1, 8.2 and T are all on record it asks none, and
-    // there is no photo to take (PapersForm). Not measured then — said so, never waited out (Human QA 28.10.2026).
-    if ((await page.locator('#pp-photo').count()) === 0) {
-        info.annotations.push({ type: 'nicht gemessen', description: 'Produktseite: Für dieses Fahrzeug sind 8.1, 8.2 und T hinterlegt – das Formular fragt kein Feld, ein Foto füllt keins.' })
-
-        return
-    }
-
-    await page.locator('#pp-photo').setInputFiles(await photograph(page, ['Zulassungsbescheinigung Teil I', '8.1   1120', '8.2   1180', 'T   250']))
-    await expect(page.locator('.pp__help[role="status"]')).toHaveText('Aus dem Foto gelesen. Prüf die Werte, bevor du sie übernimmst.', { timeout: 90_000 })
-    await expect(page.locator('#pp-axle_front_kg')).toHaveValue('1120')
-    await expect(page.locator('#pp-axle_rear_kg')).toHaveValue('1180')
-    await expect(page.locator('#pp-top_speed_kmh')).toHaveValue('250')
-
-    await evidenceAround(page, [page.locator('.pp').first()], 0, info, 16, `sweep-foto-${phone(info) ? 'webkit' : 'chromium'}`)
 })
 
 test('the Gutachten PDF opens at its page: the link names the page, the file is a PDF that has it', { tag: '@sweep' }, async ({ page, request }, info) => {
@@ -140,7 +101,7 @@ test('the Gutachten PDF opens at its page: the link names the page, the file is 
     const props = await pageProps<{ configs: { id: number; verdict: { document?: { pdf?: { page?: number | null } } } | null }[] }>(page)
     const shown = props.configs.find((c) => c.id === Number(new URL(page.url()).searchParams.get('groesse')))
     const expected = shown?.verdict?.document?.pdf?.page ?? null
-    let link = (await page.locator('.fit__pdf a').first().getAttribute('href')) ?? ''
+    let link = (await page.locator('[data-rimify-check] .rcb__actions a[target="_blank"]').first().getAttribute('href')) ?? ''
 
     expect(link, 'no „Gutachten öffnen“ on the product page').not.toBe('')
 

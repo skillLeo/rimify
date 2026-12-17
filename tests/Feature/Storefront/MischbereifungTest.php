@@ -18,6 +18,7 @@ use App\Models\WheelModel;
 use App\Services\Commerce\KomplettradSettings;
 use App\Services\Storefront\Basket;
 use App\Support\CatalogueVersion;
+use App\Support\Money;
 use Database\Seeders\CommerceSeeder;
 use Database\Seeders\KomplettradOptionsSeeder;
 use Illuminate\Support\Facades\DB;
@@ -117,6 +118,15 @@ it('offers the listed pair on the product page, sells it as two axle lines and f
     expect($prices->pluck('colourId')->sort()->values()->all())->toBe(BalanceWeightColour::query()->active()->orderBy('id')->pluck('id')->all())
         ->and($prices->firstWhere('colourId', $colour?->id)['forFour'])->toBe($mixed['pairs'][0]['sets'][0]['forFour']);
 
+    // Each axle's two tyres on their own, added up on the server for the Komplettrad's lines (the client's lists: Storefront 2.1
+    // item 6, D-527) — to the cent, and the two together the set's tyres.
+    $one = $mixed['pairs'][0]['sets'][0];
+    $euro = static fn (int $cents): string => Money::fromMinor($cents, 'EUR')->format();
+
+    expect($one['frontTyreSet'])->toBe($euro(2 * (int) $frontTyre->price_cents))
+        ->and($one['rearTyreSet'])->toBe($euro(36_000))
+        ->and($one['tyreSetCents'])->toBe(2 * (int) $frontTyre->price_cents + 36_000);
+
     // The basket: two of each, as one entry rendered as the front axle's line and the rear's.
     $this->withCookies($fx->cookies())->from('/felgen')->post('/warenkorb', [
         'kind' => 'WHEEL', 'wheelConfigId' => $fx->config->id, 'tyreVariantId' => $frontTyre->id,
@@ -156,6 +166,16 @@ it('offers the listed pair on the product page, sells it as two axle lines and f
         // Each tyre in the frozen words as the workshop fits it — brand, profile, size — whatever its EU label (D-303).
         ->and($lines[0]->label)->toEndWith(' mit '.$frontTyre->brand->name.' Sport Contact '.$frontTyre->label())
         ->and($lines[1]->label)->toEndWith(' mit '.$rearTyre->brand->name.' Sport Contact '.$rearTyre->label());
+
+    // Each axle's price on its own line, to the cent (D-527): its two tyres at its tyre's price, and every line adds up.
+    $tyreRow = static fn (OrderLine $line): array => collect($line->components)->firstWhere('key', 'tyre');
+
+    expect($tyreRow($lines[0]))->toMatchArray(['quantity' => 2, 'unitPriceCents' => (int) $frontTyre->price_cents, 'lineTotalCents' => 2 * (int) $frontTyre->price_cents])
+        ->and($tyreRow($lines[1]))->toMatchArray(['quantity' => 2, 'unitPriceCents' => 18_000, 'lineTotalCents' => 36_000]);
+
+    foreach ($lines as $line) {
+        expect($line->line_total_cents)->toBe($line->quantity * $line->unit_price_cents);
+    }
 
     $frozen = OrderLineFitment::query()->whereIn('order_line_id', $lines->pluck('id'))->orderBy('order_line_id')->get()
         ->map(static fn (OrderLineFitment $f): array => $f->verdict['mixedTyres'] ?? []);

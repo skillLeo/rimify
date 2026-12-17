@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Fitment\Verdict;
 
-use App\Support\Switches;
-
 /**
- * A4 of the operator's brief of 22.11.2026, behind `rimify.features.scoped_auflagen` (off): a Komplettrad's answer scoped to
- * the sizes chosen — an Auflage the paper prints beside another size of the row is not said for this set. The reverse of
- * D-501's floor (SetAnswerFloor), and less strict than it; the client decides whether it is right (the operator's answer of
- * 21.11.2026, item 1: „Don't scope it by size until he says yes“). D-506.
+ * A Komplettrad's answer for the set chosen (D-523, replacing D-501's floor — the client's decision of 09.12.2026: Admin 2.1
+ * item 1, Storefront 2.1 item 5): the car's general codes („Allgemeine Codes dieses Fahrzeugs“) on every set, a code entered
+ * on a tyre combination with that combination only, a size's own with the axle it stands on. Built behind a switch as A4 of
+ * the brief of 22.11.2026 (D-506); since D-523 the shop's only answer.
  *
  * Only the wheel half moves, and only as the resolver makes it (FitmentResolver: the Eintragung, or an Auflage that is no tyre
  * limit): with the set's own Auflagen and the set's own Eintragung. The tyre half stays as resolved, the weaker of the two
@@ -18,10 +16,10 @@ use App\Support\Switches;
  */
 final class ScopedAnswer
 {
-    /** The answer for this set, where the switch is on; the verdict itself everywhere else. */
+    /** The answer for this set; with no size chosen, or anything but a live CONDITIONAL Komplettrad, the verdict itself. */
     public static function of(FitmentVerdict $verdict, ?string $sizeKey, ?string $partnerKey = null): FitmentVerdict
     {
-        if (! Switches::scopedAuflagen() || $sizeKey === null || $verdict->status !== VerdictStatus::Conditional
+        if ($sizeKey === null || $verdict->status !== VerdictStatus::Conditional
             || $verdict->rimAlone || $verdict->restored || $verdict->reason !== null || $verdict->tyre === null) {
             return $verdict;
         }

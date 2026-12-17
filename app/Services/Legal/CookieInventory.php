@@ -46,8 +46,8 @@ final class CookieInventory
         ],
         [
             'name' => 'rmf_papiere', 'kind' => self::COOKIE, 'lifetime' => '1 Jahr', 'necessary' => false,
-            'purpose' => 'Achslasten (8.1, 8.2), Höchstgeschwindigkeit (T), wo gefragt die Leistung (P.2) und die Reifen (15.1, 15.2), die der Besucher aus seiner Zulassungsbescheinigung eingetragen hat, für bis zu fünf Fahrzeuge; getrennt davon Karosserieform und Antrieb, wo der Shop danach fragt, ebenfalls für bis zu fünf.',
-            'why' => 'Während des Besuchs braucht die Antwort die eingetragenen Werte; ein Jahr lang und für fünf Fahrzeuge ist mehr, als die Antwort braucht.',
+            'purpose' => 'Karosserieform und Antrieb, wo der Shop danach fragt, für bis zu fünf Fahrzeuge. Werte aus der Zulassungsbescheinigung fragt er seit dem 17.12.2026 nicht mehr ab (D-524); in einem vorher gesetzten Cookie liest er sie nicht mehr.',
+            'why' => 'Während des Besuchs braucht die Antwort diese Angaben; ein Jahr lang und für fünf Fahrzeuge ist mehr, als die Antwort braucht.',
         ],
         [
             'name' => 'rmf_consent', 'kind' => self::COOKIE, 'lifetime' => '12 Monate', 'necessary' => true,

@@ -234,6 +234,64 @@ describe('filters and the order', () => {
     })
 })
 
+// The client's lists, Storefront 2.1 item 6 (D-527): two tyres or two rims that differ front and rear are each axle's two on a line
+// of their own, at the server's figures — the page never multiplies. Four alike stay one line.
+describe('each axle on its own', () => {
+    const mounting = { each: '25,00 €', total: '100,00 €' }
+    const twoLines = set({
+        brandName: 'Laufwerk', name: 'sommer 2', rearBrandName: 'Laufwerk', rearName: 'Sommer S5',
+        frontLabel: '225/35 R18 90W', rearLabel: '255/35 R18 94Y',
+        frontTyrePrice: '123,00 €', rearTyrePrice: '149,00 €', frontTyreSet: '246,00 €', rearTyreSet: '298,00 €', tyreSet: '544,00 €', tyreSetCents: 54_400,
+    })
+    const cardOf = (one: MischbereifungSetProp, over: Partial<ProduktConfig> = {}) =>
+        offerOf(config({ ...over, komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([one])], perAxle: 2 } }), {}).pairs[0]!.cards[0]!
+
+    it('says the tyres of each axle on a line of their own, with the tyre, its size, its price and the two’s', () => {
+        const sum = flowSum(config(), cardOf(twoLines), mounting, null, null, null)
+
+        expect(sum.lines.map((l) => [l.label, l.detail, l.price]).slice(0, 4)).toEqual([
+            ['4 Felgen', '8,5J × 19 · ET 45 · 5 × 112 · 66,5 mm', '3.200,00 €'],
+            ['2 Reifen vorne', 'Laufwerk sommer 2 · 225/35 R18 90W · 2 × 123,00 €', '246,00 €'],
+            ['2 Reifen hinten', 'Laufwerk Sommer S5 · 255/35 R18 94Y · 2 × 149,00 €', '298,00 €'],
+            ['Montage und Auswuchten', '4 Räder, je 25,00 €', '100,00 €'],
+        ])
+        // The sum stays the set's own figure: the lines only say it per axle.
+        expect(sum.totalCents).toBe(twoLines.forFourCents)
+    })
+
+    it('splits two sizes of one tyre as well, and keeps one line where one tyre stands on all four wheels', () => {
+        const sizes = flowSum(config(), cardOf(set({ frontTyreSet: '280,00 €', rearTyreSet: '320,00 €' })), mounting, null, null, null)
+
+        expect(sizes.lines.filter((l) => l.label.includes('Reifen')).map((l) => [l.label, l.price])).toEqual([['2 Reifen vorne', '280,00 €'], ['2 Reifen hinten', '320,00 €']])
+
+        const same = set({ rearTyreId: 7, rearLabel: '225/35 R19 88Y', rearTyrePrice: '140,00 €', frontTyreSet: '280,00 €', rearTyreSet: '280,00 €', tyreSet: '560,00 €' })
+        const alike = flowSum(config(), offerOf(config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: [pairOf([same], { sameSize: true })], perAxle: 2 } }), {}).pairs[0]!.cards[0]!, mounting, null, null, null)
+
+        expect(alike.lines.filter((l) => l.label.includes('Reifen')).map((l) => [l.label, l.price])).toEqual([['4 Reifen Bridgestone Potenza', '560,00 €']])
+    })
+
+    it('says the rims of each axle on a line of their own where the set has two versions', () => {
+        const rims = [
+            { axle: 'vorne' as const, size: '8,5J × 18 ET 35', each: '229,00 €', total: '458,00 €' },
+            { axle: 'hinten' as const, size: '9,5J × 18 ET 40', each: '269,00 €', total: '538,00 €' },
+        ]
+        const sum = flowSum(config({ rearId: 12, setRims: rims }), cardOf(twoLines), mounting, null, null, null)
+
+        expect(sum.lines.map((l) => [l.label, l.detail, l.price]).slice(0, 2)).toEqual([
+            ['2 Felgen vorne', '8,5J × 18 ET 35 · 2 × 229,00 €', '458,00 €'],
+            ['2 Felgen hinten', '9,5J × 18 ET 40 · 2 × 269,00 €', '538,00 €'],
+        ])
+        // One version on all four: one line, as before.
+        expect(flowSum(config(), cardOf(twoLines), mounting, null, null, null).lines[0]!.label).toBe('4 Felgen')
+    })
+
+    it('keeps four alike as one line', () => {
+        const priced = card({ brands: ['Bridgestone'], name: 'Potenza', set: '600,00 €', sides: [{ axle: null, line: null, size: '245/45 R19 100Y', facts: '', eu: null }] })
+
+        expect(flowSum(config(), priced, mounting, null, null, null).lines.slice(0, 2).map((l) => l.label)).toEqual(['4 Felgen', '4 Reifen Bridgestone Potenza'])
+    })
+})
+
 describe('the extras', () => {
     const tpms = { applicable: true, quantity: 4, available: true, makeLabel: 'BMW', unitPriceCents: 4_900, unitPrice: '49,00 €', line: '4 × 49,00 €', choice: 'ja', totalCents: 0, total: '0,00 €', yesTotal: '196,00 €', yesTotalCents: 19_600, notice: null } as KomplettradOptionsProp['tpms']
 

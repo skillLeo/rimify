@@ -162,37 +162,31 @@ test('the listing loads its first screen at once and everything after it lazily 
     expect(far.filter((loading) => loading !== 'lazy')).toEqual([]);
 });
 
-test('a tile fetches its second photograph when a mouse comes over it, not with the page — and never for a finger @bild-regel', async ({ page }, testInfo) => {
+test('a tile fetches its second photograph once the page is idle and the tile in view, at low priority — never for a finger @bild-regel', async ({ page }, testInfo) => {
     await page.goto('/felgen');
     await read(page);
-    // A tile listens for the mouse once the page is hydrated — on a remote shop that is after the load event (14.10.).
+    // A tile listens once the page is hydrated — on a remote shop that is after the load event (14.10.).
     await waitForApp(page);
-
-    // The tiles of wheels photographed from two angles carry both in their data; none is in the document yet.
-    await expect(page.locator('.tile__media--alt')).toHaveCount(0);
 
     if (testInfo.project.name !== 'desktop-1440') {
         // A finger does not hover: touched and scrolled, the page still holds no second photograph.
         await page.locator('.tile').first().dispatchEvent('pointerenter', { pointerType: 'touch' });
         await page.mouse.wheel(0, 600);
+        await page.waitForTimeout(500);
         await expect(page.locator('.tile__media--alt')).toHaveCount(0);
 
         return;
     }
 
-    const tiles = page.locator('.tile');
-    const count = await tiles.count();
-    let appeared = false;
+    // D-530 (the client's Storefront 2.1 item 14): with no mouse over it yet, a tile in view that has a second angle fetches it
+    // once the page is idle — low, behind everything on the first screen — so the first hover finds it decoded.
+    const alt = page.locator('.tile__media--alt img').first();
+    await expect(alt, 'no wheel on the first screen of the e2e shop has a second photograph: nothing was tested').toBeAttached({ timeout: 10_000 });
+    await expect(alt).toHaveAttribute('fetchpriority', 'low');
+    await expect(alt).toHaveAttribute('loading', 'eager');
 
-    for (let i = 0; i < Math.min(count, 8) && !appeared; i++) {
-        await tiles.nth(i).hover();
-        // Given the moment Vue takes to draw it; a tile without a second angle stays without.
-        appeared = await tiles.nth(i).locator('.tile__media--alt img').waitFor({ timeout: 1_500 }).then(() => true, () => false);
-
-        if (appeared) {
-            await expect(tiles.nth(i).locator('.tile__media--alt img')).toHaveAttribute('loading', 'eager');
-        }
-    }
-
-    expect(appeared, 'no wheel on the first screen of the e2e shop has a second photograph: nothing was tested').toBe(true);
+    // Finding 110 still holds for the rest: a tile two screens down asks for nothing before the visitor comes near.
+    const far = await page.locator('.tile').evaluateAll((tiles) =>
+        tiles.filter((tile) => tile.getBoundingClientRect().top >= window.innerHeight * 2 && tile.querySelector('.tile__media--alt') !== null).length);
+    expect(far).toBe(0);
 });

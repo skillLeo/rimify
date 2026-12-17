@@ -234,22 +234,24 @@ test('Nur Felgen or Komplettrad: switching keeps the rest, the tyres are chosen 
     // ABE 55255 asks the X3 for the Abnahme with one of its sizes and not the others: the answer changes with the tyre.
     expect(entries.size, 'every tyre gave the same answer about the papers').toBe(2)
 
-    // Above the basket, the answer for the size chosen: named, with what it asks. The picture: the tyre that needs the Abnahme.
+    // Before „Weiter“, the RIMIFY-Check for the size chosen: named, with what it asks (D-488). The last step repeats none of it
+    // (D-526, the client's lists: Storefront 2.1 items 6, 7, 9, 11). The picture: the tyre that needs the Abnahme.
     const strict = tyres.find((t) => t.answer?.entry === true)
     const free = tyres.find((t) => t.answer?.entry !== true)
 
-    await throughExtras(page, page.locator(`[data-tyre-card="t${free?.id}"]`))
-    await expect(page.locator('.kf-step .fit__overview-h')).toContainText(`mit ${free?.answer?.chosen}`)
+    await page.locator(`[data-tyre-card="t${free?.id}"] .tc__pick`).click()
+    await expect(page.locator('[data-chosen-check] .cc__sizes')).toContainText(free?.answer?.chosen ?? '-')
     // D-486: no „Keine Eintragung“ of ours — where no code asks one, the line is simply not there.
-    await expect(page.locator('.kf-step .fit__entry--verdict')).toHaveCount(0)
+    await expect(page.locator('[data-chosen-check] .cc__entry')).toHaveCount(0)
     await expect(page.locator('.kf-step')).not.toContainText(/Keine (Eintragung|Abnahme)/)
 
-    await page.goBack()
-    await page.goBack()
-    await throughExtras(page, page.locator(`[data-tyre-card="t${strict?.id}"]`))
-    await expect(page.locator('.kf-step .fit__overview-h')).toContainText(`mit ${strict?.answer?.chosen}`)
-    await expect(page.locator('.kf-step .fit__entry--verdict')).toHaveText(/(Eintragung|Abnahme).* erforderlich/)
+    await page.locator(`[data-tyre-card="t${strict?.id}"] .tc__pick`).click()
+    await expect(page.locator('[data-chosen-check] .cc__sizes')).toContainText(strict?.answer?.chosen ?? '-')
+    await expect(page.locator('[data-chosen-check] .cc__entry')).toHaveText(/(Eintragung|Abnahme).* erforderlich/)
     await shot(page.locator('.kf-step'), 18, info)
+
+    await throughExtras(page, page.locator(`[data-tyre-card="t${strict?.id}"]`))
+    await expect(page.locator('.kf-step')).not.toContainText(/Auflage|Gutachten|Eintragung|Abnahme/)
 
     // The top speed decides nothing any more (D-481): until then the E46 at 18 Zoll with papers that say 310 km/h — above the
     // table of tyre load at speed (D-459, D-468) — had no answer and nothing to buy. Now it gets the answer it gets at 226 km/h.
@@ -291,18 +293,11 @@ test('Komplettrad: Wuchtgewichte and RDKS sensors as lines of their own with the
     await expect(summary).toContainText(/196,00\s€/)
     await expect(summary).toContainText('MwSt')
 
-    // The Gutachten's paragraphs are folded behind one line (D-197): the verdict and the papers' line stay in sight, the
-    // wording opens in place, and „Zur Kasse“ stays within reach — printed whole, this basket was 9.900 px on a phone.
-    const auflagen = line.locator('details[data-auflagen]')
-    await expect(auflagen.locator('summary')).toHaveText(/^\s*\d+ Auflagen und Hinweise aus dem Gutachten anzeigen\s*$/)
-    expect(await auflagen.getAttribute('open')).toBeNull()
-    // The verdict stays in sight; the papers' line only where a code asks for the Eintragung — never a „Keine …“ (D-486).
-    await expect(line.locator('.tag').first()).toBeVisible()
-    await expect(line).not.toContainText(/Keine (Eintragung|Abnahme)/)
+    // Nothing of the Gutachten is repeated in the basket (D-526, the client's lists: Storefront 2.1 items 7, 9, 11): no label, no
+    // Auflage, no Eintragung — the tyre step said them before the add, the order's confirmation keeps them.
+    await expect(line.locator('details[data-auflagen]')).toHaveCount(0)
+    await expect(line).not.toContainText(/Auflage|Gutachten|Eintragung|Freigegeben/)
     expect((await box(page.locator('.cart'))).height, 'the basket runs far past the window').toBeLessThan((page.viewportSize()?.height ?? 0) * 3)
-    await auflagen.locator('summary').click()
-    await expect(auflagen.locator('li').first()).toBeVisible()
-    await auflagen.locator('summary').click()
 
     await shot(page.locator('.cart'), 15, info)
 
@@ -357,8 +352,8 @@ test('„Eintragung“ once, in the verdict — and the Gutachten\'s own wording
     await withCar(page, 'e46', PRODUCT)
     await onSize(page, 19, 'Schwarz matt')
 
-    // The papers' sentence once, in the verdict, under its headline — whatever it says, nowhere else on the page.
-    const papers = page.locator('.pdp__fit .fit__entry--verdict')
+    // The papers' sentence once, in the RIMIFY-Check under the purchase (D-528) — whatever it says, nowhere else on the page.
+    const papers = page.locator('[data-rimify-check] .rcb__entry')
     await expect(papers).toBeVisible()
     const sentence = (await papers.textContent())?.trim() ?? ''
     const visible = await page.locator('main').innerText()
@@ -375,7 +370,8 @@ test('„Eintragung“ once, in the verdict — and the Gutachten\'s own wording
     await expect(original.locator('li')).toHaveCount((await onScreen(page)).verdict?.detail?.original?.length ?? -1)
     await expect(original).toContainText('(Seite')
 
-    await shot(page.locator('.pdp__fit'), 21, info)
+    // The RIMIFY-Check under the purchase holds the papers' sentence, the section below the wording (D-528).
+    await shot(page.locator('#auflagen'), 21, info)
 })
 
 test('the wording as printed keeps each tyre size\'s sentences under that size: fine-link chains and no chains never in one list', { tag: '@kunde-21' }, async ({ page }) => {

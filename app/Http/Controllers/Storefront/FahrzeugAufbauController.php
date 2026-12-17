@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Cookie as CookieValue;
 
 /**
  * The body style and drive the owner gives for a car whose data has none (the operator's last prompt §1.1),
- * kept per car in the same cookie as 8.1, 8.2 and T (`rmf_papiere`, the same flags). An answer the owner gives
+ * kept per car in the `rmf_papiere` cookie — since D-524 the only thing it holds. An answer the owner gives
  * where only one of the two is asked keeps the other they gave before.
  */
 class FahrzeugAufbauController extends Controller

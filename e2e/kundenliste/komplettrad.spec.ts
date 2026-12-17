@@ -79,15 +79,18 @@ test('steps in the address: rim, tyres, extras, basket — Back goes one back, a
     await expect(page.locator('.tc--on')).toHaveCount(1)
 })
 
-test('„alle Auflagen im Wortlaut“ above the basket leads to the wording on this page, never to nothing', { tag: '@kunde-21' }, async ({ page }) => {
+// D-526 (the client's lists: Storefront 2.1 items 6, 7, 9, 11): the last step repeats nothing of the Gutachten — no RIMIFY-Check,
+// no Auflagen, no way to their wording. The tyre step said this combination's Auflagen before; the order keeps them.
+test('the last step says what goes into the basket and what it costs — nothing of the Gutachten (D-526)', { tag: '@kunde-21' }, async ({ page }) => {
     await withCar(page, 'x3', PRODUCT)
     await onSize(page, 19, 'Schwarz matt')
     await komplettrad(page)
     await toTyres(page)
     await throughExtras(page, page.locator('[data-tyre-card]').first())
 
-    await page.locator('.kf-step .fit__to-detail').click()
-    await expect(page.locator('#auflagen')).toBeInViewport()
+    await expect(page.locator('.kf-basket__label').first()).toBeVisible()
+    await expect(page.locator('.kf-step .fit__to-detail, .kf-step #auflagen, .kf-step [data-rimify-check], .kf-panel')).toHaveCount(0)
+    await expect(page.locator('.kf-step')).not.toContainText(/Auflage|Gutachten|Eintragung/)
 })
 
 test('front and rear different on a phone: the tyres stand within a few screens, the Auflagen folded behind their count', { tag: '@kunde-20' }, async ({ page }) => {
@@ -217,8 +220,9 @@ test('neither the tyre step nor the last step says a minimum of our own for the 
 
     await throughExtras(page, page.locator('[data-tyre-card]').first())
 
-    await expect(page.locator('.kf-panel')).toBeVisible()
-    await expect(page.locator('.kf-panel')).not.toContainText(/Wir prüfen jede Achse|eigenen Achslast|\(\d[\d.]*\skg\) mindestens|Mehr verlangt die|Beide Achsen verlangen/)
+    // The last step: its lines, and no answer of its own any more (D-526) — so no minimum either.
+    await expect(page.locator('.kf-basket__label').first()).toBeVisible()
+    await expect(page.locator('.kf-step')).not.toContainText(/Wir prüfen jede Achse|eigenen Achslast|\(\d[\d.]*\skg\) mindestens|Mehr verlangt die|Beide Achsen verlangen/)
 })
 
 test('„Details“ shows all about a tyre without choosing it, and fits a phone: no line cut off, no sideways scroll', { tag: '@kunde-15' }, async ({ page }) => {

@@ -35,6 +35,8 @@ export interface CardSide {
     size: string
     facts: string
     eu: EuLabel | null
+    /** Maker and line of this axle's tyre, its price and its two's, for the Komplettrad's lines (D-527); null on four alike. */
+    tyre?: { name: string; each: string; pair: string } | null
 }
 
 export interface TyreCardView {
@@ -154,11 +156,13 @@ function setCard(set: MischbereifungSetProp, pair: MischbereifungPairProp, photo
     const rearBrand = set.rearBrandName ?? set.brandName
     const rearName = set.rearName ?? set.name
     const sameSize = set.frontLabel === set.rearLabel
+    const axleTyre = (name: string, each: string | undefined, pair: string | undefined): CardSide['tyre'] =>
+        each === undefined || pair === undefined ? null : { name, each, pair }
     const sides: CardSide[] = sameSize && one
         ? [{ axle: 'vorne und hinten', line: null, size: set.frontLabel, facts: set.frontFacts ?? '', eu: euFrom(set.frontEu, `${set.brandName} ${set.name} · ${oneSize(set.frontLabel)}`) }]
         : [
-              { axle: 'vorne', line: names.front, size: set.frontLabel, facts: set.frontFacts ?? '', eu: euFrom(set.frontEu, `${set.brandName} ${set.name} · ${oneSize(set.frontLabel)}`) },
-              { axle: 'hinten', line: names.rear, size: set.rearLabel, facts: set.rearFacts ?? '', eu: euFrom(one ? set.frontEu : set.rearEu, `${rearBrand} ${rearName} · ${oneSize(set.rearLabel)}`) },
+              { axle: 'vorne', line: names.front, size: set.frontLabel, facts: set.frontFacts ?? '', eu: euFrom(set.frontEu, `${set.brandName} ${set.name} · ${oneSize(set.frontLabel)}`), tyre: axleTyre(`${set.brandName} ${set.name}`.trim(), set.frontTyrePrice, set.frontTyreSet) },
+              { axle: 'hinten', line: names.rear, size: set.rearLabel, facts: set.rearFacts ?? '', eu: euFrom(one ? set.frontEu : set.rearEu, `${rearBrand} ${rearName} · ${oneSize(set.rearLabel)}`), tyre: axleTyre(`${rearBrand} ${rearName}`.trim(), set.rearTyrePrice, set.rearTyreSet) },
           ]
 
     return {
@@ -390,9 +394,18 @@ export function flowSum(
     wheelsInBasket = 0,
 ): FlowSum {
     const tyres = card.sides.map((side) => side.axle === null ? `4 × ${side.size}` : side.axle === 'vorne und hinten' ? `2 + 2 × ${side.size}` : `${side.axle === 'vorne' ? 'Vorne' : 'Hinten'} 2 × ${side.size}`).join(' · ')
+    // Two rims or two tyres that differ front and rear: each axle's two on a line of their own, their price beside them — never one
+    // line for four that are not alike (the client's lists: Storefront 2.1 item 6, D-527). The figures are the server's.
+    const rims: BasketLine[] = config.rearId !== undefined && (config.setRims?.length ?? 0) === 2
+        ? config.setRims!.map((rim) => ({ label: `2 Felgen ${rim.axle}`, detail: `${rim.size} · 2 × ${rim.each}`, price: rim.total }))
+        : [{ label: '4 Felgen', detail: config.fullLabel, price: config.priceForFour ?? '' }]
+    const perAxle = card.sides.length === 2 && card.sides.every((side) => side.tyre != null)
+    const tyreLines: BasketLine[] = perAxle
+        ? card.sides.map((side) => ({ label: `2 Reifen ${side.axle}`, detail: `${side.tyre!.name} · ${side.size} · 2 × ${side.tyre!.each}`, price: side.tyre!.pair }))
+        : [{ label: `4 Reifen ${[card.brands.join(' · '), card.name].filter(Boolean).join(' ')}`, detail: tyres, price: card.set }]
     const lines: BasketLine[] = [
-        { label: '4 Felgen', detail: config.fullLabel, price: config.priceForFour ?? '' },
-        { label: `4 Reifen ${[card.brands.join(' · '), card.name].filter(Boolean).join(' ')}`, detail: tyres, price: card.set },
+        ...rims,
+        ...tyreLines,
         { label: 'Montage und Auswuchten', detail: mounting === null ? 'Der Preis dafür steht noch nicht fest.' : `4 Räder, je ${mounting.each}`, price: mounting?.total ?? '–' },
     ]
 

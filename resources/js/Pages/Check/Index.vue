@@ -27,7 +27,6 @@ import VehicleSelector from '../../Components/Vehicle/VehicleSelector.vue'
 import { toast } from '../../Components/Chrome/toast'
 import { priceTerms } from '../../composables/usePriceTerms'
 import { tyreUnconfirmed } from '../../composables/useConfigurator'
-import { focusPapersForm, waitsForPapers } from '../../lib/papersForm'
 import { useShared } from '../../composables/useShared'
 import { ABNAHME_REQUIRED, ENTRY_REQUIRED } from '../../fitment/papers'
 import { OFFLINE_ADD } from '../../lib/basketAdd'
@@ -196,6 +195,8 @@ const sellable = computed(() => config.value?.onlyInSet !== true && (config.valu
 const kept = useRemember(reactive({ mode: 'felgen' as 'felgen' | 'komplettrad' }), 'check-kauf') as { mode: 'felgen' | 'komplettrad' }
 const mode = toRef(kept, 'mode')
 const isSet = computed(() => mode.value === 'komplettrad')
+/* The tyres wait for the car's axle loads or top speed (D-286): no Komplettrad goes on from here, whatever the offer says. */
+const tyresWait = computed(() => (config.value?.verdict?.tyre?.owed ?? []).length > 0)
 /* The Komplettrad goes on in its own steps from this size (the Gutachten rework §9): here only whether there is one, and from what price. */
 const setOffer = computed(() => setSummary(config.value))
 const setFrom = computed(() => setOffer.value.from)
@@ -246,12 +247,6 @@ const canBuy = computed(() => {
     return !isSet.value
 })
 
-/*
- * A Komplettrad where the rim sells alone and the tyres wait for the papers (D-289): the button is the way on, as on the
- * product page — „Werte eintragen“, to the form in the panel —, never a disabled „Komplettrad gerade nicht möglich“.
- */
-const setAwaitsPapers = computed(() => isSet.value && config.value !== null && config.value.inStock && waitsForPapers(config.value.verdict))
-
 const buyLabel = computed(() => {
     if (basket.processing || leaving.value) {
         return 'Wird hinzugefügt …'
@@ -263,10 +258,6 @@ const buyLabel = computed(() => {
 
     if (config.value !== null && !config.value.inStock) {
         return 'Nicht verfügbar'
-    }
-
-    if (setAwaitsPapers.value) {
-        return 'Werte eintragen'
     }
 
     if (isSet.value) {
@@ -295,12 +286,6 @@ watch([() => props.answer?.config.id, mode], () => {
 /* „Jetzt kaufen“: exactly this combination into the basket, then the basket. */
 function buy(): void {
     const current = config.value
-
-    if (setAwaitsPapers.value) {
-        focusPapersForm()
-
-        return
-    }
 
     if (current === null || !canBuy.value || basket.processing || leaving.value) {
         return
@@ -353,14 +338,12 @@ const noSale = computed(() => {
     }
 
     // The wheel approved and only its tyres open (finding 103, D-286): never „no approval we can show“ about a wheel the
-    // document approves, said as the panel says it — and where the tyres wait for the car's papers, the way on is the
-    // form in the panel (`papersFirst`).
+    // document approves, said as the panel says it. Where the tyres wait for the car's axle loads, those are missing in our
+    // data too — the shop asks the customer for none since D-524.
     if (tyreUnconfirmed(verdict)) {
         const approved = verdict?.wheelStatus === 'CONDITIONAL' ? 'Die Felge ist für dein Auto mit Auflagen freigegeben.' : 'Die Felge ist für dein Auto freigegeben.'
 
-        return waitsForPapers(verdict)
-            ? `${approved} Die Reifen dazu können wir erst bestätigen, wenn du die Werte aus deiner Zulassungsbescheinigung Teil I eingetragen hast – bis dahin bieten wir die Felge dafür nicht an.`
-            : `${approved} Für die Reifen dazu fehlen in unseren Daten noch Angaben – bis sie hinterlegt sind, bieten wir die Felge dafür nicht an.`
+        return `${approved} Für die Reifen dazu fehlen in unseren Daten noch Angaben – bis sie hinterlegt sind, bieten wir die Felge dafür nicht an.`
     }
 
     switch (verdict?.status) {
@@ -375,18 +358,11 @@ const askHref = computed(() =>
     contactHref({ subject: props.answer ? `RIMIFY-Check: ${props.answer.product.brandName} ${props.answer.product.modelName}` : 'RIMIFY-Check', from: page.url })
 )
 
-/* The tyres wait for the car's papers (D-286): the one way on is the form in the panel beside, one press away. */
-const papersFirst = computed(() => tyreUnconfirmed(config.value?.verdict ?? null) && waitsForPapers(config.value?.verdict))
-
-/*
- * The page's address is the question: whoever opens it sees this car, this wheel, this size. What the visitor typed
- * from their own papers stays in their browser and is not in the link, so the toast promises the question, not the
- * whole answer (CHECK-17).
- */
+/* The page's address is the question: whoever opens it sees this car, this wheel, this size (CHECK-17). */
 async function copyLink(): Promise<void> {
     try {
         await navigator.clipboard.writeText(window.location.href)
-        toast.show({ text: 'Link kopiert – er führt zu diesem Auto mit dieser Felge. Angaben aus deinen Fahrzeugpapieren stehen nicht darin.' })
+        toast.show({ text: 'Link kopiert – er führt zu diesem Auto mit dieser Felge.' })
     } catch {
         toast.show({ text: 'Der Link ließ sich nicht kopieren. Kopier die Adresse oben im Browser – sie führt zu diesem Auto mit dieser Felge.', icon: 'info' })
     }
@@ -560,7 +536,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                                 <p class="price-note">{{ shownNote }}</p>
                             </div>
 
-                            <Link v-if="isSet && setOffer.ready && !setAwaitsPapers && config.inStock" :href="komplettradHref" class="btn btn--primary btn--block btn--lg chk__next">
+                            <Link v-if="isSet && setOffer.ready && !tyresWait && config.inStock" :href="komplettradHref" class="btn btn--primary btn--block btn--lg chk__next">
                                 Weiter zum Komplettrad
                                 <Icon name="arrow-right" :size="20" />
                             </Link>
@@ -568,7 +544,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                                 v-else
                                 class="btn btn--primary btn--block btn--lg chk__go"
                                 type="button"
-                                :disabled="!canBuy && !basket.processing && !leaving && !setAwaitsPapers"
+                                :disabled="!canBuy && !basket.processing && !leaving"
                                 :aria-busy="basket.processing || leaving ? 'true' : undefined"
                                 @click="buy"
                             >
@@ -584,11 +560,8 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                             <Icon name="info" :size="20" />
                             <div>
                                 <p class="chk__nosale-text">{{ noSale }}</p>
-                                <p v-if="papersFirst" class="chk__nosale-go">
-                                    <button class="btn btn--secondary btn--sm" type="button" @click="focusPapersForm">Werte eintragen</button>
-                                </p>
-                                <p v-else class="chk__nosale-go">
-                                    <Link v-if="config.setKey" :href="`${productHref}&satz=${config.setKey}`" class="btn btn--primary btn--sm" data-go-set>Zum Satz</Link>
+                                <p class="chk__nosale-go">
+                                    <Link v-if="config.setKey" :href="`${productHref}&satz=${config.setKey}&modus=komplettrad`" class="btn btn--primary btn--sm" data-go-set>Zum Satz</Link>
                                     <Link href="/felgen" class="btn btn--secondary btn--sm">Passende Felgen für {{ vehicle.short }}</Link>
                                     <Link :href="askHref" class="link">Bei uns nachfragen</Link>
                                 </p>

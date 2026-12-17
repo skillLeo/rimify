@@ -169,17 +169,17 @@ test('Nur Felgen or Komplettrad: switching keeps the rest, the tyres are chosen 
     const strict = tyres.find((t) => t.answer?.entry === true)
     const free = tyres.find((t) => t.answer?.entry !== true)
 
+    // „Dein Komplettrad“ repeats nothing of the Gutachten since D-526 (Storefront 2.1 item 6): the tyre's card said it above, and
+    // never a „Keine Eintragung“ of ours (D-486).
     await throughExtras(page, page.locator(`[data-tyre-card="t${free?.id}"]`))
-    await expect(page.locator('.kf-step .fit__overview-h')).toContainText(`mit ${free?.answer?.chosen}`)
-    // D-486: no „Keine Eintragung“ of ours — where no code asks one, the line is simply not there.
-    await expect(page.locator('.kf-step .fit__entry--verdict')).toHaveCount(0)
+    await expect(page.locator('.kf-step .rcheck-panel')).toHaveCount(0)
     await expect(page.locator('.kf-step')).not.toContainText(/Keine (Eintragung|Abnahme)/)
 
     await page.goBack()
     await page.goBack()
     await throughExtras(page, page.locator(`[data-tyre-card="t${strict?.id}"]`))
-    await expect(page.locator('.kf-step .fit__overview-h')).toContainText(`mit ${strict?.answer?.chosen}`)
-    await expect(page.locator('.kf-step .fit__entry--verdict')).toHaveText(/(Eintragung|Abnahme).* erforderlich/)
+    await expect(page.locator('.kf-step .rcheck-panel')).toHaveCount(0)
+    await expect(page.locator('.kf-step')).not.toContainText(/(Eintragung|Abnahme).* erforderlich/)
     await evidence(page.locator('.kf-step'), 18, info)
 
     // A combination the Gutachten does not answer cannot be bought: the E46 at 18 Zoll (no table above 210 km/h).
@@ -217,17 +217,11 @@ test('Komplettrad: Wuchtgewichte and RDKS sensors as lines of their own with the
     expect(cents(sensors?.[2] ?? '0'), 'the sensors\' line is not four times their price').toBe(4 * cents(sensors?.[1] ?? '0'))
     await expect(summary).toContainText('MwSt')
 
-    // The Gutachten's paragraphs are folded behind one line (D-197); „Zur Kasse“ stays within reach.
-    const auflagen = line.locator('details[data-auflagen]')
-    await expect(auflagen.locator('summary')).toHaveText(/^\s*\d+ Auflagen und Hinweise aus dem Gutachten anzeigen\s*$/)
-    expect(await auflagen.getAttribute('open')).toBeNull()
-    // The verdict stays in sight; the papers' line only where a code asks for the Eintragung — never a „Keine …“ (D-486).
-    await expect(line.locator('.tag').first()).toBeVisible()
-    await expect(line).not.toContainText(/Keine (Eintragung|Abnahme)/)
+    // Nothing of the Gutachten is repeated in the basket (D-526, the client's lists: Storefront 2.1 items 7, 9, 11): no label, no
+    // Auflage, no Eintragung — the tyre step said them before the add, the order's confirmation keeps them.
+    await expect(line.locator('details[data-auflagen]')).toHaveCount(0)
+    await expect(line).not.toContainText(/Auflage|Gutachten|Eintragung|Freigegeben/)
     expect((await box(page.locator('.cart'))).height, 'the basket runs far past the window').toBeLessThan((page.viewportSize()?.height ?? 0) * 3)
-    await auflagen.locator('summary').click()
-    await expect(auflagen.locator('li').first()).toBeVisible()
-    await auflagen.locator('summary').click()
 
     await evidence(page.locator('.cart'), 15, info)
 
@@ -283,12 +277,17 @@ test('„Eintragung“ once, in the verdict — and the Gutachten\'s own wording
     await withCar(page, 'e46', PRODUCT)
     await onSize(page, 19, 'Schwarz matt')
 
-    const papers = page.locator('.pdp__fit .fit__entry--verdict')
-    await expect(papers).toBeVisible()
-    const sentence = (await papers.textContent())?.trim() ?? ''
+    // The papers' line in the RIMIFY-Check where the wheel itself needs it (D-528), else with its size in the section below — once.
+    const papers = page.locator('.pdp__check .rcb__entry')
+    const wheelEntry = (await onScreen(page)).verdict?.wheelEntry === true
+    await expect(papers).toHaveCount(wheelEntry ? 1 : 0)
     const visible = await page.locator('main').innerText()
 
-    expect(visible.split(sentence).length - 1, `„${sentence}“ stands more than once`).toBe(1)
+    if (wheelEntry) {
+        const sentence = (await papers.textContent())?.trim() ?? ''
+        expect(visible.split(sentence).length - 1, `„${sentence}“ stands more than once`).toBe(1)
+    }
+
     expect((visible.match(/Eintragung/g) ?? []).length, '„Eintragung“ stands more than once').toBeLessThanOrEqual(1)
 
     const original = page.locator('details[data-original]')
@@ -299,7 +298,7 @@ test('„Eintragung“ once, in the verdict — and the Gutachten\'s own wording
     await expect(original.locator('li')).toHaveCount((await onScreen(page)).verdict?.detail?.original?.length ?? -1)
     await expect(original).toContainText('(Seite')
 
-    await evidence(page.locator('.pdp__fit'), 21, info)
+    await evidence(page.locator('.pdp__check'), 21, info)
 })
 
 test('the wording as printed keeps each tyre size\'s sentences under that size: fine-link chains and no chains never in one list', { tag: '@kunde-21' }, async ({ page }) => {

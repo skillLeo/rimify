@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\VehicleSearchRequest;
 use App\Http\Requests\Api\VehicleTreeRequest;
+use App\Services\Storefront\VehicleSearch;
 use App\Services\Storefront\VehicleTree;
 use Illuminate\Http\JsonResponse;
 
@@ -15,7 +17,7 @@ use Illuminate\Http\JsonResponse;
  */
 class VehicleTreeController extends Controller
 {
-    public function __construct(private readonly VehicleTree $tree) {}
+    public function __construct(private readonly VehicleTree $tree, private readonly VehicleSearch $search) {}
 
     public function models(VehicleTreeRequest $request): JsonResponse
     {
@@ -29,5 +31,13 @@ class VehicleTreeController extends Controller
         }
 
         return response()->json(['variants' => $this->tree->variants($request->make(), $request->model())]);
+    }
+
+    /**
+     * The selector's search (D-531): the cars that match what was typed, or — above a page of them — where they stand.
+     */
+    public function search(VehicleSearchRequest $request): JsonResponse
+    {
+        return response()->json($this->search->find($request->term(), $request->make(), $request->model()));
     }
 }

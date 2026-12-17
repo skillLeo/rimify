@@ -253,3 +253,40 @@ it('gives a car without key numbers its Feld K range in the garage', function ()
             ->where('garage.0.short', 'BMW 1er-Reihe 1K4')
         );
 });
+
+/*
+ * The client's list „Storefront 2.1“, #15 (D-531): the homepage's car selection is the /felgen-suchen one — the same
+ * tree, with Marke and Modell in the address; a drill step asks for the selector alone and reads nothing else.
+ */
+it('ships the /felgen-suchen tree for the make and model in the address', function (): void {
+    Vehicle::factory()->create(['make' => 'Testmarke', 'model' => 'Testmodell', 'variant' => '316i', 'type_designation' => '3/C (E36)']);
+
+    $this->get('/?marke=Testmarke&modell=Testmodell')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('selector.selectedMake', 'Testmarke')
+        ->where('selector.selectedModel', 'Testmodell')
+        ->where('selector.models', [['model' => 'Testmodell', 'variants' => 1]])
+        ->where('selector.variants.0.typeDesignation', '3/C (E36)')
+        ->where('selector.variants.0.variant', '316i'));
+
+    // Without them: the makes only, as /felgen-suchen opens.
+    $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('selector.selectedMake', null)
+        ->where('selector.models', [])
+        ->where('selector.variants', []));
+});
+
+it('answers a drill step with the selector alone', function (): void {
+    Vehicle::factory()->create(['make' => 'Testmarke', 'model' => 'Testmodell']);
+    $version = $this->get('/')->viewData('page')['version'];
+
+    $response = $this->get('/?marke=Testmarke', [
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => (string) $version,
+        'X-Inertia-Partial-Component' => 'Startseite/Desktop',
+        'X-Inertia-Partial-Data' => 'selector',
+    ])->assertOk();
+
+    expect(array_keys($response->json('props')))->not->toContain('popular', 'stats', 'recentlyViewed', 'sizes', 'brands', 'guides', 'faq')
+        ->and($response->json('props.selector.selectedMake'))->toBe('Testmarke')
+        ->and($response->json('props.selector.models'))->toBe([['model' => 'Testmodell', 'variants' => 1]]);
+});

@@ -80,7 +80,6 @@ const groups = computed(() => {
     return [
         { label: 'Nach Marke', layout: 'two', rows: mega.brands.map((row) => ({ href: row.href, label: row.label, note: null as string | null, spoken: null as string | null, prefetch: true })) },
         { label: 'Nach Größe', layout: 'row', rows: mega.sizes.map((row) => ({ href: row.href, label: row.label, note: formatNumber(row.count ?? 0), spoken: row.count === 1 ? ' Modell' : ' Modelle', prefetch: true })) },
-        { label: 'Nach Fahrzeug', layout: 'two', rows: mega.makes.map((row) => ({ href: row.href, label: row.label, note: null as string | null, spoken: null as string | null, prefetch: false })) },
         { label: 'Günstigste Modelle', layout: 'one', rows: mega.popular.map((row) => ({ href: row.href, label: row.label, note: row.sub ?? null, spoken: null as string | null, prefetch: true })) },
     ].filter((group) => group.rows.length > 0)
 })

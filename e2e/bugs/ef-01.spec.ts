@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures';
 import { consentGiven, open } from '../support';
-import { DEV, MAKE, MODEL, SHOTS, halves, heroOptions, namesVariant, panelOptions } from './ef-support';
+import { DEV, MAKE, MODEL, SHOTS, halves, homeOptions } from './ef-support';
 
 // The cars typed from the Borbet documents live on the development shop.
 test.use({ baseURL: DEV });
@@ -29,20 +29,17 @@ test('EF-01 a car typed from a Gutachten can be chosen in the homepage selector'
     await open(page, '/');
 
     const phone = info.project.name === 'mobile-390';
-    const options = phone ? await panelOptions(page) : await heroOptions(page);
+    // The same selector on both widths since #15 (D-531): each car named by its id.
+    const options = await homeOptions(page, [...new Set(fromDocument.map((row) => row.variant))]);
 
     await page.screenshot({ path: `${SHOTS}/ef-01-homepage-selector-${info.project.name}.png`, fullPage: false });
 
-    const refused = phone
-        ? options.filter((o) => fromDocument.some((row) => String(row.id) === o.value) && o.disabled)
-        : options.filter((o) => fromDocument.some((row) => namesVariant(o.text, row.variant)) && o.disabled);
-    const offered = phone
-        ? options.filter((o) => fromDocument.some((row) => String(row.id) === o.value))
-        : options.filter((o) => fromDocument.some((row) => namesVariant(o.text, row.variant)));
+    const offered = options.filter((o) => fromDocument.some((row) => String(row.id) === o.value));
+    const refused = offered.filter((o) => o.disabled);
 
     expect(offered.length, `the ${phone ? 'phone panel' : 'desktop hero'} does not list the cars from a Gutachten under ${MAKE} › ${MODEL} at all`).toBeGreaterThan(0);
     expect(
         refused.map((o) => `„${o.text}"`),
-        `${refused.length} of ${offered.length} cars typed from a Gutachten are greyed out and cannot be chosen in the ${phone ? 'phone panel (#h2 › Fahrzeug)' : 'desktop hero (Fahrzeug)'}`,
+        `${refused.length} of ${offered.length} cars typed from a Gutachten are greyed out and cannot be chosen in the ${phone ? 'phone panel' : 'desktop hero'}`,
     ).toEqual([]);
 });

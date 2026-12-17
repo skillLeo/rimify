@@ -71,9 +71,9 @@ export const COOKIES: CookieEntry[] = [
         name: 'rmf_papiere',
         category: 'Funktional',
         stores:
-            'Die Werte, die du aus deiner Zulassungsbescheinigung einträgst – Achslasten (8.1, 8.2), Höchstgeschwindigkeit (T) und, wenn du sie angibst, Leistung (P.2) sowie Tragfähigkeits- und Geschwindigkeitsindex der Reifen (15.1, 15.2) –, für bis zu fünf Fahrzeuge; getrennt davon Karosserieform und Antriebsart, wenn wir danach fragen, ebenfalls für bis zu fünf. Ohne Namen, Kennzeichen oder Fahrgestellnummer.',
+            'Karosserieform und Antriebsart deines Fahrzeugs, wenn wir danach fragen, für bis zu fünf Fahrzeuge. Ohne Namen, Kennzeichen oder Fahrgestellnummer.',
         lifetime: '1 Jahr',
-        clear: `Beim Fahrzeug auf „Werte löschen“ tippen; Karosserieform und Antriebsart löscht „Meine Angaben zu Karosserieform und Antriebsart löschen“. ${BROWSER}`,
+        clear: `„Meine Angaben zu Karosserieform und Antriebsart löschen“ tippen. ${BROWSER}`,
     },
     {
         name: 'rmf_geraet',

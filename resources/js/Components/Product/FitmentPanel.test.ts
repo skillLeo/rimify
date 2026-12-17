@@ -132,11 +132,12 @@ describe('FitmentPanel', () => {
     })
 
     // D-286, the operator's answer of 18.10.2026: a missing input is the absence of a grant, in finding 103's shape — the
-    // wheel's own verdict first, in full; the tyre unconfirmed, the reason ours; then the way on, which is the form.
-    it('points an answer that waits for the car’s papers at the form, open, asking for exactly what is missing', () => {
+    // wheel's own verdict first, in full; the tyre unconfirmed, the reason ours; then the way on — since D-524 a message to
+    // us, never a form for the customer's own figures (Storefront 2.1 items 1 and 8).
+    it('points an answer that waits for the car’s papers at us, never at a form for the figures', () => {
         const lines = [
             'Für die Reifen fehlen uns die zulässigen Achslasten (Felder 8.1 und 8.2) und die Höchstgeschwindigkeit (Feld T) deines Fahrzeugs.',
-            'Trag die Werte aus deiner Zulassungsbescheinigung Teil I ein, dann zeigen wir dir, welche Reifen du fahren darfst.',
+            'Schreib uns, dann prüfen wir für dich, welche Reifen du fahren darfst.',
         ]
         const waiting = (owed: string[]) =>
             mount(FitmentPanel, {
@@ -160,32 +161,17 @@ describe('FitmentPanel', () => {
         expect(all.find('[data-open="tyre"]').text()).toBe('Die Felge selbst ist für BMW 3er Coupe mit Auflagen freigegeben. Die Reifen dazu können wir noch nicht bestätigen.')
         expect(all.find('.fit__entry--verdict').text()).toBe('Eintragung in die Fahrzeugpapiere erforderlich.')
         expect(all.find('.fit__conditions li').text()).toBe('Nur mit den angegebenen Radschrauben zulässig.')
-        // Then the tyre, the reason ours; the way on is the form — not a table we may hold one day, not a message to us.
+        // Then the tyre, the reason ours; the way on is a message to us — no field to type a figure into.
         expect(all.findAll('.fit__tyre-lines li').map((li) => li.text())).toEqual(lines)
-        expect(all.find('[data-open="next"]').exists()).toBe(false)
-        expect(all.find('#pp-axle_front_kg').exists()).toBe(true)
-        // Which fields, the tyre lines just said: the form says only where they are kept.
-        expect(all.find('[data-asked]').text()).toBe('Wir speichern die Werte zu diesem Fahrzeug als Cookie in deinem Browser.')
+        expect(all.find('[data-open="next"] a').attributes('href')).toBe('/kontakt?betreff=Wunschreifen')
+        expect(all.find('input').exists()).toBe(false)
+        expect(all.text()).not.toContain('Werte eintragen')
+        expect(all.text()).not.toContain('Werte aus der Zulassungsbescheinigung eintragen')
         expect(all.find('.fit__elsewhere').exists()).toBe(false)
     })
 
-    // The interaction review of D-291: a figure the customer typed that makes the answer negative stays theirs to change.
-    it('keeps the papers form where the customer\'s own figures made the answer negative', () => {
-        const wrapper = mount(FitmentPanel, {
-            props: {
-                vehicle: { ...vehicle, papers: { axleFrontKg: 1610, axleRearKg: 1200, topSpeedKmh: 250, notes: [] } },
-                verdict: verdict({ status: 'NOT_PERMITTED', label: 'Nicht freigegeben', sellable: false, reason: 'Die Felge ist für 690 kg je Rad geprüft. Maßgeblich ist die zulässige Achslast der Vorderachse: 1.610 kg nach deiner Angabe aus Feld 8.1, also 805 kg je Rad – mehr, als die Felge tragen darf.' }),
-            },
-            global: { stubs: { Link: { props: ['href'], template: '<a :href="href"><slot /></a>' } } },
-        })
-
-        expect(wrapper.find('.pp__summary').text()).toContain('Nach deinen Angaben: 8.1 1.610 kg')
-        expect(wrapper.find('#pp-change').exists()).toBe(true)
-    })
-
-    // D-289: where the rim sells alone, the panel says so, and the form waits behind its button — open, it pushed the price
-    // and „In den Warenkorb“ off the first screen.
-    it('says the rim alone can be ordered where it sells while the tyres wait, the form closed behind its button', () => {
+    // D-289: where the rim sells alone, the panel says so — and offers no form for the figures (D-524).
+    it('says the rim alone can be ordered where it sells while the tyres wait', () => {
         const wrapper = mount(FitmentPanel, {
             props: {
                 vehicle,
@@ -201,36 +187,13 @@ describe('FitmentPanel', () => {
         expect(wrapper.find('[data-open="tyre"]').text()).toBe(
             'Die Felge selbst ist für BMW 3er Coupe freigegeben – nur mit einer der zulässigen Reifengrößen. Die Reifen dazu können wir noch nicht bestätigen. Die Felge allein kannst du schon bestellen.'
         )
-        expect(wrapper.find('.pp__form').exists()).toBe(false)
-        expect(wrapper.find('#pp-open').exists()).toBe(true)
+        expect(wrapper.find('input').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain('Werte eintragen')
     })
 
-    it('offers the fields 8.1, 8.2 and T under the tyre lines, and the typed figures once they are kept', async () => {
-        const tyre = { status: 'CONDITIONAL' as const, label: 'Mit deinen Fahrzeugpapieren prüfen', lines: ['…'], thresholds: [], fromVehicleData: false }
-        const empty = mount(FitmentPanel, { props: { vehicle, verdict: verdict({ status: 'CONDITIONAL', wheelStatus: 'PERMITTED', wheelLabel: 'Freigegeben', tyre }) } })
-
-        // Closed until asked for, so the price and „In den Warenkorb“ stay on the first screen.
-        expect(empty.find('#pp-axle_front_kg').exists()).toBe(false)
-        await empty.find('#pp-open').trigger('click')
-
-        expect(empty.find('#pp-axle_front_kg').exists()).toBe(true)
-        expect(empty.find('#pp-axle_rear_kg').exists()).toBe(true)
-        expect(empty.find('#pp-top_speed_kmh').exists()).toBe(true)
-
-        const note = 'Für die Vorderachse rechnen wir mit 1.100 kg aus unseren Fahrzeugdaten – mehr als deine 1.050 kg aus Feld 8.1. So bist du auf der sicheren Seite.'
-        const kept = mount(FitmentPanel, {
-            props: {
-                vehicle: { ...vehicle, papers: { axleFrontKg: 1050, axleRearKg: 1100, topSpeedKmh: 250, notes: [note] } },
-                verdict: verdict({ wheelStatus: 'PERMITTED', wheelLabel: 'Freigegeben', tyre: { ...tyre, status: 'PERMITTED', label: 'Freigegeben', fromVehicleData: true } }),
-            },
-        })
-
-        expect(kept.find('.pp__summary').text()).toContain('8.1 1.050 kg · 8.2 1.100 kg · T 250 km/h')
-        expect(kept.text()).toContain(note)
-        expect(kept.find('#pp-axle_front_kg').exists()).toBe(false)
-    })
-
-    it('shows the answer and its document always, and the sum behind „So haben wir gerechnet“, closed', () => {
+    // D-524 (Storefront 2.1 items 1, 8, 10): granted tyres are shown without the minimum they meet — no „mindestens
+    // Tragfähigkeitsindex …“, no „Grundlage: …“, no sum. The tyres offered meet it all the same.
+    it('says no minimum where the tyres are granted', () => {
         const summary = 'Hinterachse mit 1.235 kg: mindestens Tragfähigkeitsindex 93, Geschwindigkeitsindex Y.'
         const lines = ['Vorderachse: 1.210 kg ÷ 2 = 605 kg je Rad.', 'Hinterachse: 1.235 kg ÷ 2 = 617,5 kg je Rad.']
         const wrapper = mount(FitmentPanel, {
@@ -244,18 +207,21 @@ describe('FitmentPanel', () => {
             },
         })
 
-        expect(wrapper.find('.fit__tyre-summary').text()).toBe(summary)
-        expect(wrapper.find('.fit__tyre-basis').text()).toBe('Grundlage: Tabelle auf Seite 6 im Gutachten 55255.')
-        expect(wrapper.find('details.fit__sum summary').text()).toBe('So haben wir gerechnet')
-        expect(wrapper.find('details.fit__sum').attributes('open')).toBeUndefined()
-        // Folded, never dropped: the whole sum is in the page.
-        expect(wrapper.findAll('details.fit__sum li').map((li) => li.text())).toEqual(lines)
+        expect(wrapper.find('.fit__tyre-summary').exists()).toBe(false)
+        expect(wrapper.find('.fit__tyre-basis').exists()).toBe(false)
+        expect(wrapper.find('details.fit__sum').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain('Tragfähigkeitsindex')
+        expect(wrapper.text()).not.toContain('Grundlage:')
+        expect(wrapper.find('.fit__halves').text()).toContain('Freigegeben')
     })
 
-    it('opens the sum at once where we say no, or where the customer’s figures made it stricter', () => {
+    // Refused tyres keep their reason, its document and the sum — open at once (R-17).
+    it('says the reason where we say no to the tyres, the sum open at once', () => {
         const tyre = { status: 'NOT_PERMITTED' as const, label: 'Nicht freigegeben', lines: ['…', '…?'], thresholds: [], fromVehicleData: true, summary: 'Bei 280 km/h …', basis: 'Grundlage: Gutachten 55255.', open: true }
         const wrapper = mount(FitmentPanel, { props: { vehicle, verdict: verdict({ status: 'NOT_PERMITTED', wheelStatus: 'PERMITTED', wheelLabel: 'Freigegeben', tyre }) } })
 
+        expect(wrapper.find('.fit__tyre-summary').text()).toBe('Bei 280 km/h …')
+        expect(wrapper.find('.fit__tyre-basis').text()).toBe('Grundlage: Gutachten 55255.')
         expect(wrapper.find('details.fit__sum').attributes('open')).toBeDefined()
     })
 
@@ -267,21 +233,6 @@ describe('FitmentPanel', () => {
 
         expect(wrapper.find('details.fit__sum').exists()).toBe(false)
         expect(wrapper.find('.fit__tyre-lines').text()).toBe(line)
-    })
-
-    it('says the minimum of what was chosen where it is given, never the version’s general one beside it (D-426)', () => {
-        const tyre = { status: 'CONDITIONAL' as const, label: 'Freigegeben mit Auflagen', lines: [], thresholds: [], fromVehicleData: true, summary: 'Vorderachse mit 935 kg: mindestens Tragfähigkeitsindex 84.' }
-        const chosen = 'Bei Mischbereifung prüfen wir jede Achse mit ihrer eigenen Achslast: vorne (935 kg) mindestens Tragfähigkeitsindex 87.'
-        const props = { vehicle, verdict: verdict({ status: 'CONDITIONAL', wheelStatus: 'PERMITTED', wheelLabel: 'Freigegeben', tyre }) }
-
-        expect(mount(FitmentPanel, { props: { ...props, tyreSummary: chosen } }).find('.fit__tyre-summary').text()).toBe(chosen)
-        expect(mount(FitmentPanel, { props }).find('.fit__tyre-summary').text()).toBe(tyre.summary)
-    })
-
-    it('offers no papers form without a tyre half', () => {
-        const wrapper = mount(FitmentPanel, { props: { vehicle, verdict: verdict({ status: 'UNKNOWN', sellable: false }) } })
-
-        expect(wrapper.find('.pp').exists()).toBe(false)
     })
 
     it('shows no halves on a verdict that has none', () => {

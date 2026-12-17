@@ -93,9 +93,16 @@ it('sells nothing where the document itself limits the axle load and the car\'s 
     expect($basket['verdict']['sellable'])->toBeFalse()
         ->and($basket['blockReasons'])->toBe([Basket::TYRES_AWAIT_PAPERS]);
 
-    // The axle loads given: the wheel's approval no longer waits, and since D-481 nothing of the car is asked for the tyres —
-    // the whole answer sells, the rim and the Komplettrad alike.
-    $axles = rimAlonePayload($this, "{$this->fx->vehicle->id}.800.800.-")['verdict'];
+    // Figures an old cookie holds from the customer's papers change nothing since D-524: the answer still waits.
+    $typed = rimAlonePayload($this, "{$this->fx->vehicle->id}.800.800.-")['verdict'];
+
+    expect($typed['tyre']['owed'] ?? [])->not->toBe([])
+        ->and($typed['sellable'])->toBeFalse();
+
+    // The axle loads in our vehicle data: the wheel's approval no longer waits, and since D-481 nothing of the car is asked
+    // for the tyres — the whole answer sells, the rim and the Komplettrad alike.
+    $this->fx->vehicle->forceFill(['axle_load_front_kg' => 800, 'axle_load_rear_kg' => 800])->save();
+    $axles = rimAlonePayload($this)['verdict'];
 
     expect($axles['tyre']['owed'] ?? [])->toBe([])
         ->and($axles['sellable'])->toBeTrue();

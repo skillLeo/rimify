@@ -16,7 +16,6 @@ import { tyreUnconfirmed } from '../../composables/useConfigurator'
 import Icon from '../Art/Icon.vue'
 import ValueText from '../Ui/ValueText.vue'
 import BuildForm from './BuildForm.vue'
-import PapersForm from './PapersForm.vue'
 import type { IconName } from '../../art'
 import ConditionGroups from '../Fitment/ConditionGroups.vue'
 import { ABNAHME_REQUIRED, ENTRY_REQUIRED, entryBySize, entryLine as requiredLine, papersLine } from '../../fitment/papers'
@@ -37,11 +36,6 @@ const props = withDefaults(
          */
         chosen?: ConditionGroupsView | null
         /**
-         * The minimum for the tyres chosen, as the step that chose them said it. The verdict's own sentence is the version's, over all its
-         * sizes, and can ask less than the size or pair chosen (D-426). Null: the verdict's.
-         */
-        tyreSummary?: string | null
-        /**
          * Where a customer names the tyres they want checked by hand (finding 103): the contact form, with the wheel as
          * the subject and this page as where they wrote from — the car is ticked there by itself. Null: no such offer.
          */
@@ -52,7 +46,7 @@ const props = withDefaults(
          */
         linksOnly?: boolean
     }>(),
-    { configId: null, issueLabel: 'RIMIFY-Check drucken oder teilen', chosen: null, tyreSummary: null, askHref: null, linksOnly: false }
+    { configId: null, issueLabel: 'RIMIFY-Check drucken oder teilen', chosen: null, askHref: null, linksOnly: false }
 )
 
 /* `255/40 R19` — the size of the tyre chosen, where the server answered for it. */
@@ -92,16 +86,16 @@ const tone = computed<{ cls: string; icon: IconName }>(() => {
     }
 
     if (notesOnly.value) {
-        return { cls: '', icon: 'check-circle' }
+        return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
     }
 
     switch (props.verdict.status) {
         case 'PERMITTED':
-            return { cls: '', icon: 'check-circle' }
+            return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
         case 'CONDITIONAL':
             // The colour of the codes behind it (#23, D-439): how it looks, never what it says. Red keeps the warning icon.
             if (props.verdict.hint === 'green') {
-                return { cls: '', icon: 'info' }
+                return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
             }
 
             return props.verdict.hint === 'red' ? { cls: 'rcheck-panel--danger', icon: 'warning' } : { cls: 'rcheck-panel--warn', icon: 'warning' }
@@ -118,9 +112,11 @@ const tone = computed<{ cls: string; icon: IconName }>(() => {
  * Unverified is neither forbidden nor unavailable; the panel says which half is which, why, and what resolves it. Every
  * sentence states what is on record with us, never what the document does or does not print (R-17). The same shape where
  * the tyres wait for the car's papers (D-286): the wheel's own verdict first, in full — its Eintragung and its
- * Auflagen —, then the tyre as unconfirmed, the reason ours, then the way on: the papers' fields, in the form below.
+ * Auflagen —, then the tyre as unconfirmed, the fields it waits for, then the way on: a message to us (D-524).
  */
 const tyreOpen = computed(() => tyreUnconfirmed(props.verdict))
+/* The tyre half refused or unconfirmed: its reason is said; a granted one's minimum is not (D-524). */
+const tyreNotGranted = computed(() => props.verdict?.tyre?.status === 'UNKNOWN' || props.verdict?.tyre?.status === 'NOT_PERMITTED')
 
 /* The fields of the papers the answer waits for (D-286): `8.1`, `8.2`, `T` — empty where it waits for a record of ours. */
 const owed = computed(() => (tyreOpen.value ? props.verdict?.tyre?.owed ?? [] : []))
@@ -329,10 +325,7 @@ const elsewhere = computed(() => {
 const wheelApproved = computed(() => (props.verdict?.wheelStatus === 'CONDITIONAL' ? 'Felge freigegeben mit Auflagen' : 'Felge freigegeben'))
 /* „Reifengröße“ where a record of ours leaves a size open (finding 103); „Reifen“ where the car's papers are missing. */
 const tyresWord = computed(() => (owed.value.length > 0 ? 'Reifen' : 'Reifengröße'))
-/*
- * The rim sells alone while its tyres wait for the car's papers, where the wheel's own approval does not wait for them
- * (D-289): the panel says so, and the papers form waits behind its button — it would push the price off the screen.
- */
+/* The rim sells alone while its tyres wait for the car's papers, where the wheel's own approval does not wait for them (D-289). */
 const rimSells = computed(() => tyreOpen.value && props.verdict?.rimSellable === true)
 /* The car named without an article, as the headlines name it („Freigegeben für …“): „deinen“ broke on a „C-Klasse“. */
 const openLead = computed(() => {
@@ -406,10 +399,12 @@ const openLead = computed(() => {
                     <dd>{{ verdict.tyre.label }}</dd>
                 </div>
             </dl>
-            <!-- With the car's figures: the answer and its document always, the sum one click away, inline —
-                 open at once where we say no or the customer's own figures made it stricter (29.09.2026). -->
-            <template v-if="verdict.tyre?.summary">
-                <p class="fit__tyre-summary"><ValueText :text="tyreSummary ?? verdict.tyre.summary" /></p>
+            <!-- Where the tyres are refused or unconfirmed, the reason and its document, the sum one click away — open at once
+                 where we say no (R-17: what is unknown, and why). Where they are confirmed, the minimum they meet („mindestens
+                 Tragfähigkeitsindex …“) is not said since D-524 (Storefront 2.1 items 1, 8, 10): the tyres offered meet it all the
+                 same (TyreEligibility). -->
+            <template v-if="verdict.tyre?.summary && tyreNotGranted">
+                <p class="fit__tyre-summary"><ValueText :text="verdict.tyre.summary" /></p>
                 <p v-if="verdict.tyre.basis" class="fit__tyre-basis">{{ verdict.tyre.basis }}</p>
                 <details v-if="verdict.tyre.lines.length" class="fit__sum" :open="verdict.tyre.open || undefined">
                     <summary class="fit__sum-toggle">So haben wir gerechnet</summary>
@@ -418,23 +413,20 @@ const openLead = computed(() => {
                     </ul>
                 </details>
             </template>
-            <!-- Without them: the document's thresholds and the fields to compare, in full (R-03). -->
-            <ul v-else-if="verdict.tyre?.lines.length" class="fit__tyre-lines">
+            <!-- Where the tyres wait for the car's figures: the document's thresholds and the fields to compare, in full (R-03). -->
+            <ul v-else-if="!verdict.tyre?.summary && verdict.tyre?.lines.length" class="fit__tyre-lines">
                 <li v-for="line in verdict.tyre.lines" :key="line"><ValueText :text="line" /></li>
             </ul>
             <!-- Finding 103: an unverified size is no dead end — what the customer can do now. Where the answer waits for the car's
-                 papers, the way on is the form right below (D-286). No table settles it later by itself: every Gutachten reads
+                 figures, the way on is a message to us (D-524). No table settles it later by itself: every Gutachten reads
                  ETRTO's (D-459), so the sentence promises nothing it cannot keep. -->
             <p v-if="tyreOpen && !owed.length" class="fit__open-next" data-open="next">
                 Wenn du deine Wunschreifen nennst, prüfen wir sie vorab von Hand.
                 <Link v-if="askHref" class="link fit__open-ask" :href="askHref">Wunschreifen nennen</Link>
             </p>
-            <!-- 8.1, 8.2 and T from the customer's papers: optional, and what turns the tyre line into a sum. -->
-            <!-- Keyed by the car: another car chosen meanwhile (in another tab) gets a fresh form, never the
-                 last car's figures under its name (C-08). -->
-            <!-- Also where the customer's own figures made the answer negative: theirs stay one press from changing (the
-                 interaction review of D-291) — a mistyped 1.610 kg must not take away the way to correct it. -->
-            <PapersForm v-if="vehicle && (verdict.tyre || vehicle.papers)" :key="vehicle.id" :vehicle-id="vehicle.id" :papers="vehicle.papers ?? null" :known="vehicle.figures ?? null" :power-kw="vehicle.powerKw ?? null" :asked="owed" :start-closed="rimSells" />
+            <p v-if="tyreOpen && owed.length && askHref" class="fit__open-next" data-open="next">
+                <Link class="link fit__open-ask" :href="askHref">Schreib uns</Link>
+            </p>
 
             <!-- Auflagen in full sentences. They cost the customer money and time; burying them is
                  both a conversion problem and a trust problem. With the detail, in the order they are done. -->
@@ -623,7 +615,7 @@ const openLead = computed(() => {
     color: var(--ink);
 }
 
-/* The answer, then its document: two lines, always there. */
+/* The reason, then its document: two lines, where the tyres are refused or unconfirmed. */
 .fit__tyre-summary {
     margin: var(--sp-8) 0 0;
     font-size: var(--fs-small);
@@ -639,10 +631,13 @@ const openLead = computed(() => {
     color: var(--c-ink-2);
 }
 
+
+
 /* The sum, one click away and inline: a native disclosure, so it works without script and on a phone. */
 .fit__sum {
     margin: var(--sp-8) 0 0;
 }
+
 
 /* A finger's target (DIRECTION §6, 44 px) without moving the line (D-11). */
 @media (pointer: coarse) {

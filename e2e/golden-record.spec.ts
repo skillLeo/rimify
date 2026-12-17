@@ -256,21 +256,22 @@ test('the golden record, from the supplier file to the frozen proof in Verkauf',
         await cookies.click()
     }
 
-    await page.getByRole('tab', { name: 'HSN/TSN' }).click()
-    await page.getByLabel('HSN (Feld 2.1)').fill(keys.hsn)
-    await page.getByLabel('TSN (Feld 2.2)').fill(keys.tsn)
+    // The homepage's selector is the /felgen-suchen one since the client's #15 (D-531): a car chosen comes back here.
+    const hero = page.locator('#h2')
+    await hero.getByRole('tab', { name: 'HSN/TSN' }).click()
+    await hero.getByLabel('HSN', { exact: true }).fill(keys.hsn)
+    await hero.getByLabel('TSN', { exact: true }).fill(keys.tsn)
     await shot(page, '07-shop-hsn-tsn')
-    await page.locator('.sel__go').click()
+    await hero.getByRole('button', { name: 'Fahrzeug wählen' }).click()
 
     // Several cars behind one pair of numbers: the chooser, never a guess (R-01).
-    const chooser = page.locator('.sel__candidate', { hasText: keys.name.split(' ').slice(1).join(' ') })
+    const chooser = hero.locator('.vsel__candidate', { hasText: keys.name.split(' ').slice(1).join(' ') })
 
     if (await chooser.first().isVisible({ timeout: 5_000 }).catch(() => false)) {
-        await chooser.first().locator('input').check()
-        await page.getByRole('button', { name: 'Dieses Fahrzeug wählen' }).click()
+        await chooser.first().click()
     }
 
-    await page.waitForURL(/\/felgen/, { timeout: 20_000 })
+    await expect(hero.getByText('Dein Fahrzeug')).toBeVisible({ timeout: 20_000 })
     await waitForApp(page)
 
     // ── 8 · The Felge, its verdict, its Auflage, the PDF at the row's page ───────────────
@@ -283,17 +284,18 @@ test('the golden record, from the supplier file to the frozen proof in Verkauf',
     await page.waitForURL(/\/felgen\/[^/?]+/)
     await waitForApp(page)
 
-    const panel = page.locator('.rcheck-panel').first()
+    const panel = page.locator('[data-rimify-check]').first()
     await expect(panel).toContainText(/freigegeben/i)
     // The Auflage as a sentence, in the panel's list or its overview of the wording below — never „Keine Eintragung erforderlich.“,
     // which stood here until D-486 and counted as a line.
     // The answer and its sizes in sight. The golden paper asks nothing of the car: no Auflage and no Eintragung, so no line
     // for them — never „Keine Eintragung erforderlich.“, which stood here until D-486.
     await expect(panel.locator('.rcheck-panel__vehicle')).toContainText(/freigegeben/i)
-    await expect(panel.locator('.fit__tyres')).toContainText(/R18/)
+    // D-528: no list of sizes in the box — the section below says what the Gutachten asks with which tyres.
+    await expect(panel).not.toContainText('Zulässige Reifengrößen')
     await expect(panel).not.toContainText('Keine Eintragung')
 
-    const pdf = panel.locator('.fit__pdf a')
+    const pdf = panel.locator('.rcb__actions a[target="_blank"]').first()
     await expect(pdf).toHaveAttribute('href', new RegExp(`#page=${PAGE}$`))
     const file = await page.request.get(((await pdf.getAttribute('href')) ?? '').replace(/#.*$/, ''))
     expect(file.ok()).toBe(true)

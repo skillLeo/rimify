@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Domain\Fitment\Data\BuildFromName;
-use App\Domain\Fitment\Data\PapersFigures;
 use App\Domain\Fitment\Data\TyreSize;
 use App\Domain\Fitment\Data\VehicleBuild;
 use App\Domain\Fitment\Derivation\IndexTables;
@@ -65,15 +64,6 @@ it('reads a load at a percentage only between 1 and 100 and a capacity only wher
         ->and($deriver->forAxleAt(1235, 95)?->index)->toBe(93)
         ->and($deriver->indexForCapacity(560)?->index)->toBe(88)
         ->and($deriver->indexForCapacity(561))->toBeNull();
-});
-
-it('keeps no figure from the papers that lies outside its range, and none where nothing was given', function (): void {
-    expect(PapersFigures::tryFrom(PapersFigures::AXLE_MIN_KG - 1, null, null))->toBeNull()
-        ->and(PapersFigures::tryFrom(null, PapersFigures::AXLE_MAX_KG + 1, null))->toBeNull()
-        ->and(PapersFigures::tryFrom(1210, 1235, PapersFigures::SPEED_MAX_KMH + 1))->toBeNull()
-        ->and(PapersFigures::tryFrom(1210, 1235, 280, PapersFigures::POWER_MIN_KW - 1))->toBeNull()
-        ->and(PapersFigures::tryFrom(null, null, null))->toBeNull()
-        ->and(PapersFigures::tryFrom(1210, 1235, 280)?->topSpeedKmh)->toBe(280);
 });
 
 it('reads no body form from a word the name negates — „ohne Kombi“ is not a Kombi', function (): void {

@@ -22,6 +22,10 @@
  * Where a paper names two versions for the car, one on each axle (the client's fourth change), they are one thing to buy: a set,
  * `setsHere` under each diameter it holds. Such a version has no chip of its own and is never four. `selected` stays the version in
  * view, as the diameter chips show it; `selectedSet` is what is bought.
+ *
+ * Only as Kompletträder (D-529, the client's Storefront 2.1 item 16): with „Nur Felgen“ chosen (`setsOn` false) there is no set,
+ * and a version that goes on the car only inside one is a single version for one axle — struck through, named by its axle, never
+ * chosen. A set in the address then opens on the first fitting single size, of the set's own diameter where it has one.
  */
 
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
@@ -89,6 +93,8 @@ export interface VariantOption {
     /** Approved with its tyres unconfirmed (finding 103): grey, choosable — as a diameter chip. */
     readonly unconfirmed: boolean
     readonly reason: string | null
+    /** A version for one axle only (standing `axle`): which, where the record says it (D-529). */
+    readonly axle: 'vorne' | 'hinten' | null
 }
 
 /** One diameter of the one dropdown (A1): what the car may have, and the rest, struck and never a choice. */
@@ -206,7 +212,9 @@ export function useConfigurator(
     /** The sets of two versions the car's papers name. */
     wheelSets: () => ProduktSet[] = () => [],
     /** A set named in the link (`satz`). */
-    initialSetKey: string | null = null
+    initialSetKey: string | null = null,
+    /** Whether sets are on offer: „Kompletträder“ yes, „Nur Felgen“ no (D-529). */
+    setsOn: () => boolean = () => true
 ): Configurator {
     const finishId = ref(firstFinishId)
     const configId = ref<number | null>(initialConfigId)
@@ -224,13 +232,32 @@ export function useConfigurator(
      * disabled chip and a blocked button.
      */
     const selected = computed<ProduktConfig | null>(() => {
+        // Without sets, a version only for a set is never the one in view (D-529).
+        const single = (config: ProduktConfig | undefined): ProduktConfig | undefined => (config !== undefined && (setsOn() || config.onlyInSet !== true) ? config : undefined)
         const explicit = forFinish.value.find((c) => c.id === configId.value)
         const opening = openOn()[String(finishId.value)] ?? null
+        const sameDiameter = explicit === undefined ? null : best(forFinish.value.filter((c) => c.diameterIn === explicit.diameterIn && sellable(c)))
 
-        return explicit ?? forFinish.value.find((c) => c.id === opening) ?? best(forFinish.value)
+        return single(explicit) ?? sameDiameter ?? single(forFinish.value.find((c) => c.id === opening)) ?? best(forFinish.value)
     })
 
-    const setsOfFinish = computed(() => wheelSets().filter((set) => set.finishId === finishId.value))
+    const allSets = computed(() => wheelSets().filter((set) => set.finishId === finishId.value))
+    const setsOfFinish = computed(() => (setsOn() ? allSets.value : []))
+
+    /* The axle a version for one axle goes on, where the record says which: its side in every set it stands in, else the one axle its
+     * answer names sizes for. Both, or neither: no axle is named (R-17). */
+    function axleOf(config: ProduktConfig): 'vorne' | 'hinten' | null {
+        const sides = new Set(allSets.value.flatMap((set) => [...(set.frontId === config.id ? ['vorne' as const] : []), ...(set.rearId === config.id ? ['hinten' as const] : [])]))
+
+        if (sides.size > 0) {
+            return sides.size === 1 ? [...sides][0]! : null
+        }
+
+        const front = (config.verdict?.tyreSizesFront ?? []).length > 0
+        const rear = (config.verdict?.tyreSizesRear ?? []).length > 0
+
+        return front === rear ? null : front ? 'vorne' : 'hinten'
+    }
     const standsInSet = (config: ProduktConfig): boolean => setsOfFinish.value.some((set) => set.frontId === config.id || set.rearId === config.id)
 
     const selectedSet = computed<ProduktSet | null>(() => {
@@ -312,6 +339,7 @@ export function useConfigurator(
                     standing: blocked ? (config.onlyInSet === true ? 'axle' : standingOf(config.verdict)) : null,
                     unconfirmed,
                     reason: blocked || unconfirmed ? reasonFor([config]) : null,
+                    axle: blocked && config.onlyInSet === true ? axleOf(config) : null,
                 }
             })
     }
