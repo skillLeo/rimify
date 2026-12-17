@@ -49,6 +49,7 @@ use App\Services\Storefront\OpeningSize;
 use App\Services\Storefront\ProductCards;
 use App\Services\Storefront\ProductJsonLd;
 use App\Services\Storefront\RecentlyViewed;
+use App\Services\Storefront\TyreStepQuery;
 use App\Services\Storefront\VehicleTree;
 use App\Support\AvailabilityEnquiry;
 use App\Support\GermanFormat;
@@ -1011,10 +1012,11 @@ class FelgenController extends Controller
     }
 
     /**
-     * The pairs of an offer as the page shows them (#20, D-105; D-335): each with its sets priced two per axle by the one
-     * pricer, in every active Wuchtgewichte colour, with each tyre's EU label; why a pair has no set — the axle we have
-     * no tyre for, by name —; and its Auflagen for each axle under the axle's name (ConditionGroups, as each size's are
-     * under its own, D-199), the Eintragung the set as a whole needs. Nothing here decides a pair.
+     * The pairs of an offer as the page shows them (#20, D-105; D-335): each with how many tyres each axle has, the cheapest
+     * set that goes together — two per axle, by the one pricer, for the product page's „ab“ —, why a pair has no set — the axle
+     * we have no tyre for, by name —, and its Auflagen for each axle under the axle's name (ConditionGroups, as each size's are
+     * under its own, D-199), the Eintragung the set as a whole needs. No list of sets: the customer chooses a tyre per axle in
+     * the Komplettrad's tyre step (the client's Storefront 2.1 item 4, D-532, tyreStep()). Nothing here decides a pair.
      *
      * @param  Collection<int, BalanceWeightColour>  $colours
      * @return array{0: list<array<string, mixed>>, 1: bool}
@@ -1023,93 +1025,37 @@ class FelgenController extends Controller
     {
         // Two versions of the rim: the rear axle's tyre on the rear version, at its own price.
         $rearRim = $rearConfig ?? $config;
+        $cheapest = [];
 
-        $ids = [];
-
-        foreach ($offer->pairs as $pair) {
-            foreach ($pair->sets as $set) {
-                $ids[] = $set['front']->id;
-                $ids[] = $set['rear']->id;
-            }
+        foreach ($offer->pairs as $i => $pair) {
+            $cheapest[$i] = $pair->cheapestSet();
         }
 
-        $variants = TyreVariant::query()->with('brand')->whereIn('id', array_values(array_unique($ids)))->get()->keyBy('id');
+        $ids = array_merge([], ...array_map(static fn (?array $set): array => $set === null ? [] : [$set[0]->id, $set[1]->id], array_values($cheapest)));
+        $variants = TyreVariant::query()->whereIn('id', array_values(array_unique($ids)))->get()->keyBy('id');
         $groups = $verdict->conditionGroups();
         $priceOpen = false;
         $pairs = [];
 
-        foreach ($offer->pairs as $pair) {
-            $sets = [];
+        foreach ($offer->pairs as $i => $pair) {
+            $from = null;
+            $set = $cheapest[$i];
+            $front = $set === null ? null : $variants->get($set[0]->id);
+            $rear = $set === null ? null : $variants->get($set[1]->id);
 
-            foreach ($pair->sets as $set) {
-                $front = $variants->get($set['front']->id);
-                $rear = $variants->get($set['rear']->id);
-
-                if (! $front instanceof TyreVariant || ! $rear instanceof TyreVariant) {
-                    continue;
-                }
-
+            if ($front instanceof TyreVariant && $rear instanceof TyreVariant) {
                 $frontPrice = $this->pricer->perWheel($config, $front, $colour);
                 $rearPrice = $this->pricer->perWheel($rearRim, $rear, $colour);
                 $priceOpen = $priceOpen || ! $frontPrice->complete() || ! $rearPrice->complete();
-                $frontWheel = Money::fromMinor($frontPrice->knownPerWheelCents(), $frontPrice->currency);
-                $rearWheel = Money::fromMinor($rearPrice->knownPerWheelCents(), $rearPrice->currency);
-                $forFour = LinePrice::total($frontWheel, TyreEligibility::MIXED_PER_AXLE)->plus(LinePrice::total($rearWheel, TyreEligibility::MIXED_PER_AXLE));
-                $frontTyre = Money::fromMinor((int) $front->price_cents, $frontPrice->currency);
-                $rearTyre = Money::fromMinor((int) $rear->price_cents, $rearPrice->currency);
-                $tyreSet = LinePrice::total($frontTyre, TyreEligibility::MIXED_PER_AXLE)->plus(LinePrice::total($rearTyre, TyreEligibility::MIXED_PER_AXLE));
-
-                $sets[] = [
-                    'key' => $front->id.'-'.$rear->id,
-                    'frontTyreId' => (int) $front->id,
-                    'rearTyreId' => (int) $rear->id,
-                    'brandName' => (string) $front->brand?->name,
-                    'name' => (string) $front->name,
-                    // Two profile types, or two makers, where the document allows it (D-336): the page names each axle's tyre.
-                    'rearBrandName' => (string) $rear->brand?->name,
-                    'rearName' => (string) $rear->name,
-                    'season' => (string) $front->season,
-                    'seasonLabel' => TyreSeason::from((string) $front->season)->longLabelDe(),
-                    // The four tyres alone, as their card says it: each axle's own price, the set added up on the server.
-                    'frontTyrePrice' => $frontTyre->format(),
-                    'rearTyrePrice' => $rearTyre->format(),
-                    // Each axle's two on their own, for the Komplettrad's lines (the client's lists: Storefront 2.1 item 6, D-527).
-                    'frontTyreSet' => LinePrice::total($frontTyre, TyreEligibility::MIXED_PER_AXLE)->format(),
-                    'rearTyreSet' => LinePrice::total($rearTyre, TyreEligibility::MIXED_PER_AXLE)->format(),
-                    'tyreSetCents' => $tyreSet->toMinor(),
-                    'tyreSet' => $tyreSet->format(),
-                    'frontFacts' => $front->factsDe(),
-                    'rearFacts' => $rear->factsDe(),
-                    'frontLabel' => $front->label(),
-                    'rearLabel' => $rear->label(),
-                    'perWheelFront' => $frontWheel->format(),
-                    'perWheelRear' => $rearWheel->format(),
-                    'forFourCents' => $forFour->toMinor(),
-                    'forFour' => $forFour->format(),
-                    'prices' => $colours->map(function (BalanceWeightColour $c) use ($config, $rearRim, $front, $rear): array {
-                        $frontPrice = $this->pricer->perWheel($config, $front, $c);
-                        $rearPrice = $this->pricer->perWheel($rearRim, $rear, $c);
-                        $frontWheel = Money::fromMinor($frontPrice->knownPerWheelCents(), $frontPrice->currency);
-                        $rearWheel = Money::fromMinor($rearPrice->knownPerWheelCents(), $rearPrice->currency);
-                        $forFour = LinePrice::total($frontWheel, TyreEligibility::MIXED_PER_AXLE)->plus(LinePrice::total($rearWheel, TyreEligibility::MIXED_PER_AXLE));
-
-                        return [
-                            'colourId' => (int) $c->id,
-                            'perWheelFront' => $frontWheel->format(),
-                            'perWheelRear' => $rearWheel->format(),
-                            'forFourCents' => $forFour->toMinor(),
-                            'forFour' => $forFour->format(),
-                        ];
-                    })->values()->all(),
-                    // Each tyre's EU label near its price (Regulation (EU) 2020/740, D-303) — one tyre on both axles, one label.
-                    'frontEu' => Basket::euLabel($front),
-                    'rearEu' => (int) $rear->id === (int) $front->id ? null : Basket::euLabel($rear),
-                    'isDemo' => $front->refusedAsDemo() || $rear->refusedAsDemo(),
-                ];
+                $forFour = LinePrice::total(Money::fromMinor($frontPrice->knownPerWheelCents(), $frontPrice->currency), TyreEligibility::MIXED_PER_AXLE)
+                    ->plus(LinePrice::total(Money::fromMinor($rearPrice->knownPerWheelCents(), $rearPrice->currency), TyreEligibility::MIXED_PER_AXLE));
+                $from = ['forFourCents' => $forFour->toMinor(), 'forFour' => $forFour->format()];
             }
 
             $pairs[] = [
                 'key' => $pair->pairing->key(),
+                // The combination in the address (`?kombination=225-35-19_255-30-19`): the step opens on it.
+                'slug' => self::pairSlug($pair),
                 'number' => $pair->pairing->number,
                 'front' => $pair->front->labelDe(),
                 'rear' => $pair->rear->labelDe(),
@@ -1118,11 +1064,237 @@ class FelgenController extends Controller
                 // Why there is no set: the axle we have no tyre for, by name — never another size in its stead (D-335).
                 'noSet' => $pair->noSetSentenceDe(),
                 'answer' => self::pairAnswer($pair, $groups, $verdict->requiresEntry),
-                'sets' => $sets,
+                'tyres' => ['front' => count($pair->fronts), 'rear' => count($pair->rears)],
+                'from' => $from,
             ];
         }
 
         return [$pairs, $priceOpen];
+    }
+
+    /** A combination's name in the address: its sizes, front first — `225-35-19_255-30-19`. */
+    private static function pairSlug(MixedPair $pair): string
+    {
+        return str_replace(['/', '|'], ['-', '_'], $pair->pairing->key());
+    }
+
+    /** What a row opens with, and adds per press of „Weitere Reifen“ (D-532). */
+    public const STEP_PAGE = 12;
+
+    /**
+     * The Komplettrad's tyre step as rows of tiles (the client's lists: Storefront 2.1 items 3–5, D-532): four alike, one row; a
+     * tyre per axle, a row for each axle of the combination chosen — never a list of every front with every rear. Each row holds
+     * the tyres the engine permits on that axle in the combination's exact size at its own minimum, filtered, ordered and paged
+     * here on the server (STEP_PAGE a page), and the tyre chosen in it, wherever it stands. Each tile is priced two per axle — or
+     * four — on its own version of the rim, by the one pricer, in every active Wuchtgewichte colour, and carries `match`: two tiles
+     * of a combination go together exactly where theirs are equal (MixedPair::matchKey()), so the page greys out what does not.
+     *
+     * Everything chosen comes from the address and is believed only as far as the engine permits it: a tyre it does not permit
+     * on that axle — another size, a lower index or symbol, gone from the shelf — is not chosen, and `gone` says so (R-11 asks
+     * the basket again on the add). Empty rows where no car is chosen or nothing is offered: the row of the version says why.
+     *
+     * @return array<string, mixed>
+     */
+    public function tyreStep(Request $request, WheelConfig $config, ?WheelConfig $rearConfig, TyreStepQuery $query): array
+    {
+        $empty = ['modes' => ['same' => false, 'mixed' => false], 'mode' => null, 'pair' => null, 'rows' => [], 'gone' => false,
+            'filter' => ['seasons' => $query->seasons, 'brands' => $query->brands, 'sort' => $query->sort], 'facets' => ['seasons' => [], 'brands' => []],
+            'pageSize' => self::STEP_PAGE];
+        $vehicleId = $this->vehicleId($request);
+        $colour = $vehicleId === null ? null : BalanceWeightColour::default();
+
+        if ($vehicleId === null || $colour === null || ! $config->available || ($rearConfig !== null && ! $rearConfig->available)) {
+            return $empty;
+        }
+
+        $set = $rearConfig === null ? null : $this->wheelSets->find($vehicleId, (int) $config->id, (int) $rearConfig->id);
+        $verdict = $rearConfig === null ? ($this->resolver->resolveMany($vehicleId, [(int) $config->id])[(int) $config->id] ?? null) : $set?->combined();
+
+        if ($verdict === null) {
+            return $empty;
+        }
+
+        $colours = BalanceWeightColour::query()->active()->orderBy('sort_order')->orderBy('id')->get();
+        $rearRim = $rearConfig ?? $config;
+
+        // Four alike: what the product page offers as four (komplettradFor()), each asked for four on the shelf.
+        $same = [];
+        $sameOffer = $rearConfig === null ? $this->eligibility->offerFor($verdict) : null;
+
+        if ($sameOffer !== null && $sameOffer->refusal === null) {
+            $same = array_values(array_filter($sameOffer->tyres, fn (TyreRecord $t): bool => $this->eligibility->permits($verdict, $t, self::SET_OF) === null));
+        }
+
+        // A tyre per axle: the Gutachten's combinations, or the pairs of its table (mischbereifungFor()).
+        $mixed = $this->eligibility->mixedOfferFor($verdict);
+        $pairs = $mixed->refusal === null ? $mixed->pairs : [];
+        $modes = ['same' => $same !== [], 'mixed' => $pairs !== []];
+        $mode = match (true) {
+            $query->mode === 'mixed' && $modes['mixed'], ! $modes['same'] && $modes['mixed'] => 'mixed',
+            $modes['same'] => 'same',
+            default => null,
+        };
+
+        if ($mode === null) {
+            return [...$empty, 'modes' => $modes];
+        }
+
+        $pair = null;
+
+        if ($mode === 'mixed') {
+            foreach ($pairs as $candidate) {
+                if (self::pairSlug($candidate) === $query->pair) {
+                    $pair = $candidate;
+                }
+            }
+
+            $pair ??= array_values(array_filter($pairs, static fn (MixedPair $p): bool => $p->hasSet()))[0] ?? $pairs[0];
+        }
+
+        // The rows, each with its whole list as the engine permits it, the tyre named in the address checked against it.
+        $rows = $mode === 'same'
+            ? [['axle' => 'alle', 'title' => 'Vorder- und Hinterachse', 'rim' => $config, 'count' => self::SET_OF, 'all' => $same, 'named' => $query->tyre]]
+            : [
+                ['axle' => 'vorne', 'title' => 'Vorderachse', 'size' => $pair->front->labelDe(), 'rim' => $config, 'count' => TyreEligibility::MIXED_PER_AXLE, 'all' => $pair->fronts, 'named' => $query->front],
+                ['axle' => 'hinten', 'title' => 'Hinterachse', 'size' => $pair->rear->labelDe(), 'rim' => $rearRim, 'count' => TyreEligibility::MIXED_PER_AXLE, 'all' => $pair->rears, 'named' => $query->rear],
+            ];
+        $gone = false;
+
+        foreach ($rows as $i => $row) {
+            $chosen = null;
+
+            foreach ($row['all'] as $tyre) {
+                if ($tyre->id === $row['named']) {
+                    $chosen = $tyre;
+                }
+            }
+
+            $gone = $gone || ($row['named'] !== 0 && $chosen === null);
+            $rows[$i]['chosen'] = $chosen;
+        }
+
+        // A rear that does not go with the front chosen is no choice: the front stays, the rear is asked again.
+        if ($mode === 'mixed' && $rows[0]['chosen'] !== null && $rows[1]['chosen'] !== null && ! $pair->together($rows[0]['chosen'], $rows[1]['chosen'])) {
+            $rows[1]['chosen'] = null;
+            $gone = true;
+        }
+
+        // The filters: what is offered on the rows, before any is applied; then each row filtered, ordered and paged.
+        $everything = array_merge([], ...array_map(static fn (array $row): array => $row['all'], $rows));
+        $seasons = [];
+
+        foreach (TyreSeason::cases() as $season) {
+            if (array_filter($everything, static fn (TyreRecord $t): bool => $t->season === $season->value) !== []) {
+                $seasons[] = ['value' => $season->value, 'label' => $season->longLabelDe()];
+            }
+        }
+
+        $brands = array_values(array_unique(array_filter(array_map(static fn (TyreRecord $t): string => trim((string) $t->brandName), $everything), static fn (string $b): bool => $b !== '')));
+        usort($brands, static fn (string $a, string $b): int => strcasecmp($a, $b));
+        $wanted = array_map('mb_strtolower', $query->brands);
+        $kept = static fn (TyreRecord $t): bool => ($query->seasons === [] || in_array((string) $t->season, $query->seasons, true))
+            && ($wanted === [] || in_array(mb_strtolower(trim((string) $t->brandName)), $wanted, true));
+        $order = match ($query->sort) {
+            'preis-ab' => static fn (TyreRecord $a, TyreRecord $b): int => [$b->priceCents, $a->id] <=> [$a->priceCents, $b->id],
+            'marke' => static fn (TyreRecord $a, TyreRecord $b): int => strcasecmp((string) $a->brandName, (string) $b->brandName) ?: strcasecmp((string) $a->name, (string) $b->name) ?: [$a->priceCents, $a->id] <=> [$b->priceCents, $b->id],
+            default => static fn (TyreRecord $a, TyreRecord $b): int => [$a->priceCents, $a->id] <=> [$b->priceCents, $b->id],
+        };
+        $ids = [];
+
+        foreach ($rows as $i => $row) {
+            $list = array_values(array_filter($row['all'], $kept));
+            usort($list, $order);
+            $pages = max(1, min($query->pages[$row['axle']], (int) ceil(count($list) / self::STEP_PAGE)));
+            $rows[$i]['shown'] = array_slice($list, 0, $pages * self::STEP_PAGE);
+            $rows[$i]['total'] = count($list);
+            $rows[$i]['pages'] = $pages;
+            $ids = [...$ids, ...array_map(static fn (TyreRecord $t): int => $t->id, $rows[$i]['shown']), ...($row['chosen'] === null ? [] : [$row['chosen']->id])];
+        }
+
+        $variants = TyreVariant::query()->with('brand')->whereIn('id', array_values(array_unique($ids)))->get()->keyBy('id');
+        $groups = $verdict->conditionGroups();
+        $card = function (TyreRecord $tyre, array $row) use ($variants, $colour, $colours, $groups, $pair, $mode): ?array {
+            $variant = $variants->get($tyre->id);
+
+            return $variant instanceof TyreVariant ? $this->stepCard($variant, $row['rim'], $row['count'], $colour, $colours,
+                $pair === null ? null : $pair->matchKey($tyre),
+                // Four alike: the answer for the tyre's own size, as the basket line will say it (D-523); a combination's is the pair's.
+                $mode === 'same' ? $groups->toArray(TyreSize::keyOf((int) $variant->width_mm, (int) $variant->aspect, (float) $variant->diameter_in)) : null) : null;
+        };
+        $out = [];
+
+        foreach ($rows as $row) {
+            // Four alike in one size only: that size and its answer before a tyre is chosen (D-488) — one size, one answer.
+            $sizes = array_values(array_unique(array_map(static fn (TyreRecord $t): string => $t->size()->key(), $row['all'])));
+            $one = $row['axle'] === 'alle' && count($sizes) === 1 ? $row['all'][0]->size() : null;
+
+            $out[] = [
+                'axle' => $row['axle'],
+                'title' => $row['title'],
+                'size' => $row['size'] ?? $one?->labelDe(),
+                'answer' => $one === null ? null : $groups->toArray($one->key()),
+                'count' => $row['count'],
+                'total' => $row['total'],
+                'offered' => count($row['all']),
+                'pages' => $row['pages'],
+                'tyres' => array_values(array_filter(array_map(static fn (TyreRecord $t): ?array => $card($t, $row), $row['shown']))),
+                'chosen' => $row['chosen'] === null ? null : $card($row['chosen'], $row),
+            ];
+        }
+
+        return [
+            'modes' => $modes,
+            'mode' => $mode,
+            'pair' => $pair === null ? null : self::pairSlug($pair),
+            'rows' => $pair !== null && ! $pair->hasSet() ? [] : $out,
+            'gone' => $gone,
+            'filter' => ['seasons' => $query->seasons, 'brands' => array_values(array_filter($brands, static fn (string $b): bool => in_array(mb_strtolower($b), $wanted, true))), 'sort' => $query->sort],
+            'facets' => ['seasons' => $seasons, 'brands' => $brands],
+            'pageSize' => self::STEP_PAGE,
+        ];
+    }
+
+    /**
+     * One tyre as a tile of the tyre step (D-532): `count` of it on its axle — two, or four alike — on that axle's version of the
+     * rim, priced by the one pricer in the default colour and in every active one; the figures the server's, each its own (R-10).
+     *
+     * @param  Collection<int, BalanceWeightColour>  $colours
+     * @param  array<string, mixed>|null  $answer
+     * @return array<string, mixed>
+     */
+    private function stepCard(TyreVariant $variant, WheelConfig $rim, int $count, BalanceWeightColour $colour, Collection $colours, ?string $match, ?array $answer): array
+    {
+        $price = $this->pricer->perWheel($rim, $variant, $colour);
+        $perWheel = Money::fromMinor($price->knownPerWheelCents(), $price->currency);
+        $tyre = Money::fromMinor((int) $variant->price_cents, $price->currency);
+
+        return [
+            'id' => (int) $variant->id,
+            'brandName' => (string) $variant->brand?->name,
+            'name' => (string) $variant->name,
+            'season' => (string) $variant->season,
+            'seasonLabel' => TyreSeason::from((string) $variant->season)->longLabelDe(),
+            'sizeLabel' => $variant->label(),
+            'facts' => $variant->factsDe(),
+            'count' => $count,
+            'tyrePrice' => $tyre->format(),
+            'tyresCents' => LinePrice::total($tyre, $count)->toMinor(),
+            'tyres' => LinePrice::total($tyre, $count)->format(),
+            'perWheel' => $perWheel->format(),
+            'wheelsCents' => LinePrice::total($perWheel, $count)->toMinor(),
+            'wheels' => LinePrice::total($perWheel, $count)->format(),
+            'priceOpen' => ! $price->complete(),
+            'prices' => $colours->map(function (BalanceWeightColour $c) use ($rim, $variant, $count): array {
+                $price = $this->pricer->perWheel($rim, $variant, $c);
+                $perWheel = Money::fromMinor($price->knownPerWheelCents(), $price->currency);
+
+                return ['colourId' => (int) $c->id, 'wheelsCents' => LinePrice::total($perWheel, $count)->toMinor(), 'wheels' => LinePrice::total($perWheel, $count)->format()];
+            })->values()->all(),
+            'label' => Basket::euLabel($variant),
+            'isDemo' => $variant->refusedAsDemo(),
+            'match' => $match,
+            'answer' => $answer,
+        ];
     }
 
     /**

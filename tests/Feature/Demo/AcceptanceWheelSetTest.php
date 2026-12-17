@@ -90,7 +90,7 @@ it('gives the shop what the mockup shows: a set for the car, sold, and tyres acr
     expect($offer->refusal)->toBeNull()
         ->and($offer->pairs)->toHaveCount(2)
         // Each combination can be bought: no dead end in the demonstration.
-        ->and(array_map(static fn ($pair): bool => $pair->sets !== [], $offer->pairs))->toBe([true, true]);
+        ->and(array_map(static fn ($pair): bool => $pair->hasSet(), $offer->pairs))->toBe([true, true]);
 
     // On one wheel alone nothing has changed: its axle's sizes, and no pair.
     expect($set->front->rear->hasPermittedSizes())->toBeFalse()

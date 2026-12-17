@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '../fixtures'
 import { CARS, PRODUCT, box, onSize, open, pageProps, throughExtras, toTyres, withCar } from './support'
 
@@ -103,9 +104,9 @@ test('front and rear different on a phone: the tyres stand within a few screens,
     const step = await box(page.locator('.kf-step'))
 
     expect(card.y - step.y, 'the first tyre stands far down the page').toBeLessThan(1_400)
-    // Since D-488 in the RIMIFY-Check for the chosen sizes, folded there as before (D-197).
-    await expect(page.locator('[data-set-answer] details.cc__fold summary')).toHaveText(/Auflagen und Hinweise aus dem Gutachten anzeigen$/)
-    expect(await page.locator('[data-set-answer] details.cc__fold').getAttribute('open')).toBeNull()
+    // The RIMIFY-Check for the combination, under its tiles (D-532): its Auflagen folded behind their count, as before (D-197).
+    await expect(page.locator('[data-rimify-check] details.rcb__fold summary')).toHaveText(/Auflagen und Hinweise aus dem Gutachten anzeigen$/)
+    expect(await page.locator('[data-rimify-check] details.rcb__fold').getAttribute('open')).toBeNull()
 })
 
 // The interaction review of Phase 4: the second set's „Mit“ charged the first set's sensors unasked, and the same set could go in twice.
@@ -177,7 +178,8 @@ test('a step asked for without what it needs opens the first that can be shown',
     await expect(page.locator('.kf-basket')).toHaveCount(0)
 })
 
-/* The acceptance set holds one maker and one season, so it has no filter to press; pressing them is Komplettrad/Index.test.ts, on eight tyres. */
+/* The acceptance set holds one maker and one season, so it has no filter to press; pressing them is Komplettrad/Index.test.ts. The order
+ * is the server's since D-532: each change asks it for the rows again, the address saying which. */
 test('the order: by price either way and by brand, and the count says how many fit', { tag: '@kunde-18' }, async ({ page }) => {
     await withCar(page, 'x3', PRODUCT)
     await onSize(page, 19, 'Schwarz matt')
@@ -188,18 +190,24 @@ test('the order: by price either way and by brand, and the count says how many f
     const total = await cards.count()
 
     expect(total, 'the X3 at 19 Zoll is offered tyres').toBeGreaterThan(1)
-    await expect(page.locator('.kf-count')).toHaveText(`${total} Reifen passen`)
+    await expect(page.locator('.ar__count')).toHaveText(`${total} Reifen`)
 
     const prices = async (): Promise<number[]> =>
         (await page.locator('[data-tyre-card] .tc__set').allTextContents()).map((text) => Number(text.replace(/[^\d,]/g, '').replace(',', '.')))
     const brands = async (): Promise<string[]> => (await page.locator('[data-tyre-card] .tc__brand').allTextContents()).map((text) => text.trim())
 
-    await page.locator('.kf-sort__select').selectOption('preis-auf')
+    // The cheapest first unless asked otherwise.
     expect(await prices()).toEqual([...(await prices())].sort((a, b) => a - b))
     await page.locator('.kf-sort__select').selectOption('preis-ab')
+    await expect(page).toHaveURL(/sortierung=preis-ab/)
     expect(await prices()).toEqual([...(await prices())].sort((a, b) => b - a))
     await page.locator('.kf-sort__select').selectOption('marke')
+    await expect(page).toHaveURL(/sortierung=marke/)
     expect(await brands()).toEqual([...(await brands())].sort((a, b) => a.localeCompare(b, 'de')))
+    // Back to the cheapest first: no word of it in the address.
+    await page.locator('.kf-sort__select').selectOption('preis-auf')
+    await expect(page).not.toHaveURL(/sortierung=/)
+    expect(await prices()).toEqual([...(await prices())].sort((a, b) => a - b))
 })
 
 // D-481 (the client's review of 19.11.2026): the shop works out no minimum of its own from the car's axle loads any more —
@@ -215,6 +223,7 @@ test('neither the tyre step nor the last step says a minimum of our own for the 
     expect(pairs, 'precondition: this car has more than one pair to choose from').toBeGreaterThan(1)
 
     await chips.nth(pairs - 1).click()
+    await expect(page).toHaveURL(/kombination=/)
     await expect(page.locator('[data-tyre-card]').first()).toBeVisible()
     await expect(page.locator('.kf-step')).not.toContainText(/Wir prüfen jede Achse|eigenen Achslast|\(\d[\d.]*\skg\) mindestens|Mehr verlangt die|Beide Achsen verlangen/)
 
@@ -257,21 +266,50 @@ test('„Details“ shows all about a tyre without choosing it, and fits a phone
     await expect(page.locator('.tc--on')).toHaveCount(1)
 })
 
-test('front and rear different: the card shows both sizes and the set’s price, and the basket gets two and two', { tag: '@kunde-20' }, async ({ page }) => {
+// The client's lists, Storefront 2.1 items 4 and 6 (D-532): a tyre per axle, each axle's two on their own, never every front with every rear.
+test('front and rear different: a row per axle with its size, each axle on its own, and the basket gets two and two', { tag: '@kunde-20' }, async ({ page }) => {
     await withCar(page, 'e46', PRODUCT)
     await onSize(page, 19, 'Schwarz matt')
     await komplettrad(page)
     await toTyres(page)
 
-    const card = page.locator('[data-tyre-card]').first()
+    const front = page.locator('[data-axle-row="vorne"]')
+    const rear = page.locator('[data-axle-row="hinten"]')
+    const next = page.getByRole('button', { name: 'Weiter: Extras' })
 
-    await expect(card.locator('.tc__size')).toHaveCount(2)
-    await expect(card.locator('.tc__sizes')).toContainText('vorne')
-    await expect(card.locator('.tc__sizes')).toContainText('hinten')
-    await expect(card.locator('.tc__each')).toContainText('für 2 vorne und 2 hinten')
+    await expect(page.locator('[data-axle-row]')).toHaveCount(2)
+    await expect(front.locator('h3')).toContainText(/Vorderachse \d{3}\/\d{2} R\d{2}/)
+    await expect(rear.locator('h3')).toContainText(/Hinterachse \d{3}\/\d{2} R\d{2}/)
+    await expect(front.getByRole('radiogroup')).toHaveCount(1)
+    await expect(rear.getByRole('radiogroup')).toHaveCount(1)
+    await expect(next).toBeDisabled()
     await noSidewaysScroll(page)
 
-    await throughExtras(page, card)
+    // Each row a radio group named by its heading, nothing axe finds wrong in them (D-532).
+    const axe = await new AxeBuilder({ page }).include('[data-axle-row]').include('[data-rimify-check]').analyze()
+
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+
+    // One axle chosen is not a set: the way on waits for the other.
+    await front.locator('[data-tyre-card] .tc__pick').first().click()
+    await expect(next).toBeDisabled()
+    await expect(page.locator('#kf-pick')).toHaveText('Wähl noch einen Reifen für die Hinterachse.')
+    await rear.locator('[data-tyre-card]:not([data-blocked]) .tc__pick').first().click()
+    await expect(next).toBeEnabled()
+    await expect(page).toHaveURL(/reifen_vorne=\d+/)
+    await expect(page).toHaveURL(/reifen_hinten=\d+/)
+
+    const sum = page.locator('[data-step-summary]')
+
+    await expect(sum).toContainText('Vorderachse')
+    await expect(sum).toContainText('Hinterachse')
+    await expect(sum.locator('.kf-sum__price')).toHaveText([/^2 × /, /^2 × /])
+
+    // The address holds the choice: a reload keeps both.
+    await page.reload()
+    await expect(page.locator('.tc--on')).toHaveCount(2)
+
+    await throughExtras(page, front.locator('.tc--on'))
     await page.locator('.kf-add').click()
     await expect(page.locator('.addp')).toBeVisible()
 

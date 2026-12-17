@@ -7,6 +7,11 @@
  * combination's: A1, D-523), the paper, its PDF and „RIMIFY-Check drucken oder teilen“. No rows per half, no tyre minimum, no list
  * of sizes: the section below says what the Gutachten asks with which tyres.
  *
+ * In the tyre step (`combination`, D-532) it speaks of the tyre sizes chosen — a combination per axle, or one size on all four: its
+ * Auflagen in full under each axle's name, or „Keine Auflagen.“ (the client's lists: Storefront 2.1 items 3 and 5), only that
+ * combination's (A1, D-523), the Eintragung where a code asks for it, the colour the admin gave its codes and the paper. No tyre
+ * minimum, no papers to type in (D-524), nothing to print: the answer for the wheel stands on the product page.
+ *
  * What CLAUDE.md asks of an open answer stays: the reason where we refuse or do not know (R-17), the tyres' open half with the
  * fields it waits for (R-03), the question where the answer waits for the car's build, the way to other wheels (R-09).
  */
@@ -16,9 +21,11 @@ import { computed, ref } from 'vue'
 import { tyreUnconfirmed } from '../../composables/useConfigurator'
 import { ENTRY_REQUIRED, ABNAHME_REQUIRED, entryLine as requiredLine } from '../../fitment/papers'
 import type { IconName } from '../../art'
+import { LINE_ROOM, countedDe, fitsWhole } from '../../fitment/auflagen'
 import type { ConfigVerdict } from '../../types/pages'
-import type { VehicleProp } from '../../types/rimify'
+import type { ConditionGroupsView, VehicleProp } from '../../types/rimify'
 import Icon from '../Art/Icon.vue'
+import ConditionGroups from './ConditionGroups.vue'
 import ValueText from '../Ui/ValueText.vue'
 import BuildForm from '../Product/BuildForm.vue'
 
@@ -36,8 +43,13 @@ const props = withDefaults(
         askHref?: string | null
         /** Kompletträder with a plain green answer (D-487): the box makes way, its two links stay. Warnings never go. */
         linksOnly?: boolean
+        /**
+         * The tyre step (D-532): the answer for the tyre sizes chosen — a combination per axle, or one size on all four — and those
+         * sizes as one line. The box then speaks of them alone.
+         */
+        combination?: { answer: ConditionGroupsView; sizes: string } | null
     }>(),
-    { configId: null, askHref: null, linksOnly: false }
+    { configId: null, askHref: null, linksOnly: false, combination: null }
 )
 
 const notesOnly = computed(() => props.vehicle !== null && props.verdict?.status === 'CONDITIONAL' && props.verdict.notesOnly === true)
@@ -198,6 +210,35 @@ const elsewhere = computed(() => {
 
 const files = computed(() => props.verdict?.document?.files ?? [])
 
+/* ── The tyre step: the sizes chosen (D-532) ─────────────────────────────────── */
+
+const standing = computed(() => {
+    const answer = props.combination?.answer
+
+    return answer?.standing ?? (answer && (answer.combination.length > 0 || answer.sizes.some((size) => size.conditions.length > 0)) ? 'auflagen' : 'keine')
+})
+const comboKey = computed(() => (standing.value === 'auflagen' ? 'auflagen' : 'freigegeben'))
+/* The admin's colour for the codes behind it (D-439), loudest first; an Auflage without a colour of its own is the yellow caution. */
+const comboTone = computed<{ cls: string; icon: IconName }>(() => {
+    if (standing.value !== 'auflagen') {
+        return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
+    }
+
+    const hint = props.combination?.answer.hint
+
+    return hint === 'red' ? { cls: 'rcheck-panel--danger', icon: 'warning' } : hint === 'green' ? { cls: 'rcheck-panel--ok', icon: 'check-circle' } : { cls: 'rcheck-panel--warn', icon: 'warning' }
+})
+const comboTitle = computed(() => {
+    const label = props.vehicle?.label ?? ''
+
+    return fill(props.texts[`${comboKey.value}.titel`]) || (comboKey.value === 'auflagen' ? `Mit Auflagen freigegeben für ${label}` : `Freigegeben für ${label}`)
+})
+const comboSentence = computed(() => fill(props.texts[`${comboKey.value}.satz`]))
+const comboEntry = computed(() => (props.combination?.answer.entry === true ? requiredLine(true, props.verdict?.papersExempt === true) : null))
+/* A real Gutachten's sentences run to paragraphs (D-197): long, they fold, and the tyres stay near. */
+const comboSentences = computed(() => (props.combination ? [...props.combination.answer.combination, ...props.combination.answer.sizes.flatMap((size) => size.conditions)] : []))
+const comboFolded = computed(() => !fitsWhole(comboSentences.value, LINE_ROOM))
+
 /* „RIMIFY-Check drucken oder teilen“: the answer frozen whole on the server, then its printable page. */
 const issuing = ref(false)
 
@@ -225,7 +266,32 @@ function toDetail(event: MouseEvent): void {
 </script>
 
 <template>
-    <div v-if="linksOnly && verdict" class="rcb-links" data-check-links>
+    <section v-if="combination && vehicle" class="rcheck-panel rcb" :class="comboTone.cls" aria-labelledby="rcb-combo-title" data-rimify-check data-combination :data-answer="comboKey">
+        <p class="rcheck-panel__head"><Icon :name="comboTone.icon" :size="20" /> RIMIFY-Check</p>
+        <h3 id="rcb-combo-title" class="rcheck-panel__vehicle rcb__title">{{ comboTitle }}</h3>
+        <p v-if="comboSentence" class="rcb__sentence" data-check-sentence>{{ comboSentence }}</p>
+        <p class="rcb__sizes">mit <span class="data" translate="no">{{ combination.sizes }}</span></p>
+        <p v-if="comboEntry" class="rcb__entry">{{ comboEntry }}</p>
+
+        <p v-if="standing === 'keine'" class="rcb__none" data-none>Keine Auflagen.</p>
+        <p v-else-if="standing === 'hinweise'" class="rcb__quiet">Mit Hinweisen aus dem Gutachten – nichts davon musst du tun.</p>
+
+        <template v-if="standing !== 'keine'">
+            <details v-if="comboFolded" class="rcb__fold">
+                <summary class="rcb__sum-toggle">{{ countedDe(comboSentences.length) }} anzeigen</summary>
+                <ConditionGroups :groups="combination.answer" :omit="comboEntry ? [comboEntry] : []" />
+            </details>
+            <ConditionGroups v-else :groups="combination.answer" :omit="comboEntry ? [comboEntry] : []" />
+        </template>
+
+        <p v-if="verdict?.document?.pdf" class="rcb__link">
+            <a class="link" :href="verdict.document.pdf.url" target="_blank" rel="noopener">
+                Gutachten öffnen (<template v-if="verdict.document.example">Beispiel, </template>PDF<template v-if="verdict.document.pdf.page">, Seite {{ verdict.document.pdf.page }}</template>)
+            </a>
+        </p>
+    </section>
+
+    <div v-else-if="linksOnly && verdict" class="rcb-links" data-check-links>
         <details v-if="files.length > 1" class="rcb__files" data-document-files>
             <summary class="link rcb__files-toggle">Gutachten öffnen ({{ files.length }} PDFs)</summary>
             <ul class="rcb__files-list">
@@ -347,6 +413,18 @@ function toDetail(event: MouseEvent): void {
 .rcb__entry,
 .rcb__tyre {
     font-weight: 500;
+}
+
+.rcb__sizes {
+    margin: 0;
+    color: var(--c-ink-2);
+    font-size: var(--fs-small);
+}
+
+.rcb__none {
+    margin: 0;
+    color: var(--c-ink);
+    font-weight: 600;
 }
 
 .rcb__quiet,

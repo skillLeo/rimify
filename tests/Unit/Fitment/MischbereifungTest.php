@@ -14,6 +14,7 @@ use App\Domain\Fitment\Verdict\ConditionKind;
 use App\Domain\Fitment\Verdict\FitmentVerdict;
 use App\Domain\Fitment\Verdict\Severity;
 use App\Domain\Fitment\Verdict\VerdictStatus;
+use Tests\Support\Fitment\AxleChoices;
 use Tests\Support\Fitment\FitmentFixtures;
 use Tests\Support\Fitment\InMemoryFitmentRepository;
 use Tests\Support\Fitment\InMemoryTyreCatalogue;
@@ -137,7 +138,7 @@ it('offers the pair V19 lists for the sizes the car’s row names — Nr. 8, 235
         ->and($offer->pairs[0]->front->labelDe())->toBe('235/45 R19')
         ->and($offer->pairs[0]->rear->labelDe())->toBe('255/40 R19')
         // One maker on every tyre, as V19's own sentence asks (D-336): the other maker's 255/40 is not paired.
-        ->and(array_map(static fn (array $set): array => [$set['front']->id, $set['rear']->id], $offer->pairs[0]->sets))->toBe([[11, 12]]);
+        ->and(AxleChoices::sets($offer->pairs[0]))->toBe([[11, 12]]);
 });
 
 it('refuses a plausible but unlisted pair, a pair the wrong way round and two makers at the basket gate (R-11)', function (): void {

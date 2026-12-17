@@ -107,16 +107,18 @@ test('a Komplettrad on the set: both tyres named per axle, RDKS asked, nothing p
     await expect(page.locator('[data-kf-rim]')).toContainText(FRONT)
     await expect(page.locator('[data-kf-rim]')).toContainText(REAR)
 
-    const card = page.locator('[data-tyre-card]').first()
-    await expect(card).toBeVisible()
+    // A row per axle, each in its own size (D-532): the front's tyres on the 18-inch rim, the rear's on the 19-inch.
+    const front = page.locator('[data-axle-row="vorne"]')
+    const rear = page.locator('[data-axle-row="hinten"]')
+    await expect(front.locator('[data-tyre-card]').first()).toBeVisible()
     // No minimum of our own from the car's axle loads (D-481, the client's review of 19.11.2026).
     await expect(page.locator('.kf-step')).not.toContainText(/Wir prüfen jede Achse|eigenen Achslast|\(\d[\d.]*\skg\) mindestens|Mehr verlangt die|Beide Achsen verlangen/)
-    await expect(card.locator('.tc__size')).toHaveCount(2)
-    await expect(card.locator('.tc__sizes')).toContainText('R18')
-    await expect(card.locator('.tc__sizes')).toContainText('R19')
-    await card.locator('.tc__pick').click()
-    // The sizes per axle: in the RIMIFY-Check for the chosen sizes above „Weiter“ (D-488), no longer in the step „Felge“ (D-489).
-    await expect(page.locator('[data-chosen-check] .cc__sizes')).toContainText('R19')
+    await expect(front.locator('h3')).toContainText('R18')
+    await expect(rear.locator('h3')).toContainText('R19')
+    // The sizes per axle: in the RIMIFY-Check under the combinations (D-532), no longer in the step „Felge“ (D-489).
+    await expect(page.locator('[data-rimify-check] .rcb__sizes')).toContainText('R19')
+    await front.locator('[data-tyre-card] .tc__pick').first().click()
+    await rear.locator('[data-tyre-card]:not([data-blocked]) .tc__pick').first().click()
 
     await page.getByRole('button', { name: 'Weiter: Extras' }).click()
     await expect(page.locator('input[name="kf-rdks"]:checked')).toHaveCount(0)

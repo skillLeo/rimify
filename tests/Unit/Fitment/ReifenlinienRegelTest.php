@@ -7,12 +7,15 @@ use App\Domain\Fitment\Data\TyreSize;
 use App\Domain\Fitment\Data\WheelConfigRecord;
 use App\Domain\Fitment\Derivation\SpeedSymbolDeriver;
 use App\Domain\Fitment\Tyres\KomplettradRefusal;
+use App\Domain\Fitment\Tyres\MixedPair;
 use App\Domain\Fitment\Tyres\TyreEligibility;
 use App\Domain\Fitment\Tyres\TyreLineRule;
+use App\Domain\Fitment\Tyres\TyrePairing;
 use App\Domain\Fitment\Tyres\TyrePairingTable;
 use App\Domain\Fitment\Verdict\Condition;
 use App\Domain\Fitment\Verdict\ConditionKind;
 use App\Domain\Fitment\Verdict\FitmentVerdict;
+use Tests\Support\Fitment\AxleChoices;
 use Tests\Support\Fitment\FitmentFixtures;
 use Tests\Support\Fitment\InMemoryFitmentRepository;
 use Tests\Support\Fitment\InMemoryTyreCatalogue;
@@ -90,7 +93,7 @@ function linieSets(TyreEligibility $eligibility, FitmentVerdict $verdict): array
 
     expect($offer->refusal)->toBeNull()->and($offer->pairs)->toHaveCount(1);
 
-    return array_map(static fn (array $set): array => [$set['front']->id, $set['rear']->id], $offer->pairs[0]->sets);
+    return AxleChoices::sets($offer->pairs[0]);
 }
 
 // ── The reader ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -191,18 +194,76 @@ it('refuses no set for its seasons — no document says it — while the offer p
     $pair = $eligibility->mixedOfferFor($verdict)->pairs[0];
 
     expect($eligibility->permitsMixed($verdict, linieTyre(11, 'FRONT'), linieTyre(12, 'REAR', season: 'winter')))->toBeNull()
-        ->and($pair->sets)->toBe([])
+        ->and(AxleChoices::sets($pair))->toBe([])
+        ->and($pair->hasSet())->toBeFalse()
         // Ours, said as ours: what we pair, never what the document asks.
         ->and($pair->noSetSentenceDe())->toStartWith('In diesen Größen können wir dir gerade keine Reifen derselben Saison');
 });
 
-it('puts one maker\'s one line first, then the price — two of a kind is what most buy @d-336', function (): void {
+it('lists each axle\'s tyres on their own, the cheapest first — the customer chooses per axle, no list of sets @d-532', function (): void {
     $verdict = linieVerdict(linieV19());
     $eligibility = linieEligibility(
         linieTyre(11, 'FRONT', price: 20_000),
         linieTyre(12, 'REAR', name: 'Touring', price: 15_000),
         linieTyre(13, 'REAR', price: 25_000),
     );
+    $pair = $eligibility->mixedOfferFor($verdict)->pairs[0];
 
-    expect(linieSets($eligibility, $verdict))->toBe([[11, 13], [11, 12]]);
+    expect(array_map(static fn ($t): int => $t->id, $pair->fronts))->toBe([11])
+        ->and(array_map(static fn ($t): int => $t->id, $pair->rears))->toBe([12, 13])
+        // V19 asks one profile type on each axle only: both rears go with the front.
+        ->and(linieSets($eligibility, $verdict))->toBe([[11, 12], [11, 13]]);
+});
+
+it('greys out by one key exactly what the rule and the season part — for every rule, every maker, every season @d-532', function (): void {
+    $records = [];
+    $id = 100;
+
+    foreach (['Pirelli', 'pirelli ', 'Michelin', null, ''] as $brand) {
+        foreach (['P Zero', 'p zero', 'Cinturato', null] as $name) {
+            foreach (['sommer', 'Sommer', 'winter', null] as $season) {
+                $records[] = new TyreRecord(++$id, 225, 35, 19.0, 92, 'Y', 1, 10_000, true, $brand, $name, $season);
+            }
+        }
+    }
+
+    $rules = [
+        TyreLineRule::none(),
+        TyreLineRule::parse(linieV19()),
+        TyreLineRule::parse('Es sind vorn und hinten nur Reifen eines Herstellers und Typs zulässig.'),
+        TyreLineRule::parse('Es sind nur Reifen eines Herstellers zulässig.'),
+        TyreLineRule::parse('Es sind achsweise nur Reifen eines Herstellers und eines Profiltyps zulässig.'),
+    ];
+    $checked = 0;
+
+    foreach ($rules as $rule) {
+        $pair = new MixedPair(new TyrePairing(1, new TyreSize(225, 35, 19.0), new TyreSize(225, 35, 19.0)), new TyreSize(225, 35, 19.0), new TyreSize(225, 35, 19.0), [], [], [], [], rule: $rule);
+
+        foreach ($records as $front) {
+            foreach ($records as $rear) {
+                $expected = $rule->broken($front, $rear) === null && MixedPair::sameSeason($front, $rear);
+
+                expect($pair->together($front, $rear))->toBe($expected, "{$front->brandName}/{$front->name}/{$front->season} – {$rear->brandName}/{$rear->name}/{$rear->season}");
+                $checked++;
+            }
+        }
+    }
+
+    expect($checked)->toBe(5 * 80 * 80);
+});
+
+it('finds the cheapest front and rear that go together, never two that do not @d-532', function (): void {
+    $size = new TyreSize(225, 35, 19.0);
+    $tyre = static fn (int $id, int $price, string $brand, string $season): TyreRecord => new TyreRecord($id, 225, 35, 19.0, 92, 'Y', 1, $price, true, $brand, 'Line', $season);
+    $pair = new MixedPair(
+        new TyrePairing(1, $size, $size), $size, $size, [], [],
+        [$tyre(1, 9_000, 'Pirelli', 'winter'), $tyre(2, 10_000, 'Michelin', 'sommer'), $tyre(3, 12_000, 'Pirelli', 'sommer')],
+        [$tyre(4, 8_000, 'Pirelli', 'sommer'), $tyre(5, 11_000, 'Michelin', 'sommer')],
+        rule: TyreLineRule::parse('Es sind nur Reifen eines Herstellers zulässig.'),
+    );
+    $none = new MixedPair(new TyrePairing(1, $size, $size), $size, $size, [], [], [$tyre(1, 9_000, 'Pirelli', 'winter')], [$tyre(4, 8_000, 'Pirelli', 'sommer')]);
+
+    // 1 + 4 is cheaper still, but winter and summer; 2 + 5 costs 21.000, 3 + 4 20.000.
+    expect(array_map(static fn (TyreRecord $t): int => $t->id, $pair->cheapestSet() ?? []))->toBe([3, 4])
+        ->and($none->cheapestSet())->toBeNull();
 });

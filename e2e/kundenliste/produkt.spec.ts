@@ -227,30 +227,30 @@ test('Nur Felgen or Komplettrad: switching keeps the rest, the tyres are chosen 
         const answer = tyre.answer
 
         expect(answer?.chosen, `tyre ${tyre.sizeLabel} came without its size's answer`).toBeTruthy()
-        await expect(page.locator(`[data-tyre-card="t${tyre.id}"] .tc__entry`)).toHaveCount(answer?.entry ? 1 : 0)
+        await expect(page.locator(`[data-tyre-card="alle:${tyre.id}"] .tc__entry`)).toHaveCount(answer?.entry ? 1 : 0)
         entries.add(answer?.entry === true)
     }
 
     // ABE 55255 asks the X3 for the Abnahme with one of its sizes and not the others: the answer changes with the tyre.
     expect(entries.size, 'every tyre gave the same answer about the papers').toBe(2)
 
-    // Before „Weiter“, the RIMIFY-Check for the size chosen: named, with what it asks (D-488). The last step repeats none of it
+    // In the tyre step, the RIMIFY-Check for the size chosen: named, with what it asks (D-488, D-532). The last step repeats none of it
     // (D-526, the client's lists: Storefront 2.1 items 6, 7, 9, 11). The picture: the tyre that needs the Abnahme.
     const strict = tyres.find((t) => t.answer?.entry === true)
     const free = tyres.find((t) => t.answer?.entry !== true)
 
-    await page.locator(`[data-tyre-card="t${free?.id}"] .tc__pick`).click()
-    await expect(page.locator('[data-chosen-check] .cc__sizes')).toContainText(free?.answer?.chosen ?? '-')
+    await page.locator(`[data-tyre-card="alle:${free?.id}"] .tc__pick`).click()
+    await expect(page.locator('[data-rimify-check] .rcb__sizes')).toContainText(free?.answer?.chosen ?? '-')
     // D-486: no „Keine Eintragung“ of ours — where no code asks one, the line is simply not there.
-    await expect(page.locator('[data-chosen-check] .cc__entry')).toHaveCount(0)
+    await expect(page.locator('[data-rimify-check] .rcb__entry')).toHaveCount(0)
     await expect(page.locator('.kf-step')).not.toContainText(/Keine (Eintragung|Abnahme)/)
 
-    await page.locator(`[data-tyre-card="t${strict?.id}"] .tc__pick`).click()
-    await expect(page.locator('[data-chosen-check] .cc__sizes')).toContainText(strict?.answer?.chosen ?? '-')
-    await expect(page.locator('[data-chosen-check] .cc__entry')).toHaveText(/(Eintragung|Abnahme).* erforderlich/)
+    await page.locator(`[data-tyre-card="alle:${strict?.id}"] .tc__pick`).click()
+    await expect(page.locator('[data-rimify-check] .rcb__sizes')).toContainText(strict?.answer?.chosen ?? '-')
+    await expect(page.locator('[data-rimify-check] .rcb__entry')).toHaveText(/(Eintragung|Abnahme).* erforderlich/)
     await shot(page.locator('.kf-step'), 18, info)
 
-    await throughExtras(page, page.locator(`[data-tyre-card="t${strict?.id}"]`))
+    await throughExtras(page, page.locator(`[data-tyre-card="alle:${strict?.id}"]`))
     await expect(page.locator('.kf-step')).not.toContainText(/Auflage|Gutachten|Eintragung|Abnahme/)
 
     // The top speed decides nothing any more (D-481): until then the E46 at 18 Zoll with papers that say 310 km/h — above the
@@ -339,6 +339,8 @@ test('front and rear only in the pairs the Gutachten lists, each with its number
     // it (19.11.2026) — the shop works out no minimum of its own any more.
     for (const [i] of pairs.entries()) {
         await chips.nth(i).click()
+        // Checked once the server's rows for it are in (D-532).
+        await expect(chips.nth(i).locator('input')).toBeChecked()
         await expect(page.locator('.kf-source')).toContainText(/Kombination Nr\.\s\d+/)
         await expect(page.locator('.kf-step')).not.toContainText(/Wir prüfen jede Achse|eigenen Achslast|\(\d[\d.]*\skg\) mindestens|Mehr verlangt die|Beide Achsen verlangen/)
     }

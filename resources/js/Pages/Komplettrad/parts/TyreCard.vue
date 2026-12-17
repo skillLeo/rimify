@@ -15,8 +15,11 @@ import { entryLine } from '../../../fitment/papers'
 import { withUnit } from '../../../format'
 import type { TyreCardView } from '../komplettradFlow'
 
-/* `papersExempt`: where the document frees the papers (§ 15 FZV) the size asks for the Abnahme alone, and the card says so, as the verdict does. */
-defineProps<{ card: TyreCardView; chosen: boolean; papersExempt?: boolean }>()
+/*
+ * `papersExempt`: where the document frees the papers (§ 15 FZV) the size asks for the Abnahme alone, and the card says so, as the verdict does.
+ * `group`: the radio group of its row — one per axle (D-532). `blocked`: a tyre that does not go with the other axle's choice, and why.
+ */
+withDefaults(defineProps<{ card: TyreCardView; chosen: boolean; papersExempt?: boolean; group?: string; blocked?: string | null }>(), { papersExempt: false, group: 'kr-tyre', blocked: null })
 
 const emit = defineEmits<{ choose: []; details: [] }>()
 
@@ -25,9 +28,9 @@ const failed = ref(false)
 </script>
 
 <template>
-    <div class="tc" :class="{ 'tc--on': chosen }" :data-tyre-card="card.key">
+    <div class="tc" :class="{ 'tc--on': chosen, 'tc--off': blocked }" :data-tyre-card="card.key" :data-blocked="blocked ? '' : undefined">
         <label class="tc__pick">
-            <input class="visually-hidden" type="radio" name="kr-tyre" :checked="chosen" @change="emit('choose')">
+            <input class="visually-hidden" type="radio" :name="group" :value="card.frontTyreId" :checked="chosen" :disabled="blocked !== null" :aria-describedby="blocked ? `${card.key}-why` : undefined" @change="emit('choose')">
             <span class="tc__picture" @error.capture="failed = true">
                 <Picture v-if="card.photos[0] && !failed" :image="card.photos[0]" :alt="String(card.photos[0].alt ?? '')" sizes="(min-width: 600px) 355px, 112px" />
                 <TyreSilhouette v-else />
@@ -61,7 +64,8 @@ const failed = ref(false)
                 </span>
 
                 <span class="tc__stock">{{ card.isDemo ? 'Beispielsortiment' : 'Verfügbar' }}</span>
-                <span class="btn btn--secondary tc__choice">{{ chosen ? 'Ausgewählt' : 'Auswählen' }}</span>
+                <span v-if="blocked" :id="`${card.key}-why`" class="tc__why">{{ blocked }}</span>
+                <span v-else class="btn btn--secondary tc__choice">{{ chosen ? 'Ausgewählt' : 'Auswählen' }}</span>
             </span>
 
             <span class="tc__check" aria-hidden="true"><Icon name="check" :size="20" /></span>
@@ -86,6 +90,24 @@ const failed = ref(false)
 .tc--on {
     margin: -1px;
     border: 2px solid var(--c-blue);
+}
+
+/* Does not go with the other axle's tyre (D-532): still readable, plainly not a choice. */
+.tc--off .tc__pick {
+    cursor: not-allowed;
+}
+
+.tc--off .tc__picture,
+.tc--off .tc__body > :not(.tc__why) {
+    opacity: 0.55;
+}
+
+.tc__why {
+    margin-top: var(--sp-8);
+    color: var(--c-ink-2);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+    font-weight: 600;
 }
 
 /* The tile's own control only: „Details“ draws its own ring. */

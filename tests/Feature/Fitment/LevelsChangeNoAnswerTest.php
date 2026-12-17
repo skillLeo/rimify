@@ -15,6 +15,7 @@ use App\Services\Demo\AcceptanceSeeder;
 use App\Services\Storefront\ProductCards;
 use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Fitment\AxleChoices;
 use Tests\Support\MinimalPdf;
 
 /*
@@ -89,7 +90,8 @@ function levelsMixed(MixedOffer $offer): array
             'pair' => $p->pairing->number.' '.$p->pairing->key(),
             'front' => $p->frontMinimum,
             'rear' => $p->rearMinimum,
-            'sets' => array_map(static fn (array $s): string => $s['front']->id.'-'.$s['rear']->id, $p->sets),
+            // Every front with every rear that goes with it: what the axle rows leave a customer to choose (D-532).
+            'sets' => array_map(static fn (array $s): string => $s[0].'-'.$s[1], AxleChoices::sets($p)),
         ], $offer->pairs),
         'refusal' => $offer->refusal?->value,
         'hasTable' => $offer->hasTable,

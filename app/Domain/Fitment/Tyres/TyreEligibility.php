@@ -146,29 +146,32 @@ final readonly class TyreEligibility
                 }
             }
 
-            $sets = [];
-            // Whether any front and rear keep the document's rule — so an empty offer says whose rule emptied it.
+            // The customer chooses a tyre per axle (the client's Storefront 2.1 item 4, D-532): no list of every front with
+            // every rear. What is asked here is only whether one front and one rear go together at all — the document's rule
+            // about makers and profile types (D-336), one season ours — so an empty offer says whose rule emptied it.
             $ruleKept = false;
+            $anySet = false;
 
             foreach ($fronts as $frontTyre) {
                 foreach ($rears as $rearTyre) {
-                    // The document's rule about makers and profile types, as recorded (D-336); one season is ours.
                     if ($rule->broken($frontTyre, $rearTyre) !== null) {
                         continue;
                     }
 
                     $ruleKept = true;
 
-                    if (self::sameSeason($frontTyre, $rearTyre)) {
-                        $sets[] = ['front' => $frontTyre, 'rear' => $rearTyre];
+                    if (MixedPair::sameSeason($frontTyre, $rearTyre)) {
+                        $anySet = true;
+
+                        break 2;
                     }
                 }
             }
 
-            // One maker's one line on both axles first — two of a kind is what most buy —, then the cheapest: two of each,
-            // so the sum of one of each orders them the same way.
-            usort($sets, static fn (array $a, array $b): int => [self::oneLine($a['front'], $a['rear']) ? 0 : 1, $a['front']->priceCents + $a['rear']->priceCents, $a['front']->id, $a['rear']->id]
-                <=> [self::oneLine($b['front'], $b['rear']) ? 0 : 1, $b['front']->priceCents + $b['rear']->priceCents, $b['front']->id, $b['rear']->id]);
+            // Each axle's own list, the cheapest first.
+            $cheapest = static fn (TyreRecord $a, TyreRecord $b): int => [$a->priceCents, $a->id] <=> [$b->priceCents, $b->id];
+            usort($fronts, $cheapest);
+            usort($rears, $cheapest);
 
             $missing = [];
 
@@ -186,15 +189,17 @@ final readonly class TyreEligibility
                 $rear,
                 self::minimum($frontMinimum, $verdict->vehicle->axleLoadFrontKg),
                 self::minimum($rearMinimum, $verdict->vehicle->axleLoadRearKg),
-                $sets,
+                $fronts,
+                $rears,
                 $missing,
                 $listed,
                 match (true) {
-                    $sets !== [] || $missing !== [] => null,
+                    $anySet || $missing !== [] => null,
                     $ruleKept => MixedPair::NO_SET_SEASON,
                     $rule->profile === TyreLineRule::SET => MixedPair::NO_SET_PROFILE,
                     default => MixedPair::NO_SET_MAKER,
                 },
+                $rule,
             );
         }
 
@@ -704,25 +709,6 @@ final readonly class TyreEligibility
     private static function lineRule(TyrePairingTable $table): TyreLineRule
     {
         return TyreLineRule::parse($table->rulesDe);
-    }
-
-    /**
-     * Ours, not the document's (D-336): the offer pairs one season front and rear — a set is summer, winter or all-season.
-     * Never a refusal: the gate (permitsMixed()) takes a set of two seasons the document allows. A season we do not hold
-     * is not „the same“.
-     */
-    private static function sameSeason(TyreRecord $front, TyreRecord $rear): bool
-    {
-        return $front->season !== null && trim($front->season) !== '' && mb_strtolower(trim($front->season)) === mb_strtolower(trim((string) $rear->season));
-    }
-
-    /** One maker's one tyre line on both axles — a set of two of a kind, put first in the offer (D-336). */
-    private static function oneLine(TyreRecord $front, TyreRecord $rear): bool
-    {
-        $same = static fn (?string $a, ?string $b): bool => $a !== null && $b !== null && trim($a) !== ''
-            && mb_strtolower(trim($a)) === mb_strtolower(trim($b));
-
-        return $same($front->brandName, $rear->brandName) && $same($front->name, $rear->name);
     }
 
     /**

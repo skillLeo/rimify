@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
-import type { KomplettradOptionsProp, KomplettradTyreProp, ProduktConfig } from '../../types/pages'
+import type { KomplettradOptionsProp, KomplettradTyreProp, MischbereifungPairProp, ProduktConfig, StepRowProp, StepTyreProp, TyreStepProp } from '../../types/pages'
 
 /*
  * The Komplettrad's steps as a customer walks them (the Gutachten rework §9, the client's change of 05.11.2026): only the tyres the
@@ -13,6 +13,9 @@ const post = vi.fn()
 const pushed = vi.hoisted(() => [] as { url: string; props?: (c: Record<string, unknown>) => Record<string, unknown> }[])
 const car = vi.hoisted(() => ({ id: 5 }))
 const visited = vi.hoisted(() => [] as string[])
+/* The tyre step asks the server for its rows (D-532): the address asked for, and the page on screen that a visit's props update. */
+const asked = vi.hoisted(() => [] as URL[])
+const live = vi.hoisted(() => ({ page: null as null | { props: () => Record<string, unknown>; setProps: (p: Record<string, unknown>) => Promise<void> } }))
 let forms: Record<string, unknown>[] = []
 
 vi.mock('@inertiajs/vue3', () => ({
@@ -21,7 +24,25 @@ vi.mock('@inertiajs/vue3', () => ({
         props: { href: { type: String, required: true } },
         setup: (props, { slots }) => () => h('a', { href: props.href }, slots.default?.()),
     }),
-    router: { push: (visit: never) => pushed.push(visit), visit: (url: string) => visited.push(url) },
+    router: {
+        // As Inertia does: the address changes, and a visit's props become the page's.
+        push: (visit: { url: string; props?: (c: Record<string, unknown>) => Record<string, unknown> }) => {
+            pushed.push(visit)
+            window.history.replaceState(null, '', visit.url)
+            void (visit.props && live.page?.setProps(visit.props(live.page.props())))
+        },
+        replace: (visit: { url: string; props?: (c: Record<string, unknown>) => Record<string, unknown> }) => {
+            pushed.push(visit)
+            window.history.replaceState(null, '', visit.url)
+            void (visit.props && live.page?.setProps(visit.props(live.page.props())))
+        },
+        get: (url: string, _data: unknown, options: { onFinish?: () => void } = {}) => {
+            asked.push(new URL(url, 'http://shop.test'))
+            window.history.replaceState(null, '', url)
+            options.onFinish?.()
+        },
+        visit: (url: string) => visited.push(url),
+    },
     usePage: () => ({ url: '/komplettraeder?groesse=11', props: { vehicle: { id: car.id, short: 'BMW X3', label: 'BMW X3 2.0d' }, contact: { email: 'x', phone: null, phoneIntl: null, whatsapp: null, hours: '' } } }),
     useForm: <T extends object>(data: T) => {
         const form = reactive({ ...data, errors: {} as Record<string, string>, processing: false, post: (...args: unknown[]) => post(...args), clearErrors: () => { form.errors = {} } })
@@ -44,6 +65,48 @@ function tyre(over: Partial<KomplettradTyreProp> = {}): KomplettradTyreProp {
         ...over,
     }
 }
+
+/* A tyre of the step's rows at the server's figures for its row (D-532): four alike unless the row is an axle's. */
+function stepTyre(over: Partial<StepTyreProp> = {}): StepTyreProp {
+    return {
+        id: 7, brandName: 'Bridgestone', name: 'Potenza Sport', season: 'sommer', seasonLabel: 'Sommerreifen', sizeLabel: '245/45 R19 100Y', facts: 'Lastindex 100: bis 800 kg je Reifen · Y: bis 300 km/h',
+        count: 4, tyrePrice: '150,00 €', tyresCents: 60_000, tyres: '600,00 €', perWheel: '965,00 €', wheelsCents: 386_000, wheels: '3.860,00 €', priceOpen: false,
+        prices: [{ colourId: 1, wheelsCents: 386_000, wheels: '3.860,00 €' }, { colourId: 2, wheelsCents: 388_000, wheels: '3.880,00 €' }],
+        label: { fuel: 'B', wetGrip: 'A', noiseDb: 71, noiseClass: 'B', snowGrip: false, iceGrip: false, eprelId: '381090' } as never,
+        isDemo: false, match: null, answer: null,
+        ...over,
+    }
+}
+
+/* A tyre for one axle: two of it, the key the server gives the maker's tyres that go together. */
+const axleTyre = (id: number, sizeLabel: string, over: Partial<StepTyreProp> = {}): StepTyreProp =>
+    stepTyre({ id, sizeLabel, count: 2, tyrePrice: '140,00 €', tyresCents: 28_000, tyres: '280,00 €', perWheel: '950,00 €', wheelsCents: 190_000, wheels: '1.900,00 €', prices: [{ colourId: 1, wheelsCents: 190_000, wheels: '1.900,00 €' }, { colourId: 2, wheelsCents: 192_000, wheels: '1.920,00 €' }], match: 'sommer|bridgestone', ...over })
+
+const TITLES = { alle: 'Vorder- und Hinterachse', vorne: 'Vorderachse', hinten: 'Hinterachse' } as const
+
+function row(axle: StepRowProp['axle'], tyres: StepTyreProp[], chosen: StepTyreProp | null = null, over: Partial<StepRowProp> = {}): StepRowProp {
+    return { axle, title: TITLES[axle], size: axle === 'alle' ? null : (tyres[0]?.sizeLabel.split(' ').slice(0, 2).join(' ') ?? null), answer: null, count: axle === 'alle' ? 4 : 2, tyres, chosen, total: tyres.length, offered: tyres.length, pages: 1, ...over }
+}
+
+function step(rows: StepRowProp[], over: Partial<TyreStepProp> = {}): TyreStepProp {
+    const mixed = rows.some((r) => r.axle !== 'alle')
+
+    return { modes: { same: !mixed, mixed }, mode: mixed ? 'mixed' : 'same', pair: mixed ? '1' : null, rows, gone: false, filter: { seasons: [], brands: [], sort: 'preis-auf' }, facets: { seasons: [], brands: [] }, pageSize: 12, photos: {}, ...over }
+}
+
+/* Four alike: one row, the tyres the server sent for it. */
+const same = (tyres: StepTyreProp[] = [stepTyre()], chosen: StepTyreProp | null = null, over: Partial<TyreStepProp> = {}): TyreStepProp => step([row('alle', tyres, chosen)], over)
+
+function pairOf(over: Partial<MischbereifungPairProp> = {}): MischbereifungPairProp {
+    return { key: '1', slug: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', sameSize: false, minSentence: null, noSet: null, tyres: { front: 1, rear: 1 }, from: { forFourCents: 388_000, forFour: '3.880,00 €' }, ...over }
+}
+
+/* A combination's step: its front row and its rear row. */
+const FRONT = axleTyre(7, '225/35 R19 88Y')
+const REAR = axleTyre(8, '255/30 R19 92Y', { tyrePrice: '160,00 €', tyresCents: 32_000, tyres: '320,00 €', perWheel: '990,00 €', wheelsCents: 198_000, wheels: '1.980,00 €', prices: [{ colourId: 1, wheelsCents: 198_000, wheels: '1.980,00 €' }, { colourId: 2, wheelsCents: 200_000, wheels: '2.000,00 €' }] })
+const mixed = (fronts: StepTyreProp[] = [FRONT], rears: StepTyreProp[] = [REAR], chosen: [StepTyreProp | null, StepTyreProp | null] = [null, null], over: Partial<TyreStepProp> = {}): TyreStepProp =>
+    step([row('vorne', fronts, chosen[0]), row('hinten', rears, chosen[1])], over)
+const combinationsConfig = (pairs: MischbereifungPairProp[]): ProduktConfig => config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: pairs, perAxle: 2 } })
 
 function config(over: Partial<ProduktConfig> = {}): ProduktConfig {
     return {
@@ -72,7 +135,8 @@ function flow(over: Record<string, unknown> = {}): VueWrapper {
             product: { slug: 'motec-mcr4', brandName: 'Motec', modelName: 'MCR4', finishId: 1, finishName: 'Grau', image: null, art: { finish: 'silver', spokes: 5 } },
             config: config(),
             options: OPTIONS,
-            photos: {},
+            achsen: same(),
+            checkTexts: {},
             mounting: { each: '25,00 €', total: '100,00 €' },
             schritt: 1,
             inBasket: { wheels: 0, keys: [] },
@@ -82,6 +146,7 @@ function flow(over: Record<string, unknown> = {}): VueWrapper {
     })
 
     wrappers.push(wrapper)
+    live.page = wrapper as never
 
     return wrapper
 }
@@ -90,6 +155,8 @@ beforeEach(() => {
     post.mockReset()
     forms = []
     pushed.length = 0
+    asked.length = 0
+    window.history.replaceState(null, '', '/komplettraeder?groesse=11')
     car.id = 5
     sessionStorage.clear()
     window.scrollTo = vi.fn() as never
@@ -103,9 +170,18 @@ afterEach(() => {
 
 const button = (wrapper: VueWrapper, name: RegExp) => wrapper.findAll('button').find((b) => name.test(b.text()))!
 
-async function toExtras(wrapper: VueWrapper): Promise<void> {
+/* Every row's first tyre that is a choice, then on: what a customer does to reach the extras. */
+async function chooseAll(wrapper: VueWrapper): Promise<void> {
     await flushPromises()
-    await wrapper.find('[data-tyre-card] input').setValue()
+
+    for (const axle of wrapper.findAll('[data-axle-row]')) {
+        await axle.find('[data-tyre-card]:not([data-blocked]) input').setValue()
+        await flushPromises()
+    }
+}
+
+async function toExtras(wrapper: VueWrapper): Promise<void> {
+    await chooseAll(wrapper)
     await button(wrapper, /Weiter: Extras/).trigger('click')
     await flushPromises()
 }
@@ -170,8 +246,8 @@ describe('step 1, the tyres, with the rim above them', () => {
 })
 
 describe('step 2, the tyres', () => {
-    it('lists only the tyres the server sent, with what a card owes: size, label, set and tyre price, availability @kunde-18', async () => {
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: 'Mindestens 100Y.', priceOpen: false, quantity: 4, tyres: [tyre(), tyre({ id: 8, name: 'Turanza', tyreSetCents: 50_000, tyreSet: '500,00 €' })] } }) })
+    it('lists only the tyres the server sent, in its order, with what a card owes: size, label, set and tyre price, availability @kunde-18', async () => {
+        const wrapper = flow({ achsen: same([stepTyre({ id: 8, name: 'Turanza', tyresCents: 50_000, tyres: '500,00 €' }), stepTyre()]) })
 
         await flushPromises()
 
@@ -180,7 +256,7 @@ describe('step 2, the tyres', () => {
         expect(cards).toHaveLength(2)
         // D-481: the client's review of 19.11.2026 struck the minimum sentence; whatever the server sends, it is not printed.
         expect(wrapper.text()).not.toContain('Mindestens 100Y.')
-        // The cheapest first.
+        // The server's order: it sorts (D-532).
         expect(cards[0]!.text()).toContain('Turanza')
 
         const potenza = cards[1]!.text()
@@ -194,40 +270,47 @@ describe('step 2, the tyres', () => {
         expect(potenza).toContain('150,00 € je Reifen')
         expect(potenza).toContain('Verfügbar')
         expect(potenza).toContain('Auswählen')
+        expect(wrapper.find('[data-axle-row="alle"] [role="radiogroup"]').attributes('aria-labelledby')).toBe('kf-axle-alle-h')
     })
 
     // „Mit Abnahme und Eintragung“ would be false beside a paper that frees the papers: the card says the verdict's own line.
     it('says what a size asks in the papers’ own words: the Eintragung, or the Abnahme alone where the document frees the papers', async () => {
         const answer = { combination: [], sizes: [], chosen: '245/45 R19', entry: true }
-        const strict = config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [tyre({ answer }), tyre({ id: 8, answer: { ...answer, entry: false } })] } })
-        const entry = flow({ config: strict })
+        const tyres = [stepTyre({ answer }), stepTyre({ id: 8, answer: { ...answer, entry: false } })]
+        const entry = flow({ achsen: same(tyres) })
 
         await flushPromises()
 
-        expect(entry.find('[data-tyre-card="t7"] .tc__entry').text()).toBe('Eintragung in die Fahrzeugpapiere erforderlich.')
-        expect(entry.find('[data-tyre-card="t8"] .tc__entry').exists()).toBe(false)
+        expect(entry.find('[data-tyre-card="alle:7"] .tc__entry').text()).toBe('Eintragung in die Fahrzeugpapiere erforderlich.')
+        expect(entry.find('[data-tyre-card="alle:8"] .tc__entry').exists()).toBe(false)
 
-        const exempt = flow({ config: { ...strict, verdict: { ...strict.verdict!, papersExempt: true } } })
+        const strict = config()
+        const exempt = flow({ achsen: same(tyres), config: { ...strict, verdict: { ...strict.verdict!, papersExempt: true } } })
 
         await flushPromises()
 
-        expect(exempt.find('[data-tyre-card="t7"] .tc__entry').text()).toContain('Abnahme durch einen Prüfer erforderlich')
-        expect(exempt.find('[data-tyre-card="t7"] .tc__entry').text()).not.toContain('Eintragung')
+        expect(exempt.find('[data-tyre-card="alle:7"] .tc__entry').text()).toContain('Abnahme durch einen Prüfer erforderlich')
+        expect(exempt.find('[data-tyre-card="alle:7"] .tc__entry').text()).not.toContain('Eintragung')
     })
 
-    it('chooses nothing for the customer, and the next step waits for a tyre', async () => {
+    it('chooses nothing for the customer, and the next step waits for a tyre — the one chosen goes into the address', async () => {
         const wrapper = flow()
 
         await flushPromises()
 
         expect(wrapper.find('.tc--on').exists()).toBe(false)
         expect(button(wrapper, /Weiter: Extras/).attributes('disabled')).toBeDefined()
+        expect(wrapper.find('.kf-pick').text()).toBe('Wähl zuerst einen Reifen.')
 
         await wrapper.find('[data-tyre-card] input').setValue()
+        await flushPromises()
 
+        expect(new URL(pushed.at(-1)!.url, 'http://shop.test').searchParams.get('reifen')).toBe('7')
         expect(wrapper.find('.tc--on').exists()).toBe(true)
         expect(button(wrapper, /Weiter: Extras/).attributes('disabled')).toBeUndefined()
         expect(wrapper.find('.kf-pick').text()).toContain('Bridgestone Potenza Sport')
+        // Nothing asked of the server for a tyre chosen: the rows hold all the next steps need.
+        expect(asked).toHaveLength(0)
     })
 
     it('draws a neutral outline without a photograph, and the model’s photo with one: never another tyre’s', async () => {
@@ -239,7 +322,7 @@ describe('step 2, the tyres', () => {
         expect(without.find('.tc__picture picture, .tc__picture img').exists()).toBe(false)
 
         const manifest = { name: 'eins', base: '/x/eins', width: 800, height: 800, widths: [800], placeholder: '', fallback: 'jpg', formats: [], alt: 'Potenza, Seite' }
-        const withPhoto = flow({ photos: { 7: [manifest] } })
+        const withPhoto = flow({ achsen: same([stepTyre()], null, { photos: { 7: [manifest] } }) })
 
         await flushPromises()
 
@@ -247,116 +330,141 @@ describe('step 2, the tyres', () => {
         expect(withPhoto.find('.tc__picture img').exists()).toBe(true)
     })
 
-    it('filters by season and brand, sorts, and shows more on request', async () => {
-        const tyres = Array.from({ length: 8 }, (_, i) => tyre({ id: 100 + i, name: `Modell ${i}`, brandName: i % 2 ? 'Apollo' : 'Bridgestone', season: i < 2 ? 'winter' : 'sommer', seasonLabel: i < 2 ? 'Winterreifen' : 'Sommerreifen', tyreSetCents: 40_000 + i * 10_000, tyreSet: `${400 + i * 100},00 €` }))
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres } }) })
+    it('asks the server for the filters, the order and the next tyres, each in the address, the rows starting again at their first page', async () => {
+        const tyres = Array.from({ length: 12 }, (_, i) => stepTyre({ id: 100 + i, name: `Modell ${i}` }))
+        const facets = { seasons: [{ value: 'sommer', label: 'Sommerreifen' }, { value: 'winter', label: 'Winterreifen' }], brands: ['Apollo', 'Bridgestone'] }
+        const wrapper = flow({ achsen: step([row('alle', tyres, null, { total: 30, offered: 30 })], { facets }) })
 
         await flushPromises()
 
-        expect(wrapper.findAll('[data-tyre-card]')).toHaveLength(6)
-        expect(wrapper.find('.kf-count').text()).toBe('8 Reifen passen')
+        expect(wrapper.findAll('[data-tyre-card]')).toHaveLength(12)
+        expect(wrapper.find('.ar__count').text()).toBe('30 Reifen')
 
-        await button(wrapper, /Mehr anzeigen/).trigger('click')
-        expect(wrapper.findAll('[data-tyre-card]')).toHaveLength(8)
-
-        await button(wrapper, /^Winterreifen$/).trigger('click')
-        expect(wrapper.findAll('[data-tyre-card]')).toHaveLength(2)
-        expect(wrapper.find('.kf-count').text()).toBe('2 Reifen passen')
+        await button(wrapper, /Weitere 12 Reifen/).trigger('click')
+        expect(asked.at(-1)!.searchParams.get('seite')).toBe('2')
 
         await button(wrapper, /^Winterreifen$/).trigger('click')
+        expect(asked.at(-1)!.searchParams.get('saison')).toBe('winter')
+        expect(asked.at(-1)!.searchParams.has('seite')).toBe(false)
+
         await button(wrapper, /^Apollo$/).trigger('click')
-        expect(wrapper.find('.kf-count').text()).toBe('4 Reifen passen')
+        expect(asked.at(-1)!.searchParams.get('marke')).toBe('Apollo')
 
         await wrapper.find('.kf-sort__select').setValue('preis-ab')
-        expect(wrapper.findAll('[data-tyre-card]')[0]!.text()).toContain('Modell 7')
+        expect(asked.at(-1)!.searchParams.get('sortierung')).toBe('preis-ab')
+
+        // What the server sends back is what stands: the filters pressed, the count of the tyres they leave.
+        await wrapper.setProps({ achsen: step([row('alle', tyres.slice(0, 2), null, { total: 2, offered: 30 })], { facets, filter: { seasons: ['winter'], brands: [], sort: 'preis-ab' } }) })
+
+        expect(button(wrapper, /^Winterreifen$/).attributes('aria-pressed')).toBe('true')
+        expect(wrapper.find('.ar__count').text()).toBe('2 von 30 Reifen passen zu deinen Filtern')
+        expect((wrapper.find('.kf-sort__select').element as HTMLSelectElement).value).toBe('preis-ab')
     })
 
-    it('shows both sizes and the combined price where front and rear differ, and offers the two ways where the paper allows both @kunde-20', async () => {
-        const set = { key: '7-8', frontTyreId: 7, rearTyreId: 8, brandName: 'Bridgestone', name: 'Potenza', season: 'sommer' as const, seasonLabel: 'Sommerreifen', frontTyrePrice: '140,00 €', rearTyrePrice: '160,00 €', tyreSetCents: 60_000, tyreSet: '600,00 €', frontFacts: '', rearFacts: '', frontLabel: '225/35 R19 88Y', rearLabel: '255/30 R19 92Y', perWheelFront: '950,00 €', perWheelRear: '990,00 €', forFourCents: 388_000, forFour: '3.880,00 €', isDemo: false }
-        const mischbereifung = { refusal: null, refusalCode: null, perAxle: 2, rules: 'Nur ein Hersteller je Achse.', sourcePage: 12, rulesPage: 13, priceOpen: false, pairs: [{ key: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', minSentence: 'Vorne 88Y, hinten 92Y.', sets: [set] }] }
-        const wrapper = flow({ config: config({ mischbereifung }) })
+    it('keeps the tyre chosen in its row wherever the page of the list stands', async () => {
+        const chosen = stepTyre({ id: 99, name: 'Weit hinten' })
+        const wrapper = flow({ achsen: same([stepTyre()], chosen) })
 
         await flushPromises()
 
-        expect(wrapper.find('input[name="kf-mode"][value="same"]').exists()).toBe(true)
+        expect(wrapper.findAll('[data-tyre-card]').map((c) => c.attributes('data-tyre-card'))).toEqual(['alle:99', 'alle:7'])
+        expect(wrapper.find('[data-tyre-card="alle:99"]').classes()).toContain('tc--on')
+    })
+
+    it('offers the two ways where the paper allows both, and asks the server for the other', async () => {
+        const mischbereifung = { refusal: null, refusalCode: null, perAxle: 2, rules: 'Nur ein Hersteller je Achse.', sourcePage: 12, rulesPage: 13, priceOpen: false, pairs: [pairOf()] }
+        const wrapper = flow({ config: config({ mischbereifung }), achsen: same([stepTyre()], null, { modes: { same: true, mixed: true } }) })
+
+        await flushPromises()
+
         expect((wrapper.find('input[name="kf-mode"][value="same"]').element as HTMLInputElement).checked).toBe(true)
 
         await wrapper.find('input[name="kf-mode"][value="mixed"]').setValue()
 
-        const card = wrapper.find('[data-tyre-card]').text()
+        expect(asked.at(-1)!.searchParams.get('bereifung')).toBe('verschieden')
+    })
 
-        // With the space a reader needs: „vorne225/35“ is what Vue's whitespace rule left of it (the design review of Phase 4).
-        expect(card).toContain('vorne 225/35 R19 88Y')
-        expect(card).toContain('hinten 255/30 R19 92Y')
-        expect(card).toContain('600,00 €')
-        expect(card).toContain('für 2 vorne und 2 hinten')
+    // The client's lists, Storefront 2.1 item 4 (D-532): a row per axle, never every front with every rear.
+    it('shows a row per axle, waits for both, and says each axle and what the two come to @kunde-20', async () => {
+        const mischbereifung = { refusal: null, refusalCode: null, perAxle: 2, rules: 'Nur ein Hersteller je Achse.', sourcePage: 12, rulesPage: 13, priceOpen: false, pairs: [pairOf()] }
+        const wrapper = flow({ config: config({ mischbereifung }), achsen: { ...mixed(), modes: { same: true, mixed: true } } })
+
+        await flushPromises()
+
+        expect(wrapper.findAll('[data-axle-row]').map((r) => r.attributes('data-axle-row'))).toEqual(['vorne', 'hinten'])
+        expect(wrapper.find('[data-axle-row="vorne"] h3').text()).toBe('Vorderachse 225/35 R19')
+        expect(wrapper.find('[data-axle-row="hinten"] input').attributes('name')).toBe('kf-tyre-hinten')
+        expect(wrapper.find('.kf-pick').text()).toBe('Wähl für jede Achse einen Reifen.')
+
+        await wrapper.find('[data-axle-row="vorne"] [data-tyre-card] input').setValue()
+        await flushPromises()
+
+        expect(button(wrapper, /Weiter: Extras/).attributes('disabled')).toBeDefined()
+        expect(wrapper.find('.kf-pick').text()).toBe('Wähl noch einen Reifen für die Hinterachse.')
+
+        await wrapper.find('[data-axle-row="hinten"] [data-tyre-card] input').setValue()
+        await flushPromises()
+
+        const address = new URL(pushed.at(-1)!.url, 'http://shop.test').searchParams
+
+        expect([address.get('reifen_vorne'), address.get('reifen_hinten')]).toEqual(['7', '8'])
+        expect(button(wrapper, /Weiter: Extras/).attributes('disabled')).toBeUndefined()
+
+        const sum = wrapper.find('[data-step-summary]').text().replace(/[\u00A0\u202F]/g, ' ')
+
+        expect(sum).toContain('Vorderachse')
+        expect(sum).toContain('2 × 140,00 €')
+        expect(sum).toContain('2 × 160,00 €')
+        expect(sum).toContain('600,00 €')
+        expect(sum).toContain('3.880,00 €')
         expect(wrapper.text()).not.toContain('Vorne 88Y, hinten 92Y.')
         expect(wrapper.find('.kf-rules').text()).toContain('Nur ein Hersteller je Achse.')
-        expect(wrapper.find('.kf-rules').text()).toContain('Seite 13')
+        expect(wrapper.find('.kf-rules').text()).toContain('Seite\u00A013')
     })
 
-    // ABE 55255's V19 names 27 pairings in one sentence: printed above the list, the tyres stood 4.000 px down a phone (D-197).
-    it('puts the tyres first where front and rear differ, and folds the Auflagen behind their count where they run long', async () => {
-        const set = { key: '7-8', frontTyreId: 7, rearTyreId: 8, brandName: 'B', name: 'P', season: 'sommer' as const, seasonLabel: 'Sommerreifen', frontTyrePrice: '140,00 €', rearTyrePrice: '160,00 €', tyreSetCents: 60_000, tyreSet: '600,00 €', frontFacts: '', rearFacts: '', frontLabel: '225/35 R19 88Y', rearLabel: '255/30 R19 92Y', perWheelFront: '950,00 €', perWheelRear: '990,00 €', forFourCents: 388_000, forFour: '3.880,00 €', isDemo: false }
-        const pairWith = (combination: string[]) => [{ key: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', minSentence: 'x', sets: [set], answer: { combination, sizes: [], chosen: null, entry: false, perAxle: true } }]
-        const page = (combination: string[]) => flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: pairWith(combination), perAxle: 2 } }) })
-        const long = page(Array.from({ length: 9 }, (_, i) => `Auflage ${i} ${'lang '.repeat(30)}`))
+    it('greys out a rear tyre that does not go with the front one, says why, and takes the rear back where the front changes', async () => {
+        const other = axleTyre(9, '255/30 R19 92Y', { brandName: 'Continental', name: 'Sport', match: 'sommer|continental' })
+        const front2 = axleTyre(10, '225/35 R19 88Y', { brandName: 'Continental', name: 'Sport', match: 'sommer|continental' })
+        const wrapper = flow({ config: combinationsConfig([pairOf()]), achsen: mixed([FRONT, front2], [REAR, other], [FRONT, REAR]) })
 
         await flushPromises()
 
-        const folded = long.find('[data-set-answer] details')
+        const blocked = wrapper.find('[data-axle-row="hinten"] [data-tyre-card="hinten:9"]')
 
-        expect(folded.find('summary').text()).toBe('9 Auflagen und Hinweise aus dem Gutachten anzeigen')
-        // After the tyres, in the page's order.
-        expect(long.find('.kf-grid').element.compareDocumentPosition(folded.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(blocked.attributes('data-blocked')).toBe('')
+        expect(blocked.find('input').attributes('disabled')).toBeDefined()
+        expect(blocked.text()).toContain('Anderer Hersteller als vorne')
 
-        const short = page(['Nur mit den Radschrauben der Felge.'])
-
+        await wrapper.find('[data-tyre-card="vorne:10"] input').setValue()
         await flushPromises()
 
-        expect(short.find('[data-set-answer] details').exists()).toBe(false)
-        expect(short.find('[data-set-answer]').text()).toContain('Nur mit den Radschrauben der Felge.')
+        const address = new URL(pushed.at(-1)!.url, 'http://shop.test').searchParams
+
+        expect(address.get('reifen_vorne')).toBe('10')
+        expect(address.has('reifen_hinten')).toBe(false)
+        expect(wrapper.find('[data-axle-row="hinten"] .tc--on').exists()).toBe(false)
+        expect(wrapper.find('[data-tyre-card="hinten:8"]').attributes('data-blocked')).toBe('')
+        expect(button(wrapper, /Weiter: Extras/).attributes('disabled')).toBeDefined()
     })
 
-    it('keeps the filters out of the way of a reset: the focus lands on the count', async () => {
-        const tyres = Array.from({ length: 4 }, (_, i) => tyre({ id: 300 + i, name: `M ${i}`, brandName: i % 2 ? 'Apollo' : 'Bridgestone' }))
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres } }) })
+    it('keeps the filters out of the way of a reset: the focus lands on the rows', async () => {
+        const facets = { seasons: [], brands: ['Apollo', 'Bridgestone'] }
+        const wrapper = flow({ achsen: step([row('alle', [], null, { total: 0, offered: 4 })], { facets, filter: { seasons: [], brands: ['Apollo'], sort: 'preis-auf' } }) })
 
         await flushPromises()
-        await button(wrapper, /^Apollo$/).trigger('click')
-        await button(wrapper, /^Bridgestone$/).trigger('click')
-        ;(wrapper.vm as unknown as { filter: { brands: string[] } }).filter.brands = ['Keine']
-        await flushPromises()
+
+        expect(wrapper.find('.ar__empty').text()).toBe('Für diese Achse passt kein Reifen zu deinen Filtern.')
+
         await button(wrapper, /Filter zurücksetzen/).trigger('click')
         await flushPromises()
 
-        expect(document.activeElement?.classList.contains('kf-count')).toBe(true)
-    })
-
-    it('offers a price range as a press that a second press takes back, with no chip that does nothing', async () => {
-        const tyres = Array.from({ length: 6 }, (_, i) => tyre({ id: 200 + i, name: `Modell ${i}`, tyreSetCents: 40_000 + i * 20_000, tyreSet: `${400 + i * 200},00 €` }))
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres } }) })
-
-        await flushPromises()
-
-        expect(wrapper.text()).not.toContain('Alle Preise')
-
-        const range = wrapper.find('[aria-label="Preis für die Reifen"] .chip')
-
-        await range.trigger('click')
-
-        expect(range.attributes('aria-pressed')).toBe('true')
-        expect(wrapper.findAll('[data-tyre-card]').length).toBeLessThan(6)
-
-        await range.trigger('click')
-
-        expect(range.attributes('aria-pressed')).toBe('false')
-        expect(wrapper.findAll('[data-tyre-card]')).toHaveLength(6)
+        expect(asked.at(-1)!.searchParams.has('marke')).toBe(false)
+        expect(document.activeElement?.id).toBe('kf-rows')
     })
 
     it('keeps the filters one press away on a phone, says how many are on, and offers no such press where there is nothing to filter', async () => {
-        const two = [tyre(), tyre({ id: 8, name: 'Winter', brandName: 'Apollo', season: 'winter', seasonLabel: 'Winterreifen' })]
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: two } }) })
+        const facets = { seasons: [{ value: 'sommer', label: 'Sommerreifen' }, { value: 'winter', label: 'Winterreifen' }], brands: ['Apollo', 'Bridgestone'] }
+        const wrapper = flow({ achsen: same([stepTyre()], null, { facets, filter: { seasons: [], brands: ['Apollo'], sort: 'preis-auf' } }) })
 
         await flushPromises()
 
@@ -369,9 +477,6 @@ describe('step 2, the tyres', () => {
 
         expect(toggle.attributes('aria-expanded')).toBe('true')
         expect(wrapper.find('#kf-filters').classes()).toContain('kf-filters--open')
-
-        await button(wrapper, /^Apollo$/).trigger('click')
-
         expect(toggle.text()).toBe('Filter (1)')
 
         const one = flow()
@@ -382,10 +487,8 @@ describe('step 2, the tyres', () => {
     })
 
     it('offers the Gutachten’s combinations as tiles, and as a list where there are too many for tiles to stay short of the tyres', async () => {
-        const set = { key: 'x', frontTyreId: 7, rearTyreId: 8, brandName: 'B', name: 'P', season: 'sommer' as const, seasonLabel: 'Sommerreifen', frontTyrePrice: '140,00 €', rearTyrePrice: '160,00 €', tyreSetCents: 60_000, tyreSet: '600,00 €', frontFacts: '', rearFacts: '', frontLabel: '225/35 R19 88Y', rearLabel: '255/30 R19 92Y', perWheelFront: '950,00 €', perWheelRear: '990,00 €', forFourCents: 388_000, forFour: '3.880,00 €', isDemo: false }
-        const pairsOf = (n: number) => Array.from({ length: n }, (_, i) => ({ key: String(i + 1), number: i + 1, front: `22${i}/35 R19`, rear: `25${i}/30 R19`, minSentence: `Mindestens für Nr. ${i + 1}.`, sets: [{ ...set, key: `s${i}` }] }))
-        const page = (n: number) => flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: pairsOf(n), perAxle: 2 } }) })
-        const tiles = page(3)
+        const pairsOf = (n: number) => Array.from({ length: n }, (_, i) => pairOf({ key: String(i + 1), slug: `p${i + 1}`, number: i + 1, front: `22${i}/35 R19`, rear: `25${i}/30 R19`, minSentence: `Mindestens für Nr. ${i + 1}.` }))
+        const tiles = flow({ config: combinationsConfig(pairsOf(3)), achsen: mixed([FRONT], [REAR], [null, null], { pair: 'p1' }) })
 
         await flushPromises()
 
@@ -398,9 +501,12 @@ describe('step 2, the tyres', () => {
 
         await radios[1]!.setValue()
 
+        // Another combination: its rows from the server, no tyre of the last one chosen.
+        expect(asked.at(-1)!.searchParams.get('kombination')).toBe('p2')
+        expect(asked.at(-1)!.searchParams.has('reifen_vorne')).toBe(false)
         expect(tiles.text()).not.toContain('Mindestens für Nr. 2.')
 
-        const many = page(9)
+        const many = flow({ config: combinationsConfig(pairsOf(9)), achsen: mixed([FRONT], [REAR], [null, null], { pair: 'p1' }) })
 
         await flushPromises()
 
@@ -410,10 +516,9 @@ describe('step 2, the tyres', () => {
 
         expect(list.findAll('option')).toHaveLength(9)
 
-        await list.setValue('7')
+        await list.setValue('p7')
 
-        // The chosen combination's own set is what the cards now show; the minimum sentence stays struck (D-481).
-        expect(many.findAll('[data-tyre-card]').map((card) => card.attributes('data-tyre-card'))).toEqual(['7:s6'])
+        expect(asked.at(-1)!.searchParams.get('kombination')).toBe('p7')
         expect(many.text()).not.toContain('Mindestens für Nr. 7.')
     })
 
@@ -526,10 +631,10 @@ describe('what moves under a step', () => {
         other.unmount()
         wrappers = []
 
-        // The first car's answer is still its own.
+        // The first car's answer is still its own; the tyre comes from the address.
         car.id = 5
 
-        const again = flow({ schritt: 2 })
+        const again = flow({ schritt: 2, achsen: same([stepTyre()], stepTyre()) })
 
         await flushPromises()
 
@@ -569,13 +674,15 @@ describe('what moves under a step', () => {
 
         await button(wrapper, /Weiter: Warenkorb/).trigger('click')
         await flushPromises()
-        await wrapper.setProps({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [tyre({ id: 8, name: 'Turanza' })] } }) })
+        // The server no longer offers the tyre the address names (D-532).
+        await wrapper.setProps({ achsen: same([stepTyre({ id: 8, name: 'Turanza' })], null, { gone: true }) })
         await flushPromises()
 
         expect(wrapper.find('#kf-tyres-h').exists()).toBe(true)
         expect(wrapper.find('[data-tyre-gone]').text()).toBe('Der gewählte Reifen ist gerade nicht mehr verfügbar. Wähl bitte einen anderen.')
 
         await wrapper.find('[data-tyre-card] input').setValue()
+        await flushPromises()
 
         expect(wrapper.find('[data-tyre-gone]').exists()).toBe(false)
     })
@@ -606,22 +713,25 @@ describe('what moves under a step', () => {
     })
 
     it('takes the tyre back where another combination or Bereifung is pressed: the card chosen is no longer on the page', async () => {
-        const set = { key: '7-8', frontTyreId: 7, rearTyreId: 8, brandName: 'B', name: 'P', season: 'sommer' as const, seasonLabel: 'Sommerreifen', frontTyrePrice: '140,00 €', rearTyrePrice: '160,00 €', tyreSetCents: 60_000, tyreSet: '600,00 €', frontFacts: '', rearFacts: '', frontLabel: '225/35 R19 88Y', rearLabel: '255/30 R19 92Y', perWheelFront: '950,00 €', perWheelRear: '990,00 €', forFourCents: 388_000, forFour: '3.880,00 €', isDemo: false }
-        const pairs = [
-            { key: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', minSentence: 'x', sets: [set] },
-            { key: '2', number: 2, front: '225/35 R19', rear: '245/30 R19', minSentence: 'y', sets: [{ ...set, key: '7-9', rearTyreId: 9 }] },
-        ]
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: pairs, perAxle: 2 } }) })
+        const pairs = [pairOf(), pairOf({ key: '2', slug: '2', number: 2, rear: '245/30 R19' })]
+        const wrapper = flow({ config: combinationsConfig(pairs), achsen: mixed() })
 
-        await flushPromises()
-        await wrapper.find('[data-tyre-card] input').setValue()
+        await chooseAll(wrapper)
 
         expect(button(wrapper, /Weiter: Extras/).attributes('disabled')).toBeUndefined()
 
         await wrapper.findAll('input[name="kf-pair"]')[1]!.setValue()
 
+        const address = asked.at(-1)!.searchParams
+
+        expect(address.get('kombination')).toBe('2')
+        expect(address.has('reifen_vorne') || address.has('reifen_hinten')).toBe(false)
+
+        // The server's rows for it: nothing chosen.
+        await wrapper.setProps({ achsen: mixed([FRONT], [axleTyre(9, '245/30 R19 92Y')], [null, null], { pair: '2' }) })
+
         expect(wrapper.find('.tc--on').exists()).toBe(false)
-        expect(wrapper.find('.kf-pick').text()).toBe('Wähl zuerst einen Reifen.')
+        expect(wrapper.find('.kf-pick').text()).toBe('Wähl für jede Achse einen Reifen.')
         expect(button(wrapper, /Weiter: Extras/).attributes('disabled')).toBeDefined()
     })
 
@@ -726,7 +836,7 @@ describe('what moves under a step', () => {
 
     it('draws the outline where a photograph does not load, never a broken image', async () => {
         const manifest = { name: 'eins', base: '/x/eins', width: 800, height: 800, widths: [800], placeholder: '', fallback: 'jpg', formats: [], alt: 'Potenza' }
-        const wrapper = flow({ photos: { 7: [manifest] } })
+        const wrapper = flow({ achsen: same([stepTyre()], null, { photos: { 7: [manifest] } }) })
 
         await flushPromises()
         await wrapper.find('.tc__picture img').trigger('error')
@@ -744,26 +854,6 @@ describe('what moves under a step', () => {
         expect(document.querySelector('.td__picture .tyre-silhouette')).not.toBeNull()
     })
 
-    it('finds the filters and the order again after Back, and puts the focus on the count when they are reset', async () => {
-        const tyres = Array.from({ length: 8 }, (_, i) => tyre({ id: 100 + i, name: `Modell ${i}`, brandName: i % 2 ? 'Apollo' : 'Bridgestone' }))
-        const page = { config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres } }) }
-        const first = flow(page)
-
-        await flushPromises()
-        await button(first, /^Apollo$/).trigger('click')
-        await first.find('.kf-sort__select').setValue('marke')
-        await flushPromises()
-        first.unmount()
-        wrappers = []
-
-        const back = flow(page)
-
-        await flushPromises()
-
-        expect(back.find('.kf-count').text()).toBe('4 Reifen passen')
-        expect((back.find('.kf-sort__select').element as HTMLSelectElement).value).toBe('marke')
-    })
-
     it('holds a later step back on the first frame until the session is read: no jump from another step', async () => {
         const { createSSRApp } = await import('vue')
         const { renderToString } = await import('vue/server-renderer')
@@ -771,7 +861,7 @@ describe('what moves under a step', () => {
             product: { slug: 'x', brandName: 'M', modelName: 'X', finishId: 1, finishName: 'G', image: null, art: { finish: 'silver', spokes: 5 } },
             config: config(),
             options: OPTIONS,
-            photos: {},
+            achsen: same(),
             mounting: null,
             schritt: 3,
             inBasket: { wheels: 0, keys: [] },
@@ -813,14 +903,14 @@ describe('step 4, the basket', () => {
     })
 
     it('adds a set per axle two and two, with its rear tyre', async () => {
-        const set = { key: '7-8', frontTyreId: 7, rearTyreId: 8, brandName: 'B', name: 'P', season: 'sommer' as const, seasonLabel: 'Sommerreifen', frontTyrePrice: '140,00 €', rearTyrePrice: '160,00 €', tyreSetCents: 60_000, tyreSet: '600,00 €', frontFacts: '', rearFacts: '', frontLabel: '225/35 R19 88Y', rearLabel: '255/30 R19 92Y', perWheelFront: '950,00 €', perWheelRear: '990,00 €', forFourCents: 388_000, forFour: '3.880,00 €', isDemo: false }
-        const combinations = [{ key: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', minSentence: 'x', sets: [set] }]
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations, perAxle: 2 } }) })
+        const wrapper = flow({ config: combinationsConfig([pairOf()]), achsen: mixed() })
 
         await toBasket(wrapper, 'nein')
         await wrapper.find('.kf-add').trigger('click')
 
         expect(forms[0]).toMatchObject({ tyreVariantId: 7, rearTyreVariantId: 8, rdks: 'nein', quantity: 2 })
+        // Each axle's tyres on a line of their own (D-527).
+        expect(wrapper.findAll('.kf-basket__label').map((l) => l.text())).toContain('2 Reifen hinten')
     })
 
     it('adds one set however often the button is pressed, and prints the server’s refusal', async () => {
@@ -846,7 +936,7 @@ describe('step 4, the basket', () => {
         expect(wrapper.find('#kf-tyres-h').exists()).toBe(true)
     })
 
-    it('comes back with what was chosen, for this version only', async () => {
+    it('comes back with what was chosen: the tyre from the address, the answers for this version only', async () => {
         const first = flow()
 
         await toExtras(first)
@@ -855,31 +945,30 @@ describe('step 4, the basket', () => {
         first.unmount()
         wrappers = []
 
-        const again = flow({ schritt: 3 })
+        const again = flow({ schritt: 3, achsen: same([stepTyre()], stepTyre()) })
 
         await flushPromises()
 
         expect(again.find('#kf-basket-h').exists()).toBe(true)
         expect(again.find('.kf-basket').text()).toContain('Bridgestone Potenza Sport')
 
-        const other = flow({ schritt: 3, config: config({ id: 12 }) })
+        const other = flow({ schritt: 3, config: config({ id: 12 }), achsen: same([stepTyre()], stepTyre()) })
 
         await flushPromises()
 
-        expect(other.find('#kf-tyres-h').exists()).toBe(true)
+        expect(other.find('#kf-extras-h').exists()).toBe(true)
     })
 })
 
-/* D-488, the client's review of 19.11.2026: whether a combination asks anything, on its tile; and for the sizes chosen, a RIMIFY-Check
- * with their Auflagen or „Keine Auflagen.“, in the colour the admin gave their codes. */
+/* D-488 and the client's lists, Storefront 2.1 items 3 and 5 (D-532): whether a combination asks anything, on its tile; and for the sizes
+ * chosen, the RIMIFY-Check right under the combinations with their Auflagen or „Keine Auflagen.“, in the colour the admin gave their codes. */
 describe('the RIMIFY-Check of the sizes chosen', () => {
-    const set = { key: 's', frontTyreId: 7, rearTyreId: 8, brandName: 'B', name: 'P', season: 'sommer' as const, seasonLabel: 'Sommerreifen', frontTyrePrice: '140,00 €', rearTyrePrice: '160,00 €', tyreSetCents: 60_000, tyreSet: '600,00 €', frontFacts: '', rearFacts: '', frontLabel: '225/35 R19 88Y', rearLabel: '255/30 R19 92Y', perWheelFront: '950,00 €', perWheelRear: '990,00 €', forFourCents: 388_000, forFour: '3.880,00 €', isDemo: false }
     const answer = (over: Record<string, unknown>) => ({ combination: [], sizes: [], chosen: null, entry: false, perAxle: true, ...over })
     const pairs = [
-        { key: '1', number: 1, front: '225/35 R19', rear: '255/30 R19', minSentence: null, sets: [{ ...set, key: 's1' }], answer: answer({ combination: ['Nur mit Distanzscheiben.'], standing: 'auflagen', hint: 'red' }) },
-        { key: '2', number: 2, front: '235/35 R19', rear: '265/30 R19', minSentence: null, sets: [{ ...set, key: 's2' }], answer: answer({ standing: 'keine', hint: null }) },
+        pairOf({ answer: answer({ combination: ['Nur mit Distanzscheiben.'], standing: 'auflagen', hint: 'red' }) as never }),
+        pairOf({ key: '2', slug: '2', number: 2, front: '235/35 R19', rear: '265/30 R19', answer: answer({ standing: 'keine', hint: null }) as never }),
     ]
-    const page = () => flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [], combinations: pairs, perAxle: 2 } }) })
+    const page = (pair = '1', over: Record<string, unknown> = {}) => flow({ config: combinationsConfig(pairs), achsen: mixed([FRONT], [REAR], [null, null], { pair }), ...over })
 
     it('labels each combination with what it asks, in the colour of its codes', async () => {
         const wrapper = page()
@@ -893,46 +982,68 @@ describe('the RIMIFY-Check of the sizes chosen', () => {
         expect(tags[1]!.classes()).toContain('kf-opt__tag--green')
     })
 
-    it('says the chosen combination’s Auflagen in its colour, or „Keine Auflagen.“, right above „Weiter“', async () => {
+    it('says the chosen combination’s Auflagen alone in its colour, or „Keine Auflagen.“, right under the combinations', async () => {
         const wrapper = page()
 
         await flushPromises()
 
-        const check = wrapper.find('[data-chosen-check]')
+        const check = wrapper.find('[data-rimify-check]')
 
         expect(check.classes()).toContain('rcheck-panel--danger')
         expect(check.find('.rcheck-panel__vehicle').text()).toBe('Mit Auflagen freigegeben für BMW X3 2.0d')
         expect(check.text()).toContain('vorne 225/35 R19 · hinten 255/30 R19')
         expect(check.text()).toContain('Nur mit Distanzscheiben.')
-        // Before the way on: nothing is chosen past it unseen.
-        expect(check.element.compareDocumentPosition(wrapper.find('.kf-actions').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        // Under the combinations, above the tyres.
+        expect(wrapper.find('.kf-pairs').element.compareDocumentPosition(check.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(check.element.compareDocumentPosition(wrapper.find('[data-axle-row]').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        // No tyre minimum, no papers to type in (D-524), only one box on the step.
+        expect(check.text()).not.toMatch(/Lastindex|Zulassungsbescheinigung|Werte/)
+        expect(wrapper.findAll('[data-rimify-check]')).toHaveLength(1)
 
-        await wrapper.findAll('input[name="kf-pair"]')[1]!.setValue()
+        const none = page('2').find('[data-rimify-check]')
 
-        const none = wrapper.find('[data-chosen-check]')
-
-        expect(none.classes()).not.toContain('rcheck-panel--danger')
-        expect(none.classes()).not.toContain('rcheck-panel--warn')
+        expect(none.classes()).toContain('rcheck-panel--ok')
         expect(none.find('.rcheck-panel__vehicle').text()).toBe('Freigegeben für BMW X3 2.0d')
-        expect(none.find('.cc__none').text()).toBe('Keine Auflagen.')
+        expect(none.find('[data-none]').text()).toBe('Keine Auflagen.')
+        expect(none.text()).not.toContain('Nur mit Distanzscheiben.')
     })
 
-    it('waits for the tyre where four alike come in several sizes, and then says that size’s answer with its Eintragung', async () => {
-        const narrow = tyre({ answer: { combination: [], sizes: [], chosen: '235/45 R19', entry: false, standing: 'keine', hint: null } })
-        const wide = tyre({ id: 8, answer: { combination: ['Radlauf bördeln.'], sizes: [], chosen: '255/40 R19', entry: true, standing: 'auflagen', hint: 'yellow' } })
-        const wrapper = flow({ config: config({ komplettrad: { refusal: null, refusalCode: null, minSentence: null, priceOpen: false, quantity: 4, tyres: [narrow, wide] } }) })
+    it('says it in the words the admin gave it', async () => {
+        const wrapper = page('1', { checkTexts: { 'auflagen.titel': 'Passt an deinen {fahrzeug} – mit Auflagen', 'auflagen.satz': 'Lies sie vor dem Kauf.' } })
 
         await flushPromises()
 
-        expect(wrapper.find('[data-chosen-check]').exists()).toBe(false)
+        expect(wrapper.find('[data-rimify-check] .rcheck-panel__vehicle').text()).toBe('Passt an deinen BMW X3 2.0d – mit Auflagen')
+        expect(wrapper.find('[data-rimify-check] [data-check-sentence]').text()).toBe('Lies sie vor dem Kauf.')
+    })
 
-        await wrapper.find('[data-tyre-card="t8"] input').setValue()
+    it('waits for the tyre where four alike come in several sizes, and then says that size’s answer with its Eintragung', async () => {
+        const narrow = stepTyre({ answer: { combination: [], sizes: [], chosen: '235/45 R19', entry: false, standing: 'keine', hint: null } as never })
+        const wide = stepTyre({ id: 8, answer: { combination: ['Radlauf bördeln.'], sizes: [], chosen: '255/40 R19', entry: true, standing: 'auflagen', hint: 'yellow' } as never })
+        const wrapper = flow({ achsen: same([narrow, wide]) })
 
-        const check = wrapper.find('[data-chosen-check]')
+        await flushPromises()
+
+        expect(wrapper.find('[data-rimify-check]').exists()).toBe(false)
+
+        await wrapper.find('[data-tyre-card="alle:8"] input').setValue()
+        await flushPromises()
+
+        const check = wrapper.find('[data-rimify-check]')
 
         expect(check.classes()).toContain('rcheck-panel--warn')
         expect(check.text()).toContain('255/40 R19')
-        expect(check.find('.cc__entry').text()).toBe('Eintragung in die Fahrzeugpapiere erforderlich.')
+        expect(check.find('.rcb__entry').text()).toBe('Eintragung in die Fahrzeugpapiere erforderlich.')
         expect(check.text()).toContain('Radlauf bördeln.')
+    })
+
+    it('says the one size’s answer before a tyre is chosen, where every tyre of four alike has that size', async () => {
+        const one = { combination: [], sizes: [], chosen: '245/45 R19', entry: false, standing: 'keine', hint: null } as never
+        const wrapper = flow({ achsen: step([row('alle', [stepTyre()], null, { size: '245/45 R19', answer: one })]) })
+
+        await flushPromises()
+
+        expect(wrapper.find('[data-rimify-check] [data-none]').text()).toBe('Keine Auflagen.')
+        expect(wrapper.find('[data-rimify-check]').text()).toContain('245/45 R19')
     })
 })
