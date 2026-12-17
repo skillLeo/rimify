@@ -14,6 +14,7 @@ use App\Models\DocumentWheelSize;
 use App\Models\Vehicle;
 use App\Models\WheelConfig;
 use App\Services\Admin\Approvals\DocumentConditions;
+use App\Services\Admin\Vehicles\VehicleCorrection;
 use App\Support\GermanFormat;
 use App\Support\TyreText;
 use App\Support\VehicleName;
@@ -358,6 +359,8 @@ final readonly class EntryView
             'copiedFrom' => $entry->copied_from_id === null ? null : self::copiedName($entry),
             'unsourced' => ! in_array($source, VehicleSource::releasable(), true),
             'sourceLabel' => $source === VehicleSource::Entwicklung->value ? 'aus den Entwicklungsdaten' : null,
+            // A car a person added: corrected on its own page while no released Gutachten and no order rests on it (B3, D-537).
+            'added' => in_array($source, VehicleCorrection::ADDED, true),
             'axle' => $entry->axle,
             'finish' => $finish,
             'conflict' => in_array((int) $entry->id, array_column($conflicts, 'entryId'), true),

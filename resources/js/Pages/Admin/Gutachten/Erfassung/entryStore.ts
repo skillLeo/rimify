@@ -77,6 +77,8 @@ export interface CarView {
     copiedFrom: string | null
     unsourced: boolean
     sourceLabel: string | null
+    /** A car a person added — typed by hand or from a Gutachten: its details are corrected on its own page (B3, D-537). */
+    added?: boolean
     axle: string
     finish: string | null
     conflict: boolean
@@ -293,6 +295,20 @@ export function carSummary(car: Pick<CarView, 'lines' | 'unread'>): string {
     const lines = `${car.lines} ${car.lines === 1 ? 'Kombination' : 'Kombinationen'}`
 
     return car.unread > 0 ? `${lines}, ${car.unread} nicht vollständig` : lines
+}
+
+/** In how many wheel combinations of this paper a car stands: removing it takes it out of all of them (B3, D-537). */
+export function combinationCount(cars: CarView[], vehicleId: number): number {
+    return new Set(cars.filter((car) => car.vehicleId === vehicleId).map((car) => car.combinationId)).size
+}
+
+/** The question before a car leaves the paper — with the number of combinations it leaves where it stands in more than one. */
+export function removeCarLine(cars: CarView[], car: CarView): string {
+    const count = combinationCount(cars, car.vehicleId)
+
+    return count > 1
+        ? `${car.label} wird aus dieser Erfassung entfernt – aus allen ${decimal(count, 0)} Kombinationen, in denen es steht, mit seinen eingetragenen Reifen.`
+        : `${car.label} wird aus dieser Erfassung entfernt, mit seinen eingetragenen Reifen.`
 }
 
 /** Every car once, however many wheel combinations it stands in: what step 3 lists and what its question counts. */

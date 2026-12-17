@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { blankLine, send, carLine, carSummary, createEntryStore, distinctCars, duplicateKeys, misfit, refusedOf, toEditLine, typedFront, typedRear, type CarView, type EntryView } from './entryStore'
+import { blankLine, send, carLine, carSummary, combinationCount, createEntryStore, distinctCars, duplicateKeys, removeCarLine, misfit, refusedOf, toEditLine, typedFront, typedRear, type CarView, type EntryView } from './entryStore'
 
 const car = (over: Partial<CarView>): CarView => ({
     id: 1,
@@ -132,6 +132,16 @@ describe('the to-do list', () => {
 
         expect(once.map((c) => c.vehicleId)).toEqual([7, 8])
         expect(once[0]).toMatchObject({ id: 1, lines: 3, unread: 1, done: false })
+    })
+
+    // B3 (Admin 2.1, item 3; D-537): removing a car from a draft says how many combinations it leaves.
+    it('counts the combinations a car stands in, and names them in the question before it leaves the paper', () => {
+        const cars = [car({ id: 1, vehicleId: 7, combinationId: 1 }), car({ id: 2, vehicleId: 7, combinationId: 2 }), car({ id: 5, vehicleId: 7, combinationId: 2 }), car({ id: 3, vehicleId: 8, combinationId: 1, label: 'BMW 4er' })]
+
+        expect(combinationCount(cars, 7)).toBe(2)
+        expect(combinationCount(cars, 8)).toBe(1)
+        expect(removeCarLine(cars, cars[0]!)).toBe('BMW 3er wird aus dieser Erfassung entfernt – aus allen 2 Kombinationen, in denen es steht, mit seinen eingetragenen Reifen.')
+        expect(removeCarLine(cars, cars[3]!)).toBe('BMW 4er wird aus dieser Erfassung entfernt, mit seinen eingetragenen Reifen.')
     })
 
     it('goes on to the next car with nothing entered, round the end of the list, and stops when none is left', () => {

@@ -3,20 +3,28 @@
 declare(strict_types=1);
 
 use App\Models\AdminUser;
+use App\Models\ApprovalDocument;
 use App\Models\AuditLog;
+use App\Models\DocumentCarEntry;
 use App\Models\Fitment;
+use App\Models\Order;
 use App\Models\Vehicle;
+use App\Models\WheelConfig;
+use App\Services\Admin\Approvals\Entry\EntryView;
+use App\Services\Admin\Approvals\FitmentRows;
 use App\Services\Admin\Vehicles\VehicleCorrection;
 use App\Support\EditStamp;
 use Database\Seeders\AccessSeeder;
 use Database\Seeders\ReferenceDataSeeder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Gutachten\EntryDriver;
 
 /*
- * The admin audit's F-17: a car typed by hand could not be corrected — its details read-only, no „Entfernen“ (R-04), and
- * typing it again refused as a twin, so a typo stayed for good. Now it is corrected in place while nothing refers to it;
- * once a Gutachten row, a conflict, an enquiry, an order or a check in the shop names it, its details stay as they are,
- * and the page says why. A car is never deleted.
+ * The admin audit's F-17 and the client's list Admin 2.1, item 3 (B3, D-537): a car a person added — typed by hand or from a
+ * Gutachten — is corrected in place and removed softly (R-04) while nothing rests on it. Once a released Gutachten or an
+ * order rests on it, its details stay as they are and it stays, and the page says why and where to change what the
+ * Gutachten says („Neue Fassung anlegen“). A draft that names the car does not lock it, but the car is taken out of the
+ * draft before it can go. Cars from the vehicle list and the development cars stay as delivered.
  */
 
 beforeEach(function (): void {
@@ -75,15 +83,19 @@ it('corrects a car typed by hand that nothing refers to, and writes old and new 
         ->and($entry->properties['new']['power_kw'])->toBe(90);
 });
 
-it('keeps the details of a car a Gutachten row names, and says why — on the page and on a save sent anyway', function (): void {
+it('keeps the details of a car a released Gutachten names, says why and where to change it — on the page and on a save sent anyway', function (): void {
     $car = typedCar();
-    Fitment::factory()->create(['vehicle_id' => $car->id]);
+    $fitment = Fitment::factory()->create(['vehicle_id' => $car->id]);
+    $document = ApprovalDocument::query()->findOrFail($fitment->approval_document_id);
+    $label = FitmentRows::label($document);
 
     $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$car->id}")
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->where('identity.correctable', false)
+            ->where('identity.removable', false)
             ->where('identity.form', null)
-            ->where('identity.why', 'Auf dieses Fahrzeug verweist schon eine Zeile eines Gutachtens. Seine Angaben lassen sich deshalb nicht mehr ändern, damit erklärbar bleibt, was darauf beruht.'));
+            ->where('identity.documents.0.href', '/admin/gutachten/'.$document->id)
+            ->where('identity.why', 'Dieses Fahrzeug steht im Gutachten '.$label.'. Seine Angaben bleiben deshalb, wie sie sind, und es lässt sich nicht entfernen. Was ein Gutachten über das Fahrzeug sagt, änderst du über „Neue Fassung anlegen“ auf der Seite des Gutachtens.'));
 
     $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
         ->put("/admin/fahrzeuge/{$car->id}/angaben", correctedForm($car, ['make' => 'Prüfwerk']))
@@ -92,13 +104,29 @@ it('keeps the details of a car a Gutachten row names, and says why — on the pa
     expect($car->refresh()->make)->toBe('Prüfwrek');
 });
 
-it('corrects only a car typed by hand — not one from a dataset', function (): void {
+it('corrects and removes only a car a person added — never one from the vehicle list or the development data', function (): void {
     $imported = Vehicle::factory()->create(['source' => 'import_kba']);
 
     $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$imported->id}")
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->where('identity.correctable', false)
-            ->where('identity.why', 'Korrigieren lassen sich hier nur Fahrzeuge, die von Hand angelegt wurden. Dieses stammt aus einem Fahrzeugdatensatz.'));
+            ->where('identity.kind', 'liste')
+            ->where('identity.removable', false)
+            ->where('identity.why', 'Kommt aus der Fahrzeugliste – Änderungen über den nächsten Import.'));
+
+    $development = Vehicle::factory()->create(['source' => 'entwicklung']);
+
+    $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$development->id}")
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('identity.kind', 'entwicklung')
+            ->where('identity.correctable', false)
+            ->where('identity.why', 'Testfahrzeug aus den Entwicklungsdaten – bleibt, wie es ist.'));
+
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$imported->id}")
+        ->delete("/admin/fahrzeuge/{$imported->id}")
+        ->assertSessionHasErrors(['_vehicle' => 'Kommt aus der Fahrzeugliste – Änderungen über den nächsten Import.']);
+
+    expect($imported->refresh()->trashed())->toBeFalse();
 });
 
 it('refuses a correction that would make the car another one\'s twin, and a save from a page opened before the last', function (): void {
@@ -130,4 +158,154 @@ it('is refused on the server to a role that may not change vehicles (R-11)', fun
         ->assertForbidden();
 
     expect($car->refresh()->make)->toBe('Prüfwrek');
+});
+
+it('does not lock a car a draft names, and lists the draft to take it out of before it can go', function (): void {
+    $car = typedCar();
+    $draft = ApprovalDocument::factory()->draft()->create();
+    Fitment::factory()->draft()->create(['vehicle_id' => $car->id, 'approval_document_id' => $draft->id]);
+    $label = FitmentRows::label($draft);
+
+    $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$car->id}")
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('identity.correctable', true)
+            ->where('identity.removable', false)
+            ->where('identity.removeWhy', 'Das Fahrzeug steht noch im Entwurf '.$label.'. Nimm es dort zuerst heraus – dann lässt es sich entfernen.')
+            ->where('identity.drafts.0.href', '/admin/gutachten/'.$draft->id));
+
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->put("/admin/fahrzeuge/{$car->id}/angaben", correctedForm($car, ['make' => 'Prüfwerk']))
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->delete("/admin/fahrzeuge/{$car->id}")
+        ->assertSessionHasErrors('_vehicle');
+
+    expect($car->refresh()->make)->toBe('Prüfwerk')->and($car->trashed())->toBeFalse();
+});
+
+it('locks a car an order rests on — no correction, no removal — and says so without a Gutachten to open', function (): void {
+    $car = typedCar();
+    Order::factory()->create(['vehicle_id' => $car->id]);
+
+    $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$car->id}")
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('identity.correctable', false)
+            ->where('identity.removable', false)
+            ->where('identity.documents', [])
+            ->where('identity.why', 'Dieses Fahrzeug steht in einer Bestellung. Seine Angaben bleiben deshalb, wie sie sind, und es lässt sich nicht entfernen.'));
+
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->put("/admin/fahrzeuge/{$car->id}/angaben", correctedForm($car, ['make' => 'Prüfwerk']))
+        ->assertSessionHasErrors('_vehicle');
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->delete("/admin/fahrzeuge/{$car->id}")
+        ->assertSessionHasErrors('_vehicle');
+
+    expect($car->refresh()->make)->toBe('Prüfwrek')->and($car->trashed())->toBeFalse();
+});
+
+it('keeps a car a superseded Gutachten names locked too: what rested on it stays explainable', function (): void {
+    $car = typedCar();
+    Fitment::factory()->retired()->create(['vehicle_id' => $car->id, 'approval_document_id' => ApprovalDocument::factory()->superseded()->create()->id]);
+
+    expect(VehicleCorrection::refusal($car))->toStartWith('Dieses Fahrzeug steht im Gutachten ')
+        ->and(VehicleCorrection::removal($car))->toStartWith('Dieses Fahrzeug steht im Gutachten ');
+});
+
+it('removes a car typed by hand that nothing rests on: softly (R-04), with one Protokoll entry, out of the list and the shop', function (): void {
+    $car = typedCar();
+    $before = Vehicle::withTrashed()->count();
+
+    $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$car->id}")
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('identity.removable', true)->where('identity.removeWhy', null)->where('can.remove', true));
+
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->delete("/admin/fahrzeuge/{$car->id}")
+        ->assertRedirect('/admin/fahrzeuge')
+        ->assertSessionHas('toast', 'Prüfwrek Größe Eins 1.6 Limousine entfernt.');
+
+    $entry = AuditLog::query()->where('description', 'vehicle.removed')->sole();
+
+    expect(Vehicle::withTrashed()->count())->toBe($before)
+        ->and(Vehicle::withTrashed()->findOrFail($car->id)->trashed())->toBeTrue()
+        ->and(Vehicle::query()->find($car->id))->toBeNull()
+        ->and($entry->properties['source'])->toBe('manuell_geprueft')
+        ->and($entry->subject_id)->toBe($car->id);
+
+    $this->actingAs(correctionAdmin(), 'admin')->get('/admin/fahrzeuge?q=Prüfwrek')
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('pagination.total', 0));
+    $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$car->id}")->assertNotFound();
+});
+
+it('corrects and removes a car typed from a Gutachten draft: what the document names and the page, never key numbers', function (): void {
+    $draft = ApprovalDocument::factory()->draft()->create(['page_count' => 12]);
+    $this->actingAs(correctionAdmin(), 'admin')->postJson("/admin/gutachten/{$draft->id}/fahrzeuge", [
+        'make' => 'BMW', 'model' => '3er-Reihe', 'variant' => '', 'type_designation' => '3C', 'eg_number' => 'e1*2001/116*0447*11',
+        'body_form' => '', 'drive_axle' => '', 'source_page' => 3,
+    ])->assertCreated();
+    $car = Vehicle::query()->latest('id')->firstOrFail();
+
+    $this->actingAs(correctionAdmin(), 'admin')->get("/admin/fahrzeuge/{$car->id}")
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('identity.kind', 'gutachten')
+            ->where('identity.correctable', true)
+            ->where('identity.form.type_designation', '3C')
+            ->where('identity.form.source_page', '3'));
+
+    $form = ['make' => 'BMW', 'model' => '3er Reihe', 'variant' => '', 'type_designation' => '3CX', 'eg_number' => 'e1*2001/116*0447*12', 'body_form' => '', 'drive_axle' => '', 'source_page' => '4', 'hsn' => '0005', 'tsn' => 'ABC'];
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->put("/admin/fahrzeuge/{$car->id}/angaben", [...$form, 'source_page' => '13'])
+        ->assertSessionHasErrors(['source_page' => 'Das Gutachten hat nur 12 Seiten.']);
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->put("/admin/fahrzeuge/{$car->id}/angaben", $form)
+        ->assertSessionHasNoErrors()->assertSessionHas('toast', 'Angaben korrigiert.');
+
+    $car->refresh();
+
+    expect($car->model)->toBe('3er Reihe')
+        ->and($car->type_designation)->toBe('3CX')
+        ->and($car->source_page)->toBe(4)
+        // No key numbers from a form for a car no Gutachten gives them to.
+        ->and($car->hsn)->toBeNull()->and($car->tsn)->toBeNull()
+        ->and(AuditLog::query()->where('description', 'vehicle.corrected')->sole()->properties['new']['type_designation'])->toBe('3CX');
+
+    $this->actingAs(correctionAdmin(), 'admin')->from("/admin/fahrzeuge/{$car->id}")
+        ->delete("/admin/fahrzeuge/{$car->id}")
+        ->assertRedirect('/admin/fahrzeuge');
+
+    expect($car->refresh()->trashed())->toBeTrue();
+});
+
+it('refuses removal on the server to a role that may not change vehicles (R-11), and writes the denial', function (): void {
+    $car = typedCar();
+
+    $this->actingAs(correctionAdmin('catalogue-manager'), 'admin')
+        ->delete("/admin/fahrzeuge/{$car->id}")
+        ->assertForbidden();
+
+    expect($car->refresh()->trashed())->toBeFalse()
+        ->and(AuditLog::query()->where('description', 'permission.denied')->exists())->toBeTrue();
+});
+
+it('links a car a person added from the draft\'s Erfassung to its page, and keeps it until it is taken out there', function (): void {
+    $car = typedCar();
+    $listed = Vehicle::factory()->create(['source' => 'import_kba']);
+    $draft = ApprovalDocument::factory()->draft()->create();
+    $wheel = WheelConfig::factory()->create();
+    EntryDriver::car($this, correctionAdmin(), $draft->id, $car->id, $wheel->id);
+    EntryDriver::car($this, correctionAdmin(), $draft->id, $listed->id, $wheel->id);
+
+    $cars = collect(app(EntryView::class)->of($draft->fresh())['cars'])->keyBy('vehicleId');
+
+    expect($cars[$car->id]['added'])->toBeTrue()
+        ->and($cars[$listed->id]['added'])->toBeFalse()
+        ->and(VehicleCorrection::removal($car))->toBe('Das Fahrzeug steht noch im Entwurf '.FitmentRows::label($draft).'. Nimm es dort zuerst heraus – dann lässt es sich entfernen.')
+        ->and(VehicleCorrection::refusal($car))->toBeNull();
+
+    // Taken out of the draft, it may go.
+    $entry = DocumentCarEntry::query()->where('approval_document_id', $draft->id)->where('vehicle_id', $car->id)->firstOrFail();
+    $this->actingAs(correctionAdmin(), 'admin')->deleteJson("/admin/gutachten/{$draft->id}/erfassung/fahrzeuge/{$entry->id}")->assertOk();
+
+    expect(VehicleCorrection::removal($car->refresh()))->toBeNull();
 });

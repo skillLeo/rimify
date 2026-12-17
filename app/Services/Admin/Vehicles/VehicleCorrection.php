@@ -4,55 +4,159 @@ declare(strict_types=1);
 
 namespace App\Services\Admin\Vehicles;
 
+use App\Enums\DocumentStatus;
 use App\Enums\VehicleSource;
+use App\Models\ApprovalDocument;
 use App\Models\Vehicle;
+use App\Services\Admin\Approvals\FitmentRows;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * A vehicle typed by hand is corrected, never deleted (R-04) — while nothing refers to it yet (the admin audit's F-17).
- * A typo in a car's make, power or build window stayed for good: the fields were read-only, there is no „Entfernen“, and
- * typing the car again was refused as a twin. Once a Gutachten row, a conflict, an enquiry, an order or a check in the
- * shop names the car, its details stay as they are, so every one of those stays explainable.
+ * The cars a person added in the admin — typed by hand from their papers (`manuell_geprueft`) or from a Gutachten
+ * (`gutachten`) — can be corrected and removed (the client's list Admin 2.1, item 3; B3, D-537). Removing is a soft delete
+ * (R-04): the row stays, with everything that refers to it, and leaves the shop's selection and the admin's list.
+ *
+ * Both stop the moment something rests on the car: a released Gutachten that names it (published, superseded or withdrawn —
+ * history that must stay explainable) or an order. Its details are then locked, and the way to change what a Gutachten
+ * says about the car is a new Fassung of that Gutachten. A draft that names the car does not lock it — a draft is not an
+ * answer yet — but a car still entered in a draft is taken out there first, so no draft points at a removed car.
+ *
+ * Cars from the vehicle list stay as the list delivers them: they change with its next import, and only the figures it
+ * leaves empty (the axle loads and the top speed, R-03) are entered on the car's page. The development cars stay as seeded.
  */
 final class VehicleCorrection
 {
-    /** What a correction may change: the papers' own details — never the axle loads and the top speed, which have their own form. */
+    /** The sources a person adds in the admin: those may be corrected and removed. */
+    public const ADDED = [VehicleSource::ManuellGeprueft->value, VehicleSource::Gutachten->value];
+
+    /** What a correction may change on a car typed by hand: the papers' own details — never the axle loads and the top speed, which have their own form. */
     public const FIELDS = ['make', 'model', 'variant', 'type_designation', 'hsn', 'tsn', 'eg_nummer_raw', 'power_kw', 'build_from', 'build_to', 'body_form', 'drive_axle'];
 
-    /** What refers to a vehicle, in the words the refusal uses. */
-    private const REFERENCES = [
-        'fitments' => 'eine Zeile eines Gutachtens',
-        'fitment_conflicts' => 'ein Konflikt zwischen Gutachten',
-        'fitment_subscriptions' => 'eine Anfrage',
-        'orders' => 'eine Bestellung',
-        'order_line_fitments' => 'die festgehaltene Freigabe einer Bestellung',
-        'check_results' => 'eine Prüfung im Shop',
-    ];
+    /** What a correction may change on a car typed from a Gutachten: what the document names, and the page (no key numbers, D-216). */
+    public const DOCUMENT_FIELDS = ['make', 'model', 'variant', 'type_designation', 'eg_nummer_raw', 'body_form', 'drive_axle', 'source_page'];
 
-    /** Why this vehicle's details cannot be corrected here; null where they can. */
+    /** The vehicle list's own word for where its cars come from. */
+    public const FROM_LIST = 'Kommt aus der Fahrzeugliste – Änderungen über den nächsten Import.';
+
+    public const FROM_DEVELOPMENT = 'Testfahrzeug aus den Entwicklungsdaten – bleibt, wie es ist.';
+
+    /** `manuell`, `gutachten`, `liste` or `entwicklung`: which kind of car this is, for the page. */
+    public static function kind(Vehicle $vehicle): string
+    {
+        return match ($vehicle->getAttribute('source')) {
+            VehicleSource::ManuellGeprueft->value => 'manuell',
+            VehicleSource::Gutachten->value => 'gutachten',
+            VehicleSource::Entwicklung->value => 'entwicklung',
+            default => 'liste',
+        };
+    }
+
+    public static function added(Vehicle $vehicle): bool
+    {
+        return in_array($vehicle->getAttribute('source'), self::ADDED, true);
+    }
+
+    /** @return list<string> */
+    public static function fields(Vehicle $vehicle): array
+    {
+        return $vehicle->getAttribute('source') === VehicleSource::Gutachten->value ? self::DOCUMENT_FIELDS : self::FIELDS;
+    }
+
+    /**
+     * What rests on the car: the released Gutachten that name it, and its orders. Null where nothing does.
+     *
+     * @return array{documents: list<array{id: int, label: string, href: string}>, orders: int}|null
+     */
+    public static function lock(Vehicle $vehicle): ?array
+    {
+        $documents = self::documents($vehicle, released: true)
+            ->map(static fn (ApprovalDocument $d): array => ['id' => (int) $d->id, 'label' => FitmentRows::label($d), 'href' => '/admin/gutachten/'.$d->id])
+            ->values()->all();
+        // Every order the car is on: by the order's own car, or by a line's frozen approval (R-12) — each order once.
+        $orders = DB::table('orders')->where('vehicle_id', $vehicle->id)->pluck('id')
+            ->merge(DB::table('order_line_fitments')->join('order_lines', 'order_lines.id', '=', 'order_line_fitments.order_line_id')->where('order_line_fitments.vehicle_id', $vehicle->id)->pluck('order_lines.order_id'))
+            ->unique()->count();
+
+        return $documents === [] && $orders === 0 ? null : ['documents' => $documents, 'orders' => $orders];
+    }
+
+    /** Why this vehicle's details cannot be corrected; null where they can. */
     public static function refusal(Vehicle $vehicle): ?string
     {
-        if ($vehicle->getAttribute('source') !== VehicleSource::ManuellGeprueft->value) {
-            return 'Korrigieren lassen sich hier nur Fahrzeuge, die von Hand angelegt wurden. Dieses stammt '
-                .(($vehicle->getAttribute('source') === VehicleSource::Gutachten->value) ? 'aus einem Gutachten.' : 'aus einem Fahrzeugdatensatz.');
+        if (! self::added($vehicle)) {
+            return self::sourceLine($vehicle);
         }
 
-        $used = [];
+        $lock = self::lock($vehicle);
 
-        foreach (self::REFERENCES as $table => $what) {
-            if (DB::table($table)->where('vehicle_id', $vehicle->id)->exists()) {
-                $used[] = $what;
-            }
+        return $lock === null ? null : self::lockLine($lock);
+    }
+
+    /** Why this vehicle cannot be removed; null where it can. */
+    public static function removal(Vehicle $vehicle): ?string
+    {
+        if ($vehicle->trashed()) {
+            return 'Dieses Fahrzeug ist schon entfernt.';
         }
 
-        if ($used === []) {
-            return null;
+        if (! self::added($vehicle)) {
+            return self::sourceLine($vehicle);
         }
 
-        $last = array_pop($used);
+        $lock = self::lock($vehicle);
 
-        return 'Auf dieses Fahrzeug verweist schon '.($used === [] ? $last : implode(', ', $used).' und '.$last)
-            .'. Seine Angaben lassen sich deshalb nicht mehr ändern, damit erklärbar bleibt, was darauf beruht.';
+        if ($lock !== null) {
+            return self::lockLine($lock);
+        }
+
+        $drafts = self::documents($vehicle, released: false);
+
+        if ($drafts->isNotEmpty()) {
+            $names = $drafts->map(static fn (ApprovalDocument $d): string => FitmentRows::label($d))->values()->all();
+
+            return 'Das Fahrzeug steht noch im Entwurf '.self::listed($names).'. Nimm es dort zuerst heraus – dann lässt es sich entfernen.';
+        }
+
+        return null;
+    }
+
+    /**
+     * The drafts that name the car, each with its link: where to take it out first.
+     *
+     * @return list<array{id: int, label: string, href: string}>
+     */
+    public static function drafts(Vehicle $vehicle): array
+    {
+        return self::documents($vehicle, released: false)
+            ->map(static fn (ApprovalDocument $d): array => ['id' => (int) $d->id, 'label' => FitmentRows::label($d), 'href' => '/admin/gutachten/'.$d->id])
+            ->values()->all();
+    }
+
+    public static function sourceLine(Vehicle $vehicle): string
+    {
+        return self::kind($vehicle) === 'entwicklung' ? self::FROM_DEVELOPMENT : self::FROM_LIST;
+    }
+
+    /** @param array{documents: list<array{id: int, label: string, href: string}>, orders: int} $lock */
+    public static function lockLine(array $lock): string
+    {
+        $parts = [];
+
+        if ($lock['documents'] !== []) {
+            $names = array_column($lock['documents'], 'label');
+            $parts[] = (count($names) === 1 ? 'im Gutachten ' : 'in den Gutachten ').self::listed($names);
+        }
+
+        if ($lock['orders'] > 0) {
+            $parts[] = $lock['orders'] === 1 ? 'in einer Bestellung' : 'in '.$lock['orders'].' Bestellungen';
+        }
+
+        $line = 'Dieses Fahrzeug steht '.implode(' und ', $parts).'. Seine Angaben bleiben deshalb, wie sie sind, und es lässt sich nicht entfernen.';
+
+        return $lock['documents'] === []
+            ? $line
+            : $line.' Was ein Gutachten über das Fahrzeug sagt, änderst du über „Neue Fassung anlegen“ auf der Seite des Gutachtens.';
     }
 
     /**
@@ -77,6 +181,7 @@ final class VehicleCorrection
             'build_to' => $month($vehicle->build_to),
             'body_form' => (string) $vehicle->getAttribute('body_form'),
             'drive_axle' => (string) $vehicle->getAttribute('drive_axle'),
+            'source_page' => $vehicle->getAttribute('source_page') === null ? '' : (string) $vehicle->getAttribute('source_page'),
         ];
     }
 
@@ -87,8 +192,33 @@ final class VehicleCorrection
      */
     public static function state(int $id, bool $lock = false): array
     {
-        $row = DB::table('vehicles')->where('id', $id)->when($lock, static fn ($q) => $q->lockForUpdate())->first(self::FIELDS);
+        $row = DB::table('vehicles')->where('id', $id)->when($lock, static fn ($q) => $q->lockForUpdate())->first([...self::FIELDS, 'source_page']);
 
         return $row === null ? [] : (array) $row;
+    }
+
+    /**
+     * The Gutachten that name the car — through a row or an entry —, released ones or drafts.
+     *
+     * @return Collection<int, ApprovalDocument>
+     */
+    private static function documents(Vehicle $vehicle, bool $released): Collection
+    {
+        return ApprovalDocument::query()
+            ->when($released, static fn ($q) => $q->where('status', '!=', DocumentStatus::Draft->value), static fn ($q) => $q->where('status', DocumentStatus::Draft->value))
+            ->where(static function ($q) use ($vehicle): void {
+                $q->whereIn('id', DB::table('fitments')->where('vehicle_id', $vehicle->id)->select('approval_document_id'))
+                    ->orWhereIn('id', DB::table('document_car_entries')->where('vehicle_id', $vehicle->id)->select('approval_document_id'));
+            })
+            ->orderBy('id')
+            ->get();
+    }
+
+    /** @param list<string> $names */
+    private static function listed(array $names): string
+    {
+        $last = array_pop($names);
+
+        return $names === [] ? (string) $last : implode(', ', $names).' und '.$last;
     }
 }

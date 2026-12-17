@@ -6,13 +6,14 @@
  * and nothing joins by itself later. The selection beside it lists cars.
  */
 
+import { Link } from '@inertiajs/vue3'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import AdminConfirm from '../../../../Components/Admin/AdminConfirm.vue'
 import Icon from '../../../../Components/Admin/AdminIcon.vue'
 import { decimal } from '../../../../format'
 import type { VehicleHit } from '../../../../types/admin/gutachten'
 import VehicleFromDocument from '../VehicleFromDocument.vue'
-import { Refused, send, useEntry, type CarView, useGutachtenPage, carLine, distinctCars } from './entryStore'
+import { Refused, send, useEntry, type CarView, useGutachtenPage, carLine, combinationCount, distinctCars, removeCarLine } from './entryStore'
 
 interface CarHit {
     id: number
@@ -48,6 +49,9 @@ const removeOpen = computed({
 })
 
 const chosen = computed(() => distinctCars(state.entry.cars))
+
+const combinationsOf = (car: CarView): number => combinationCount(state.entry.cars, car.vehicleId)
+const removeLine = (car: CarView): string => removeCarLine(state.entry.cars, car)
 const selected = computed(() => new Map(chosen.value.map((car) => [car.vehicleId, car])))
 const unticked = computed(() => hits.value.filter((hit) => !selected.value.has(hit.id)).length)
 const pageCount = computed(() => page.props.document.pageCount)
@@ -232,8 +236,11 @@ function searchFor(term: string): void {
                         <span class="ef-chosen__text">
                             {{ carLine(car.label) }}
                             <span v-if="car.finish || car.axle !== 'ALL'" class="ef-chosen__scope">{{ [car.finish ? `nur ${car.finish}` : '', car.axle === 'FRONT' ? 'nur Vorderachse' : car.axle === 'REAR' ? 'nur Hinterachse' : ''].filter(Boolean).join(' · ') }}</span>
+                            <span v-if="combinationsOf(car) > 1" class="ef-chosen__scope" data-car-combinations>in {{ decimal(combinationsOf(car), 0) }} Kombinationen</span>
+                            <!-- A car a person added is corrected on its own page (B3, D-537). -->
+                            <Link v-if="state.editable && car.added" :href="`/admin/fahrzeuge/${car.vehicleId}`" class="ef-chosen__edit" data-car-edit>Angaben ändern</Link>
                         </span>
-                        <button v-if="state.editable" class="ef-iconbtn" type="button" :aria-label="`${car.label} entfernen`" @click="car.lines + car.unread + car.codes > 0 ? (removing = car) : remove(car)">
+                        <button v-if="state.editable" class="ef-iconbtn" type="button" :aria-label="`${car.label} entfernen`" @click="car.lines + car.unread + car.codes > 0 || combinationsOf(car) > 1 ? (removing = car) : remove(car)">
                             <Icon name="close" :size="16" />
                         </button>
                     </li>
@@ -253,7 +260,7 @@ function searchFor(term: string): void {
         <AdminConfirm
             v-model:open="removeOpen"
             title="Fahrzeug entfernen?"
-            :body="removing ? `${removing.label} wird aus dieser Erfassung entfernt, mit seinen eingetragenen Reifen.` : ''"
+            :body="removing ? removeLine(removing) : ''"
             confirm-label="Entfernen"
             @confirm="removing && remove(removing)"
         />
@@ -398,6 +405,13 @@ function searchFor(term: string): void {
 
 .ef-chosen__scope {
     color: var(--c-ink-2);
+}
+
+.ef-chosen__edit {
+    justify-self: start;
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+    color: var(--c-ink);
 }
 
 .ef-iconbtn {

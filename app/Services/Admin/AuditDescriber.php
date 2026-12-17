@@ -253,6 +253,7 @@ final class AuditDescriber
         'vehicle.created_manually' => 'fahrzeuge',
         'vehicle.import_applied' => 'fahrzeuge',
         'vehicle.corrected' => 'fahrzeuge',
+        'vehicle.removed' => 'fahrzeuge',
         'vehicle.test_data_removed' => 'fahrzeuge',
         'vehicle.test_data_purged' => 'fahrzeuge',
         'vehicle.import_rows_purged' => 'fahrzeuge',
@@ -351,6 +352,8 @@ final class AuditDescriber
         'make' => 'Hersteller', 'model' => 'Handelsbezeichnung', 'variant' => 'Variante', 'type_designation' => 'Fahrzeugtyp',
         'hsn' => 'HSN', 'tsn' => 'TSN', 'eg_nummer_raw' => 'EG-Typgenehmigungsnummer', 'power_kw' => 'Leistung in kW',
         'build_from' => 'Gebaut ab', 'build_to' => 'Gebaut bis', 'body_form' => 'Karosserie', 'drive_axle' => 'Antrieb',
+        // A car typed from a Gutachten: the page it stands on (B3, D-537).
+        'source_page' => 'Seite im Gutachten',
     ];
 
     /** @var array<int, string|null> */
@@ -844,6 +847,12 @@ final class AuditDescriber
             ],
             'vehicle.import_applied' => [self::vehicleImport($p), []],
             'vehicle.corrected' => self::vehicleCorrected($p),
+            // B3, D-537: a car a person added, taken out softly (R-04) while nothing rested on it.
+            'vehicle.removed' => [
+                'Das Fahrzeug '.self::q(self::text($p, 'vehicle') ?? 'ohne Namen').' wurde entfernt: Es steht nicht mehr in der Fahrzeugauswahl und in der Fahrzeugliste; '
+                    .(self::text($p, 'source') === 'gutachten' ? 'es war aus einem Gutachten angelegt.' : 'es war von Hand angelegt.'),
+                [],
+            ],
             // D-462, D-476, D-477: the cars and rows of test imports, written on the preview by hand — and the indexes the
             // host adds on its own, removed by every release.
             'vehicle.test_data_removed' => [

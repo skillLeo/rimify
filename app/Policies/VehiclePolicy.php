@@ -13,7 +13,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 /**
  * Fahrzeuge — the `vehicles` row (R-11). Editing is the legal data a verdict needs (axle loads, top
  * speed): a vehicle without them can never be told it fits (R-03), and entering them is the review.
- * Vehicles are never deleted here (R-04).
+ * A car a person added may be removed — softly, never deleted (R-04, D-537).
  */
 final class VehiclePolicy
 {
@@ -23,6 +23,15 @@ final class VehiclePolicy
     }
 
     public function update(AdminUser $user, Vehicle $vehicle): bool
+    {
+        return $user->may(PermissionModule::Vehicles, PermissionAction::Edit);
+    }
+
+    /**
+     * Removing a car a person added (Admin 2.1, item 3; B3, D-537) — softly (R-04). The same right as correcting it: whoever may
+     * change the vehicle data may take back a car typed in by mistake. Whether this car may go is VehicleCorrection::removal.
+     */
+    public function delete(AdminUser $user, Vehicle $vehicle): bool
     {
         return $user->may(PermissionModule::Vehicles, PermissionAction::Edit);
     }

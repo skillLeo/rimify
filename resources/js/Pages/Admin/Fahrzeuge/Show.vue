@@ -8,7 +8,7 @@
  * and the page names the documents that need it and why (D-287). Entering all three is the review (R-03).
  */
 
-import { Link, useForm } from '@inertiajs/vue3'
+import { Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
 import AdminConfirm from '../../../Components/Admin/AdminConfirm.vue'
 import AdminPage from '../../../Components/Admin/AdminPage.vue'
@@ -44,30 +44,69 @@ const props = defineProps<{
     topSpeed: { needed: boolean; released: number; documents: { id: number; label: string; href: string; why: string }[] }
     /** What the shop waits for of this car (D-286): `8.1`, `8.2`, `T`. */
     owed: string[]
-    can: { edit: boolean }
+    can: { edit: boolean; remove?: boolean }
     /** The three figures the form was opened on (EditStamp): a save against older ones is refused. */
     stamp: string
     /**
-     * The papers' own details (the admin audit's F-17): correctable on a car typed by hand that nothing refers to yet,
-     * with the form's values and what it was opened on; otherwise why not.
+     * The car's own details (the admin audit's F-17; B3, D-537): a car a person added (`manuell`, `gutachten`) is correctable and
+     * removable while no released Gutachten and no order rests on it, with the form's values and what it was opened on;
+     * otherwise why not, the Gutachten to open for „Neue Fassung anlegen“, and the drafts to take it out of first.
      */
-    identity?: { correctable: boolean; why: string | null; form: Record<string, string> | null; stamp: string | null }
+    identity?: {
+        kind?: 'manuell' | 'gutachten' | 'liste' | 'entwicklung'
+        correctable: boolean
+        why: string | null
+        form: Record<string, string> | null
+        stamp: string | null
+        removable?: boolean
+        removeWhy?: string | null
+        documents?: DocLink[]
+        drafts?: DocLink[]
+    }
     bodyForms?: string[]
     drives?: string[]
 }>()
 
+interface DocLink {
+    id: number
+    label: string
+    href: string
+}
+
 const correcting = ref(false)
 
-/* R-04 said where the person looks for „Entfernen“: a car is never deleted — and what can be done instead. */
+/* What this car is and what may be done with it, where the person looks for „Entfernen“ (B3, D-537). */
 const ruleLine = computed(() => {
-    if (props.identity === undefined) {
+    const identity = props.identity
+
+    if (identity === undefined) {
         return null
     }
 
-    return props.identity.correctable
-        ? 'Ein Fahrzeug wird nie gelöscht. Seine Angaben kannst du korrigieren, solange nichts darauf verweist.'
-        : `Ein Fahrzeug wird nie gelöscht. ${props.identity.why ?? ''}`.trim()
+    if (!identity.correctable) {
+        return identity.why
+    }
+
+    const origin = identity.kind === 'gutachten' ? 'Aus einem Gutachten angelegt.' : 'Von Hand angelegt.'
+
+    return `${origin} Du kannst die Angaben korrigieren oder das Fahrzeug entfernen, solange kein freigegebenes Gutachten und keine Bestellung darauf beruht.`
 })
+
+/* Entfernen (B3, D-537): softly — the car leaves the shop's selection and this list, the Protokoll keeps it (R-04). */
+const removeOpen = ref(false)
+const removing = ref(false)
+const pageErrors = computed(() => (usePage().props.errors ?? {}) as Record<string, string | undefined>)
+
+function remove(): void {
+    removing.value = true
+    router.delete(`/admin/fahrzeuge/${props.vehicle.id}`, {
+        preserveScroll: true,
+        onFinish: () => {
+            removing.value = false
+            removeOpen.value = false
+        },
+    })
+}
 
 interface Row {
     id: number
@@ -173,8 +212,13 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
         <section class="adm-section" aria-labelledby="fs-facts-h">
             <div class="adm-section__head">
                 <h2 id="fs-facts-h" class="adm-section__title">Angaben</h2>
-                <button v-if="can.edit && identity?.correctable && !correcting" class="btn btn--secondary btn--sm" type="button" @click="correcting = true">Angaben korrigieren</button>
+                <div v-if="!correcting && (can.edit && identity?.correctable || can.remove && identity?.removable)" class="fs-head-actions">
+                    <button v-if="can.edit && identity?.correctable" class="btn btn--secondary btn--sm" type="button" @click="correcting = true">Angaben korrigieren</button>
+                    <button v-if="can.remove && identity?.removable" class="btn btn--secondary btn--sm fs-remove" type="button" data-remove-vehicle @click="removeOpen = true">Fahrzeug entfernen</button>
+                </div>
             </div>
+            <!-- Refused on the server after all (something came to rest on the car meanwhile): why, in its words. -->
+            <p v-if="pageErrors._vehicle" class="adm-alert fs-refused" role="alert">{{ pageErrors._vehicle }}</p>
             <IdentityForm
                 v-if="correcting && identity?.form"
                 :vehicle-id="vehicle.id"
@@ -182,6 +226,7 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
                 :body-forms="bodyForms ?? []"
                 :drives="drives ?? []"
                 :stamp="identity.stamp"
+                :kind="identity.kind"
                 @done="correcting = false"
                 @cancel="correcting = false"
             />
@@ -192,7 +237,17 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
                 <div v-if="vehicle.power" class="adm-facts__row"><dt>Leistung</dt><dd>{{ vehicle.power }}</dd></div>
                 <div v-if="vehicle.bodyForm" class="adm-facts__row"><dt>Karosserie</dt><dd>{{ vehicle.bodyForm }}</dd></div>
             </dl>
-            <p v-if="ruleLine" class="adm-note fs-rule">{{ ruleLine }}</p>
+            <p v-if="ruleLine" class="adm-note fs-rule" data-vehicle-rule>{{ ruleLine }}</p>
+            <!-- Where to change what a Gutachten says about the car: its page, „Neue Fassung anlegen“ (D-537). -->
+            <ul v-if="identity?.documents?.length" class="fs-docs" aria-label="Gutachten mit diesem Fahrzeug">
+                <li v-for="document in identity.documents" :key="document.id"><Link :href="document.href" class="fs-link">{{ document.label }}</Link></li>
+            </ul>
+            <template v-if="identity?.correctable && identity.removeWhy">
+                <p class="adm-note fs-rule" data-vehicle-remove-why>{{ identity.removeWhy }}</p>
+                <ul v-if="identity.drafts?.length" class="fs-docs" aria-label="Entwürfe mit diesem Fahrzeug">
+                    <li v-for="draft in identity.drafts" :key="draft.id"><Link :href="draft.href" class="fs-link">{{ draft.label }}</Link></li>
+                </ul>
+            </template>
         </section>
 
         <section class="adm-section" aria-labelledby="fs-legal-h">
@@ -286,6 +341,14 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
             </div>
         </section>
         <AdminConfirm
+            v-model:open="removeOpen"
+            title="Fahrzeug entfernen?"
+            :body="`${vehicle.name} verschwindet aus der Fahrzeugauswahl im Shop und aus dieser Liste. Im Protokoll bleibt es stehen, und der nächste Import holt es nicht zurück.`"
+            confirm-label="Entfernen"
+            :busy="removing"
+            @confirm="remove"
+        />
+        <AdminConfirm
             v-model:open="confirmOpen"
             title="Angabe entfernen?"
             body="Ohne diesen Wert bestätigt der Shop die Reifen für dieses Fahrzeug erst wieder, wenn er hier eingetragen ist – bis dahin nur für Kunden, die ihn aus ihrer Zulassungsbescheinigung Teil I eintragen."
@@ -309,6 +372,25 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
 
 .fs-facts {
     max-width: var(--adm-form-max);
+}
+
+.fs-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-8);
+}
+
+.fs-refused {
+    max-width: var(--adm-form-max);
+}
+
+.fs-docs {
+    display: grid;
+    gap: var(--sp-4);
+    margin: var(--sp-8) 0 0;
+    padding-left: var(--sp-16);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
 }
 
 .fs-form {
