@@ -7,17 +7,19 @@
 // What it knows and masks, longest first:
 //   - the value of every key in .env and .env.* (not .env.example) whose name says secret: PASSWORD, PWD, SECRET, TOKEN,
 //     PRIVATE, CREDENTIAL, a name ending in KEY, and APP_KEY;
-//   - every cell of a „Passwort“ column in docs/review/ACCOUNTS.md (the review accounts' passwords), in this checkout and,
-//     from a linked worktree, in the main checkout;
+//   - every cell of a „Passwort“ column in docs/review/ACCOUNTS.md (the review accounts' passwords), in this checkout, in
+//     the directory the command runs in and its checkout, and, from a linked worktree, in the main checkout;
 //   - every line of .redact, a local file of further values (one per line, never committed);
 //   - anything shaped like a credential, whatever it belongs to: Stripe keys (sk_/rk_/pk_ live and test, whsec_), an
-//     AWS access key id (AKIA…), a private-key block, and the value after MYSQL_PWD=, password=, secret= or token=.
+//     AWS access key id (AKIA…), a private-key block, the value after MYSQL_PWD=, password=, secret= or token=, and the
+//     review accounts' own shapes — a generated password, a TOTP key and a recovery code (see SHAPES).
 //
 // A value shorter than six characters is not masked by itself (it would mask ordinary words), nor is one that also
 // stands openly under a name that does not say secret (a database named like its password); the shapes still apply.
 // The command reads its input line by line, so a long output streams through without waiting for its end.
+/* global process */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
@@ -30,6 +32,25 @@ export function mainCheckout(root) {
     const m = /^gitdir:\s*(.+?)[\\/]\.git[\\/]worktrees[\\/]/m.exec(gitFile)
 
     return m ? m[1].trim() : null
+}
+
+/** The checkout a directory lies in: the nearest directory up that holds a `.git`; null outside any. */
+export function checkoutOf(dir) {
+    let at = resolve(dir)
+
+    for (;;) {
+        if (existsSync(join(at, '.git'))) {
+            return at
+        }
+
+        const up = dirname(at)
+
+        if (up === at) {
+            return null
+        }
+
+        at = up
+    }
 }
 
 const SECRET_NAME = /(PASSWORD|PASSWD|PWD|SECRET|TOKEN|PRIVATE|CREDENTIAL|_KEY$|^APP_KEY$)/i
@@ -109,8 +130,8 @@ export function fromAccounts(text) {
     return values
 }
 
-/** Every secret value this checkout knows of, longest first. */
-export function knownSecrets(root = ROOT) {
+/** Every secret value this checkout knows of, and the checkout a command runs in, longest first. */
+export function knownSecrets(root = ROOT, cwd = process.cwd()) {
     const files = (() => {
         try {
             return readdirSync(root).filter((name) => /^\.env(\..+)?$/.test(name) && name !== '.env.example')
@@ -125,9 +146,12 @@ export function knownSecrets(root = ROOT) {
     const open = new Set(env.flatMap(openValues))
 
     // A linked worktree has no accounts file of its own (it is never committed): the main checkout's is the one a command
-    // can reach from here, so it is masked here too (found by two reviews on 07.11.2026, which printed it).
-    const main = mainCheckout(root)
-    const accounts = [root, ...(main === null ? [] : [main])].flatMap((dir) => fromAccounts(read(join(dir, 'docs', 'review', 'ACCOUNTS.md'))))
+    // can reach from here, so it is masked here too (found by two reviews on 07.11.2026, which printed it). So is the file
+    // where the command runs: a separate clone's redactor knew nothing of the file a grep in another checkout read, and let
+    // its values through (17.12.2026).
+    const here = [root, resolve(cwd), checkoutOf(cwd)].filter((dir) => dir !== null)
+    const dirs = [...new Set([...here, ...here.map(mainCheckout).filter((dir) => dir !== null)])]
+    const accounts = dirs.flatMap((dir) => fromAccounts(read(join(dir, 'docs', 'review', 'ACCOUNTS.md'))))
 
     const values = [
         ...env.flatMap(fromEnv).filter((value) => !open.has(value)),
@@ -148,12 +172,18 @@ const SHAPES = [
     // opens the password to an offline guess (D-473: a grant on the preview printed one, 13.11.2026).
     [/\b(IDENTIFIED\s+(?:BY|VIA|WITH)\s+(?:PASSWORD\s+|[a-z_]+\s+(?:AS|USING)\s+)?)('[^']*'|"[^"]*")/gi, `$1${MASK}`],
     [/\*[0-9A-Fa-f]{40}\b/g, MASK],
-    // The review accounts' own shapes, masked wherever they turn up — also from a checkout that cannot reach the accounts
-    // file, a separate clone (17.12.2026: a grep of the file from one printed the passwords and the TOTP key): a generated
-    // password of four groups of five, a TOTP key in base32, and a recovery code of two groups with letters and digits.
+    // The review accounts' own shapes, masked wherever they turn up — also where the accounts file is out of reach (17.12.2026:
+    // a grep of it printed the passwords and the TOTP key):
+    //   - a generated password of four groups of five;
+    //   - a TOTP key, 32 base32 characters (Totp::newSecret()): whole or in Totp::grouped()'s groups of four, in either case,
+    //     padded or not — Totp::decode() drops white space and „=“ and reads either case;
+    //   - a recovery code as it is handed out, two groups of five in TwoFactor::newRecoveryCodes()'s alphabet (no 0, 1, i, l, o)
+    //     joined by a hyphen, with digits or without — one code in twenty has none — and in either case, as the check lowers
+    //     it. Its ten characters run together are not masked: they cannot be told from an ordinary word.
     [/\b[A-Za-z0-9]{5}(?:-[A-Za-z0-9]{5}){3}\b/g, MASK],
-    [/\b[A-Z2-7]{32}\b/g, MASK],
-    [/\b[a-z0-9]{5}-[a-z0-9]{5}\b/g, (code) => (/\d/.test(code) && /[a-z]/.test(code) ? MASK : code)],
+    // Eight groups or more: a four-letter word beside the key is masked with it, rather than the key's last group shown.
+    [/\b[A-Z2-7]{4}(?:[ \t]?[A-Z2-7]{4}){7,}\b=*/gi, MASK],
+    [/\b[a-hjkmnp-z2-9]{5}-[a-hjkmnp-z2-9]{5}\b/gi, MASK],
 ]
 
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
