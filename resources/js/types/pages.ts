@@ -459,6 +459,8 @@ export interface ProduktConfig {
     setBolt?: string
     setBore?: string
     setPriceNote?: string
+    /** Each axle's two rims, priced on the server, for the Komplettrad's lines (D-527). */
+    setRims?: { axle: 'vorne' | 'hinten'; size: string; each: string; total: string }[]
     /** The set it stands in, for a page that answers for this one version. */
     setKey?: string | null
     id: number
@@ -745,6 +747,9 @@ export interface MischbereifungSetProp {
     /** Each axle's tyre alone, and the 2 + 2 of them, added up on the server. */
     frontTyrePrice?: string
     rearTyrePrice?: string
+    /** Each axle's two tyres, added up on the server (D-527). */
+    frontTyreSet?: string
+    rearTyreSet?: string
     tyreSetCents?: number
     tyreSet?: string
     frontFacts?: string

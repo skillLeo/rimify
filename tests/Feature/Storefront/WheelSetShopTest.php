@@ -29,6 +29,8 @@ use App\Models\WheelModel;
 use App\Services\Commerce\KomplettradSettings;
 use App\Services\Storage\StorageSettings;
 use App\Services\Storefront\Basket;
+use App\Support\GermanFormat;
+use App\Support\Money;
 use Database\Seeders\AccessSeeder;
 use Database\Seeders\CommerceSeeder;
 use Database\Seeders\KomplettradOptionsSeeder;
@@ -674,11 +676,20 @@ describe('a Komplettrad on a set', function (): void {
         wsTyres();
         $set = '/komplettraeder?groesse='.$wheel['front']->id.'&hinten='.$wheel['rear']->id;
 
+        // Each axle's two rims on a line of their own, priced on the server (the client's lists: Storefront 2.1 item 6, D-527).
+        $rim = static fn (WheelConfig $c, string $axle): array => [
+            'axle' => $axle,
+            'size' => GermanFormat::wheelSize((float) $c->width_in, (float) $c->diameter_in, (int) $c->et_mm),
+            'each' => Money::fromMinor((int) $c->price_cents, 'EUR')->format(),
+            'total' => Money::fromMinor(2 * (int) $c->price_cents, 'EUR')->format(),
+        ];
+
         $this->withCookies(wsCookies($car))->get($set)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Komplettrad/Index')
             ->where('config.id', $wheel['front']->id)
             ->where('config.rearId', $wheel['rear']->id)
-            ->where('config.komplettrad.refusal', null));
+            ->where('config.komplettrad.refusal', null)
+            ->where('config.setRims', [$rim($wheel['front'], 'vorne'), $rim($wheel['rear'], 'hinten')]));
 
         $this->withCookies(wsCookies($car))->get('/komplettraeder?groesse='.$wheel['rear']->id)->assertRedirect($set);
         $this->withCookies(wsCookies($car))->get('/komplettraeder?groesse='.$wheel['rear']->id.'&hinten='.$wheel['front']->id)->assertRedirect('/felgen/'.$wheel['model']->slug);

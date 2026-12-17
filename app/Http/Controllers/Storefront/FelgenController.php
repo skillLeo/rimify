@@ -486,6 +486,11 @@ class FelgenController extends Controller
             ],
             'setBolt' => $bolt($front) === $bolt($rear) ? 'Lochkreis'.GermanFormat::NBSP.$bolt($front) : 'Lochkreis vorne'.GermanFormat::NBSP.$bolt($front).' '.GermanFormat::MIDDOT.' hinten'.GermanFormat::NBSP.$bolt($rear),
             'setBore' => 'Mittenlochbohrung vorne'.GermanFormat::NBSP.$bore($front).' '.GermanFormat::MIDDOT.' hinten'.GermanFormat::NBSP.$bore($rear),
+            // Each axle's two rims on their own, for the Komplettrad's lines (the client's lists: Storefront 2.1 item 6, D-527).
+            'setRims' => [
+                ['axle' => 'vorne', 'size' => GermanFormat::wheelSize((float) $front->width_in, (float) $front->diameter_in, (int) $front->et_mm), 'each' => $this->rimPrice($front)->format(), 'total' => LinePrice::total($this->rimPrice($front), $perAxle)->format()],
+                ['axle' => 'hinten', 'size' => GermanFormat::wheelSize((float) $rear->width_in, (float) $rear->diameter_in, (int) $rear->et_mm), 'each' => $this->rimPrice($rear)->format(), 'total' => LinePrice::total($this->rimPrice($rear), $perAxle)->format()],
+            ],
             'setPriceNote' => $perAxle.GermanFormat::NBSP.GermanFormat::TIMES.GermanFormat::NBSP.$this->rimPrice($front)->format().' + '.$perAxle.GermanFormat::NBSP.GermanFormat::TIMES.GermanFormat::NBSP.$this->rimPrice($rear)->format(),
         ];
     }
@@ -1065,6 +1070,9 @@ class FelgenController extends Controller
                     // The four tyres alone, as their card says it: each axle's own price, the set added up on the server.
                     'frontTyrePrice' => $frontTyre->format(),
                     'rearTyrePrice' => $rearTyre->format(),
+                    // Each axle's two on their own, for the Komplettrad's lines (the client's lists: Storefront 2.1 item 6, D-527).
+                    'frontTyreSet' => LinePrice::total($frontTyre, TyreEligibility::MIXED_PER_AXLE)->format(),
+                    'rearTyreSet' => LinePrice::total($rearTyre, TyreEligibility::MIXED_PER_AXLE)->format(),
                     'tyreSetCents' => $tyreSet->toMinor(),
                     'tyreSet' => $tyreSet->format(),
                     'frontFacts' => $front->factsDe(),
