@@ -17,15 +17,18 @@ use App\Support\DatabaseEngine;
 use App\Support\InlineStyles;
 use App\Support\SlowQueries;
 use App\Support\Ssr\BoundedSsrGateway;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\MailManager;
 use Illuminate\Mail\Markdown;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Ssr\HttpGateway;
@@ -86,6 +89,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // The shop's rate limits: per visitor first, per address only as a fallback, never at the checkout.
         ShopRateLimits::register();
+        // The admin's second step (D-514): a flood kept off the server per address; the wrong codes count per account in
+        // its Form Request. The figure is config's: production holds 30 (D-543).
+        RateLimiter::for('anmelden-code', static fn (Request $request): Limit => Limit::perMinute((int) config('rimify.admin.code_per_minute', 30))->by('anmelden-code|'.$request->ip()));
 
         // Migrations are grouped by bounded context; ordering stays global by filename.
         $this->loadMigrationsFrom([

@@ -139,6 +139,54 @@ describe('signing in with a second factor', function (): void {
         expect(auth('admin')->check())->toBeFalse();
     });
 
+    it('keeps a flood off the step: 30 a minute from one address, then 429 — a figure only the browser suite raises (D-543)', function (): void {
+        expect(config('rimify.admin.code_per_minute'))->toBe(30);
+
+        // No password before them: the step itself sends each back to the sign-in, and the guard counts it.
+        foreach (range(1, 30) as $_) {
+            $this->post('/admin/anmelden/code', ['code' => '000000'])->assertRedirect('/admin/anmelden');
+        }
+
+        $this->post('/admin/anmelden/code', ['code' => '000000'])->assertStatus(429);
+
+        // Raised as the browser suite's servers raise it: the step answers again.
+        config(['rimify.admin.code_per_minute' => 40]);
+        $this->post('/admin/anmelden/code', ['code' => '000000'])->assertRedirect('/admin/anmelden');
+    });
+
+    it('holds the flood guard at 30 in production, whatever the variable says (D-543)', function (): void {
+        $keys = ['APP_ENV' => 'production', 'RIMIFY_ADMIN_CODE_PER_MINUTE' => '600'];
+        $before = array_map(static fn (string $key): array => [$_SERVER[$key] ?? null, $_ENV[$key] ?? null, getenv($key)], array_combine(array_keys($keys), array_keys($keys)));
+
+        try {
+            foreach ($keys as $key => $value) {
+                $_SERVER[$key] = $_ENV[$key] = $value;
+                putenv("{$key}={$value}");
+            }
+            $production = (require config_path('rimify.php'))['admin']['code_per_minute'];
+
+            $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = 'local';
+            putenv('APP_ENV=local');
+            $elsewhere = (require config_path('rimify.php'))['admin']['code_per_minute'];
+        } finally {
+            foreach ($before as $key => [$server, $env, $put]) {
+                if ($server === null) {
+                    unset($_SERVER[$key]);
+                } else {
+                    $_SERVER[$key] = $server;
+                }
+                if ($env === null) {
+                    unset($_ENV[$key]);
+                } else {
+                    $_ENV[$key] = $env;
+                }
+                putenv($put === false ? $key : "{$key}={$put}");
+            }
+        }
+
+        expect($production)->toBe(30)->and($elsewhere)->toBe(600);
+    });
+
     it('waits five minutes for the code, then asks for the password again', function (): void {
         $admin = tfaAdmin();
 
