@@ -167,7 +167,17 @@ const conditions = computed(() => {
     return (verdict.conditionGroups?.combination ?? []).filter((condition) => !said.includes(condition))
 })
 
-/* Auflagen a tyre size or a tyre combination brings: not the rim's, said in the section below with their tyres. */
+/* Auflagen a tyre size or a tyre combination brings: not the rim's, said in the section below with their tyres — and never the
+   box's colour (D-536). One neutral line says so, in the admin's words (Inhalte › Texte), „siehe unten“ a link to them. */
+const TYRE_LINE = 'Für einige Reifengrößen gelten Auflagen – siehe unten.'
+const LINK = 'siehe unten'
+const tyreLine = computed(() => {
+    const text = fill(props.texts['reifen.hinweis']) || TYRE_LINE
+    const at = text.indexOf(LINK)
+
+    return at === -1 ? { before: text, link: '', after: '' } : { before: text.slice(0, at), link: LINK, after: text.slice(at + LINK.length) }
+})
+/* Whether any tyre size or tyre combination brings Auflagen of its own. */
 const tyreBound = computed(() => {
     const groups = props.verdict?.conditionGroups
 
@@ -348,7 +358,7 @@ function toDetail(event: MouseEvent): void {
                 <li v-for="condition in conditions" :key="condition">{{ condition }}</li>
             </ul>
             <p v-if="tyreBound" class="rcb__quiet" data-tyre-bound>
-                Je nach Reifen kommen Auflagen dazu – sie stehen <a class="link" href="#auflagen" @click="toDetail">weiter unten</a>.
+                {{ tyreLine.before }}<a v-if="tyreLine.link" class="link" href="#auflagen" @click="toDetail">{{ tyreLine.link }}</a>{{ tyreLine.after }}
             </p>
 
             <p v-if="reason" class="rcb__reason">{{ reason }}</p>

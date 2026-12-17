@@ -39,6 +39,8 @@ final class ShopTexts
         'check.offen.satz' => ['page' => 'RIMIFY-Check', 'label' => 'Noch nicht bestätigt · Satz', 'default' => '', 'placeholders' => [self::CAR], 'required' => [], 'max' => self::SENTENCE_MAX],
         'check.nicht.titel' => ['page' => 'RIMIFY-Check', 'label' => 'Nicht freigegeben · Titel', 'default' => 'Nicht freigegeben für {fahrzeug}', 'placeholders' => [self::CAR], 'required' => [self::CAR], 'max' => self::TITLE_MAX],
         'check.nicht.satz' => ['page' => 'RIMIFY-Check', 'label' => 'Nicht freigegeben · Satz', 'default' => '', 'placeholders' => [self::CAR], 'required' => [], 'max' => self::SENTENCE_MAX],
+        // Some tyre sizes carry Auflagen of their own: one neutral line in the rim's box, „siehe unten“ a link to them (D-536).
+        'check.reifen.hinweis' => ['page' => 'RIMIFY-Check', 'label' => 'Auflagen bei einigen Reifengrößen · Hinweis', 'default' => 'Für einige Reifengrößen gelten Auflagen – siehe unten.', 'placeholders' => [], 'required' => [], 'max' => self::SENTENCE_MAX],
     ];
 
     /** @var array<string, string>|null */

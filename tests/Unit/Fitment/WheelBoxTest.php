@@ -93,9 +93,33 @@ it('colours the rim’s box by its own codes — the admin’s green — while t
         ->and($verdict->wheelHintColour())->toBe(HintColour::Green);
 });
 
-it('falls back to the whole answer’s colour where no code of the car’s own makes it conditional', function (): void {
+// D-536 (the operator's answer of 17.12.2026): a tyre combination's code never colours the rim's box.
+it('never takes a tyre combination’s colour: green where no code of the car’s own makes it conditional', function (): void {
     $verdict = boxVerdict(true, [], $this->pairs);
 
-    expect($verdict->wheelHintColour())->toBe($verdict->hintColour())
-        ->and($verdict->wheelHintColour())->toBe(HintColour::Red);
+    expect($verdict->hintColour())->toBe(HintColour::Red)
+        ->and($verdict->wheelRequiresEntry())->toBeFalse()
+        ->and($verdict->wheelHintColour())->toBe(HintColour::Green);
+});
+
+it('stays green beside the preview’s G666, a note that makes nothing conditional, while the combinations wear red', function (): void {
+    $note = new Condition(code: 'G666', severity: Severity::Info, textDe: 'allg.', affectsPurchase: false, kind: ConditionKind::Befestigung, hintColour: HintColour::Green);
+    $verdict = boxVerdict(true, [$note], $this->pairs);
+
+    expect($note->downgradesVerdict())->toBeFalse()
+        ->and($verdict->hintColour())->toBe(HintColour::Red)
+        ->and($verdict->wheelHintColour())->toBe(HintColour::Green);
+});
+
+it('keeps the cautious yellow where the wheel itself needs an Abnahme that no code of its own speaks for', function (): void {
+    $verdict = boxVerdict(true, [], []);
+
+    expect($verdict->wheelRequiresEntry())->toBeTrue()
+        ->and($verdict->wheelHintColour())->toBe(HintColour::Yellow);
+});
+
+it('still wears the car’s own red where a vehicle-general code is red, whatever the combinations bring', function (): void {
+    $verdict = boxVerdict(true, [boxCode('G9', 'Nur mit Radabdeckung.', ConditionKind::Befestigung, HintColour::Red)], [$this->pairs[1]]);
+
+    expect($verdict->wheelHintColour())->toBe(HintColour::Red);
 });
