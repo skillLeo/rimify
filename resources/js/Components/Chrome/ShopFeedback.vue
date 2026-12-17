@@ -21,11 +21,13 @@ import TEXTS_KOPF from '../../../texts/shop/kopf.json'
 
 const tx = useShopText(TEXTS_KOPF)
 /*
- * What holds the bottom edge — a product's price bar, the phone's action bar, the compare tray — is measured, not
- * assumed: the tray on a narrow window wraps onto two lines and is twice the price bar's height (SHOP-FEEDBACK-03).
- * All of them appear only in the browser, after hydration; the button rides 12 px above the highest one.
+ * What holds the bottom edge — a product's price bar, the phone's action bar, the compare tray, the Komplettrad's
+ * „Zurück · Weiter“ and the rim list's „Anwenden“ — is measured, not assumed: the tray on a narrow window wraps onto two
+ * lines and is twice the price bar's height (SHOP-FEEDBACK-03). The Komplettrad's bar was missing from this list, and
+ * at 1440 the button lay on „Weiter: Extras“ (D-542). A bar counts only while it touches the window's bottom edge;
+ * the button rides 12 px above the highest one.
  */
-const BARS = '.stickybar, .msticky, .tray'
+const BARS = '.stickybar, .msticky, .tray, .kf-actions, .plp__apply'
 
 const lift = ref(0)
 let resize: ResizeObserver | null = null

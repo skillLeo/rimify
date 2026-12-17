@@ -64,6 +64,37 @@ describe('ShopFeedback', () => {
         wrapper.unmount()
     })
 
+    it('rides above every bar that holds the bottom edge — the Komplettrad’s and the rim list’s too — and only while it does (D-542)', async () => {
+        current.props = { reviewer: { role: 'Verkauf' } }
+        const bottom = window.innerHeight
+        const bar = (name: string, top: number): HTMLElement => {
+            const element = document.createElement('div')
+            element.className = name
+            element.getBoundingClientRect = () => ({ top, bottom: top + 69, height: 69, left: 0, right: 1440, width: 1440, x: 0, y: top, toJSON: () => ({}) }) as DOMRect
+            document.body.append(element)
+            return element
+        }
+        const frame = (): Promise<void> => new Promise((done) => requestAnimationFrame(() => done()))
+
+        for (const name of ['kf-actions', 'plp__apply']) {
+            const held = bar(name, bottom - 69)
+            const wrapper = mount(ShopFeedback, { attachTo: document.body })
+            await frame()
+            await nextTick()
+
+            expect(wrapper.get('button.shop-fb').attributes('style') ?? '', name).toContain('--shop-fb-lift: 69px')
+
+            // The same bar further up the page, scrolled with it: the corner again.
+            held.getBoundingClientRect = () => ({ top: bottom - 300, bottom: bottom - 231, height: 69, left: 0, right: 1440, width: 1440, x: 0, y: bottom - 300, toJSON: () => ({}) }) as DOMRect
+            window.dispatchEvent(new Event('scroll'))
+            await nextTick()
+
+            expect(wrapper.get('button.shop-fb').attributes('style') ?? '', name).not.toContain('--shop-fb-lift')
+            wrapper.unmount()
+            held.remove()
+        }
+    })
+
     it('opens the form in the shop’s own design: its chips and notes, no admin class, and this person’s role', async () => {
         current.props = { reviewer: { role: 'Verkauf' } }
         window.history.replaceState({}, '', '/felgen/borbet-db8gt2?groesse=19')
