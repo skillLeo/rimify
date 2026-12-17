@@ -623,14 +623,17 @@ claimBottomEdge(() => true)
 
                 <template v-if="rows.length > 0">
                     <button v-if="filterable" class="btn btn--secondary kf-filters__toggle" type="button" aria-controls="kf-filters" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">{{ tx('komplettrad.filter') }}<template v-if="filtersOn > 0"> ({{ filtersOn }})</template></button>
-                    <div id="kf-filters" class="kf-filters" :class="{ 'kf-filters--open': filtersOpen }">
-                        <div v-if="seasons.length > 1" class="kf-filter" role="group" aria-label="Saison">
-                            <span class="kf-filter__label">{{ tx('komplettrad.saison') }}</span>
-                            <button v-for="item in seasons" :key="item.value" class="chip" type="button" :aria-pressed="filter.seasons.includes(item.value)" :disabled="loading" @click="filterSeasons(item.value)">{{ item.label }}</button>
-                        </div>
-                        <div v-if="brands.length > 1" class="kf-filter" role="group" aria-label="Marke">
-                            <span class="kf-filter__label">{{ tx('komplettrad.marke') }}</span>
-                            <button v-for="brand in brands" :key="brand" class="chip" type="button" :aria-pressed="filter.brands.includes(brand)" :disabled="loading" translate="no" @click="filterBrands(brand)">{{ brand }}</button>
+                    <!-- On a phone the button folds the filters away, never the order: with one maker and one season there is no button (D-539). -->
+                    <div class="kf-filters">
+                        <div v-if="filterable" id="kf-filters" class="kf-filters__groups" :class="{ 'kf-filters--open': filtersOpen }">
+                            <div v-if="seasons.length > 1" class="kf-filter" role="group" aria-label="Saison">
+                                <span class="kf-filter__label">{{ tx('komplettrad.saison') }}</span>
+                                <button v-for="item in seasons" :key="item.value" class="chip" type="button" :aria-pressed="filter.seasons.includes(item.value)" :disabled="loading" @click="filterSeasons(item.value)">{{ item.label }}</button>
+                            </div>
+                            <div v-if="brands.length > 1" class="kf-filter" role="group" aria-label="Marke">
+                                <span class="kf-filter__label">{{ tx('komplettrad.marke') }}</span>
+                                <button v-for="brand in brands" :key="brand" class="chip" type="button" :aria-pressed="filter.brands.includes(brand)" :disabled="loading" translate="no" @click="filterBrands(brand)">{{ brand }}</button>
+                            </div>
                         </div>
                         <label class="kf-sort">
                             <span class="kf-sort__label">{{ tx('komplettrad.sortieren') }}</span>
@@ -1163,7 +1166,8 @@ claimBottomEdge(() => true)
     color: var(--c-ink-2);
 }
 
-.kf-filters {
+.kf-filters,
+.kf-filters__groups {
     display: grid;
     gap: var(--sp-8);
 }
@@ -1405,7 +1409,7 @@ claimBottomEdge(() => true)
         align-self: flex-start;
     }
 
-    .kf-filters:not(.kf-filters--open) {
+    .kf-filters__groups:not(.kf-filters--open) {
         display: none;
     }
 }

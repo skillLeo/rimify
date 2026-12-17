@@ -83,8 +83,8 @@ exports[`B4 · the page as before, while no text is changed > renders the same m
       <!--v-if-->
       <!--v-if-->
       <!--v-if-->
-      <div data-v-b1283c1b="" id="kf-filters" class="kf-filters">
-        <!--v-if-->
+      <!-- On a phone the button folds the filters away, never the order: with one maker and one season there is no button (D-539). -->
+      <div data-v-b1283c1b="" class="kf-filters">
         <!--v-if--><label data-v-b1283c1b="" class="kf-sort"><span data-v-b1283c1b="" class="kf-sort__label">Sortieren</span><select data-v-b1283c1b="" class="input kf-sort__select" value="preis-auf">
             <option data-v-b1283c1b="" value="preis-auf">Preis aufsteigend</option>
             <option data-v-b1283c1b="" value="preis-ab">Preis absteigend</option>

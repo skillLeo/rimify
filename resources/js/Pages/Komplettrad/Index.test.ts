@@ -473,6 +473,10 @@ describe('step 2, the tyres', () => {
 
         expect(toggle.attributes('aria-expanded')).toBe('false')
         expect(wrapper.find('#kf-filters').classes()).not.toContain('kf-filters--open')
+        // What the button folds away on a phone are the filters, never the order (D-539).
+        expect(wrapper.find('#kf-filters .kf-filter').exists()).toBe(true)
+        expect(wrapper.find('#kf-filters .kf-sort__select').exists()).toBe(false)
+        expect(wrapper.find('.kf-sort__select').exists()).toBe(true)
 
         await toggle.trigger('click')
 
@@ -484,7 +488,10 @@ describe('step 2, the tyres', () => {
 
         await flushPromises()
 
+        // One maker, one season: no button — and so nothing folded away the order could hide in (D-539: at 390 it was unreachable).
         expect(one.find('.kf-filters__toggle').exists()).toBe(false)
+        expect(one.find('#kf-filters').exists()).toBe(false)
+        expect(one.find('.kf-sort__select').exists()).toBe(true)
     })
 
     it('offers the Gutachten’s combinations as tiles, and as a list where there are too many for tiles to stay short of the tyres', async () => {
