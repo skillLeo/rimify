@@ -118,7 +118,9 @@ test('the product page changes its photograph only once the next one is decoded:
     const front = folder(await page.locator('.pdp__picture--on img').evaluate((img: HTMLImageElement) => img.currentSrc || img.src));
     const release = await slowLine(page, (path) => !path.startsWith(front));
 
-    await page.goto(href!);
+    // Not to „load“: that waits for every view's file, and those are the ones held back — on the runner the page sat for two
+    // minutes until the test's time ran out (gate of 17.12.2026). The app and the front view are what this step needs.
+    await page.goto(href!, { waitUntil: 'domcontentloaded' });
     await waitForApp(page);
     await expect.poll(() => page.locator('.pdp__picture--on img').evaluate(loaded)).toBe(true);
     await expect.poll(() => page.locator('.pdp__well picture[data-layer]').count()).toBeGreaterThan(1);
