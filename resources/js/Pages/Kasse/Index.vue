@@ -40,10 +40,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 import Icon from '../../Components/Art/Icon.vue'
-import VerdictBadge from '../../Components/Ui/VerdictBadge.vue'
-import ConditionGroups from '../../Components/Fitment/ConditionGroups.vue'
 import { priceTerms, totalNote } from '../../composables/usePriceTerms'
-import { entryLine } from '../../fitment/papers'
 import { useShared } from '../../composables/useShared'
 import { contactHref } from '../../lib/contact'
 import {
@@ -710,22 +707,6 @@ const shippingLabel = computed(() => {
     return props.totals.freeShipping ? 'Kostenlos' : props.totals.shipping
 })
 
-/** Abnahme and Eintragung are paid to the Prüfstelle, not to us: the page says so when it applies. */
-const needsEntry = computed(() => props.lines.some((line) => line.verdict?.requiresEntry === true))
-
-/** The server's sentence; a page rendered before it existed falls back to the label and the Eintragung. */
-function verdictSentence(line: BasketLine): string {
-    const verdict = line.verdict
-
-    if (!verdict) {
-        return ''
-    }
-
-    const entry = entryLine(verdict.requiresEntry, verdict.papersExempt === true)
-
-    return verdict.sentence ?? `${verdict.label}.${entry ? ` ${entry}` : ''}`
-}
-
 </script>
 
 <template>
@@ -797,8 +778,8 @@ function verdictSentence(line: BasketLine): string {
                         <div id="ko-sum-body" class="ko__sum-body" :class="{ 'is-open': summaryOpen }">
                             <!-- On the payment step the goods stand above the button (§312j); the aside keeps the sums only. -->
                             <h2 id="ko-sum-title" class="t-h3 ko__sum-title">{{ step === 3 ? 'Summe' : 'Deine Bestellung' }}</h2>
-                            <!-- Every „freigegeben“ below is for one car: named where the order is placed, as in the basket. -->
-                            <p v-if="vehicle" class="t-small ko__sum-car">Geprüft für {{ vehicle.label }} <span class="data">({{ vehicle.approval ?? vehicle.keyNumbers }})</span></p>
+                            <!-- The car the order is for, named where it is placed (D-526: without „Geprüft“ — the Kasse repeats no answer). -->
+                            <p v-if="vehicle" class="t-small ko__sum-car">Für {{ vehicle.label }} <span class="data">({{ vehicle.approval ?? vehicle.keyNumbers }})</span></p>
 
                             <ul v-if="step < 3" class="ko__lines">
                                 <li v-for="line in lines" :key="line.key" class="ko__line">
@@ -817,24 +798,9 @@ function verdictSentence(line: BasketLine): string {
                                     <p v-if="line.demo !== false" class="ko__line-flag">
                                         <span class="tag tag--unknown">Beispielsortiment</span>
                                     </p>
-                                    <!-- The verdict in one sentence, its Auflagen one tap away, in full (R-15) — on every step but „Optionen & Versand“,
-                                         where the client wants none (D-490): there the page asks about sensors and shipping alone. The last step lists
-                                         every verdict with its Auflagen again before anything is paid. -->
-                                    <template v-if="line.verdict && step !== 2">
-                                        <p class="ko__verdict"><VerdictBadge :status="line.verdict.status" :notes-only="line.verdict.notesOnly === true" /> <span>{{ verdictSentence(line) }}</span></p>
-                                        <!-- A rim sold alone (D-289): the sizes it may only be fitted with, ours — in the open, not in the Auflagen. -->
-                                        <p v-if="line.verdict.rimAloneNote" class="ko__rim" data-rim-alone>{{ line.verdict.rimAloneNote }}</p>
-                                        <details v-if="line.verdict.conditions.length" class="ko__auflagen">
-                                            <summary>Auflagen lesen</summary>
-                                            <!-- Each tyre size's Auflagen with that size; a Komplettrad's for its tyre (ConditionGroups). -->
-                                            <ConditionGroups v-if="line.verdict.conditionGroups" class="ko__groups" :groups="line.verdict.conditionGroups" />
-                                            <ul v-else class="ko__conditions">
-                                                <li v-for="condition in line.verdict.conditions" :key="condition">
-                                                    {{ condition }}
-                                                </li>
-                                            </ul>
-                                        </details>
-                                    </template>
+                                    <!-- No verdict, label or Auflage of the Gutachten on any step (D-526, the client's lists: Storefront 2.1
+                                         items 7, 9, 11): the customer read them before the add; the order's confirmation, its mail and its page
+                                         keep them. A line that may not be ordered stops the order above the button, in the server's words. -->
                                     <!-- A Komplettrad repeats its components here: the last reading before paying. -->
                                     <dl
                                         v-if="line.isSet && line.components && line.components.length > 1"
@@ -1363,7 +1329,7 @@ function verdictSentence(line: BasketLine): string {
 
                                 <!--
                                     §312j Abs. 2 BGB: directly above the button, what is bought, what it costs in all,
-                                    the shipping and the delivery time. Each wheel repeats its verdict.
+                                    the shipping and the delivery time.
                                 -->
                                 <section class="ko__final" aria-labelledby="ko-final-title">
                                     <h3 id="ko-final-title" class="t-h3">Deine Bestellung</h3>
@@ -1382,19 +1348,6 @@ function verdictSentence(line: BasketLine): string {
                                                     <span class="data">{{ line.tyre.sizeLabel }}</span>
                                                 </template>
                                             </p>
-                                            <template v-if="line.verdict">
-                                                <p class="ko__verdict"><VerdictBadge :status="line.verdict.status" :notes-only="line.verdict.notesOnly === true" /> <span>{{ verdictSentence(line) }}</span></p>
-                                                <p v-if="line.verdict.rimAloneNote" class="ko__rim" data-rim-alone>{{ line.verdict.rimAloneNote }}</p>
-                                                <details v-if="line.verdict.conditions.length" class="ko__auflagen">
-                                                    <summary>Auflagen lesen</summary>
-                                                    <ConditionGroups v-if="line.verdict.conditionGroups" class="ko__groups" :groups="line.verdict.conditionGroups" />
-                                                    <ul v-else class="ko__conditions">
-                                                        <li v-for="condition in line.verdict.conditions" :key="condition">
-                                                            {{ condition }}
-                                                        </li>
-                                                    </ul>
-                                                </details>
-                                            </template>
                                         </li>
                                         <li v-if="tpms && tpms.choice === 'ja'" class="ko__essential">
                                             <p class="ko__essential-top">
@@ -1438,9 +1391,6 @@ function verdictSentence(line: BasketLine): string {
                                     <!-- Only with a shipping price: until then the total is not the whole amount. -->
                                     <p v-if="!shippingOpen" class="t-small quiet ko__final-note">
                                         Von uns kommen keine weiteren Kosten dazu.
-                                    </p>
-                                    <p v-if="needsEntry" class="t-small quiet ko__final-note">
-                                        Die Gebühren für die Abnahme und, wo nötig, die Eintragung sind nicht im Preis enthalten – sie berechnen Prüfstelle und Zulassungsstelle.
                                     </p>
                                     <!-- One sentence, the links inline: no loose separator dots when the line wraps. -->
                                     <p class="t-small ko__legal-links">
@@ -1583,54 +1533,6 @@ function verdictSentence(line: BasketLine): string {
     color: var(--warn);
     font-size: var(--text-small);
     font-weight: 700;
-}
-
-/* The verdict in its house form (VerdictBadge, R-07), its sentence beside it. */
-.ko__verdict {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    margin-top: var(--space-2);
-    font-size: var(--text-small);
-    color: var(--ink);
-}
-
-.ko__auflagen {
-    margin-top: var(--space-1);
-    font-size: var(--text-small);
-}
-
-/* A rim sold alone: the sizes it may only be fitted with, under the verdict's sentence, in its size. */
-.ko__rim {
-    margin: var(--space-1) 0 0;
-    font-size: var(--text-small);
-    color: var(--ink);
-}
-
-.ko__auflagen summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--blue);
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-}
-
-.ko__groups {
-    margin-top: var(--space-2);
-    font-size: var(--text-small);
-}
-
-.ko__conditions {
-    display: grid;
-    gap: var(--space-1);
-    margin: 0;
-    padding-left: var(--space-4);
-    font-size: var(--text-small);
-    color: var(--ink);
 }
 
 /* A Komplettrad's components, repeated in the summary. */

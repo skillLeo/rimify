@@ -16,7 +16,6 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import FitmentDetail from '../../Components/Product/FitmentDetail.vue'
-import FitmentPanel from '../../Components/Product/FitmentPanel.vue'
 import KomplettradRefusal from '../../Components/Product/KomplettradRefusal.vue'
 import ProductPhoto from '../../Components/Product/ProductPhoto.vue'
 import Icon from '../../Components/Ui/Icon.vue'
@@ -453,8 +452,6 @@ function addToBasket(): void {
 
 /* The step's bar owns the bottom edge: the compare tray steps aside for it (PDP-02). */
 claimBottomEdge(() => true)
-
-const askHref = computed(() => contactHref({ subject: `Frage zum Komplettrad: ${props.product.brandName} ${props.product.modelName}, ${props.config.sizeLabel}`, from: page.url }))
 </script>
 
 <template>
@@ -709,9 +706,9 @@ const askHref = computed(() => contactHref({ subject: `Frage zum Komplettrad: ${
                     </div>
                 </template>
                 <template v-else-if="chosen && sum">
-                    <!-- With the tyre chosen, the answer for that tyre's size: its Eintragung, its Auflagen — as the basket line says them. -->
-                    <FitmentPanel class="kf-panel" :verdict="config.verdict ?? null" :vehicle="shared.vehicle" :config-id="config.rearId ? null : config.id" :chosen="chosen.answer" :ask-href="askHref" />
-
+                    <!-- What goes into the basket and what it costs — no RIMIFY-Check and no Gutachten text here (D-526, the client's
+                         lists: Storefront 2.1 item 6): the tyre step showed this combination's Auflagen before; the order's
+                         confirmation, its mail and its page keep them. -->
                     <div class="kf-sum">
                         <table class="kf-basket">
                             <caption class="visually-hidden">Was in den Warenkorb kommt</caption>
@@ -741,8 +738,6 @@ const askHref = computed(() => contactHref({ subject: `Frage zum Komplettrad: ${
                         <button class="btn btn--secondary kf-actions__left" type="button" :disabled="basket.processing" @click="go(1)">Zurück</button>
                         <button class="btn btn--primary kf-add" type="button" :aria-busy="basket.processing ? 'true' : undefined" @click="addToBasket"><Icon name="cart" :size="20" /> {{ basket.processing ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button>
                     </div>
-
-                    <FitmentDetail v-if="config.verdict?.detail && shared.vehicle" :detail="config.verdict.detail" :vehicle-label="shared.vehicle.label" :omit="[ENTRY_REQUIRED, ABNAHME_REQUIRED]" />
                 </template>
                 <p v-else class="kf-empty">Noch kein Reifen gewählt. <button class="link" type="button" @click="go(0)">Reifen wählen</button></p>
             </section>

@@ -217,17 +217,11 @@ test('Komplettrad: Wuchtgewichte and RDKS sensors as lines of their own with the
     expect(cents(sensors?.[2] ?? '0'), 'the sensors\' line is not four times their price').toBe(4 * cents(sensors?.[1] ?? '0'))
     await expect(summary).toContainText('MwSt')
 
-    // The Gutachten's paragraphs are folded behind one line (D-197); „Zur Kasse“ stays within reach.
-    const auflagen = line.locator('details[data-auflagen]')
-    await expect(auflagen.locator('summary')).toHaveText(/^\s*\d+ Auflagen und Hinweise aus dem Gutachten anzeigen\s*$/)
-    expect(await auflagen.getAttribute('open')).toBeNull()
-    // The verdict stays in sight; the papers' line only where a code asks for the Eintragung — never a „Keine …“ (D-486).
-    await expect(line.locator('.tag').first()).toBeVisible()
-    await expect(line).not.toContainText(/Keine (Eintragung|Abnahme)/)
+    // Nothing of the Gutachten is repeated in the basket (D-526, the client's lists: Storefront 2.1 items 7, 9, 11): no label, no
+    // Auflage, no Eintragung — the tyre step said them before the add, the order's confirmation keeps them.
+    await expect(line.locator('details[data-auflagen]')).toHaveCount(0)
+    await expect(line).not.toContainText(/Auflage|Gutachten|Eintragung|Freigegeben/)
     expect((await box(page.locator('.cart'))).height, 'the basket runs far past the window').toBeLessThan((page.viewportSize()?.height ?? 0) * 3)
-    await auflagen.locator('summary').click()
-    await expect(auflagen.locator('li').first()).toBeVisible()
-    await auflagen.locator('summary').click()
 
     await evidence(page.locator('.cart'), 15, info)
 

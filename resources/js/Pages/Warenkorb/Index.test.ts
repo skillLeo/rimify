@@ -117,9 +117,10 @@ describe('Warenkorb', () => {
         expect(go.attributes('href')).toBe('/kasse')
     })
 
-    // D-289 and R-17: a rim sold alone says the sizes it may only be fitted with in the open, in our words — never folded
-    // away, never counted among the Auflagen from the document.
-    it('says the rim-alone sentence in the open, apart from the Auflagen from the document', () => {
+    // D-526 (the client's lists, Storefront 2.1 items 7, 9, 11): the basket repeats nothing of the Gutachten — no label of a line
+    // that sells, no Auflage, no Eintragung, no rim-alone sentence. The product page said them before the add; the order's
+    // confirmation, its mail and its page keep them.
+    it('says nothing of the Gutachten on a line that sells', () => {
         const note = 'Die Felge ist für dein Fahrzeug nur mit Reifen der Größe 235/45 R19 zulässig. Welche Reifen dein Fahrzeug genau braucht, konnten wir nicht bestätigen: Bei der Prüfung fehlte uns Feld T deiner Zulassungsbescheinigung Teil I.'
         const wrapper = mountBasket({
             lines: [line({
@@ -133,9 +134,23 @@ describe('Warenkorb', () => {
             })],
         })
 
-        expect(wrapper.find('[data-rim-alone]').text()).toBe(note)
-        expect(wrapper.find('[data-auflagen]').text()).not.toContain('Die Felge ist für dein Fahrzeug nur')
-        expect(wrapper.find('[data-auflagen]').text()).toContain('Nur mit den angegebenen Radschrauben zulässig.')
+        const text = wrapper.find('.bl__line').text()
+
+        expect(wrapper.find('[data-rim-alone]').exists()).toBe(false)
+        expect(wrapper.find('[data-auflagen]').exists()).toBe(false)
+        for (const said of [note, 'Nur mit den angegebenen Radschrauben zulässig.', 'Freigegeben mit Auflagen', 'Mit Auflagen', 'Auflagen', 'Gutachten', 'Eintragung', 'Tragfähigkeitsindex']) {
+            expect(text).not.toContain(said)
+        }
+    })
+
+    // What stops the order stays marked, with its label: the way out is the point (R-09).
+    it('still marks a line that may not be ordered for the car', () => {
+        const wrapper = mountBasket({
+            lines: [line({ demo: false, verdict: { status: 'NOT_PERMITTED', label: 'Nicht freigegeben', sellable: false, requiresEntry: false, conditions: [] } })],
+        })
+
+        expect(wrapper.find('.bl__flags').text()).toContain('Nicht freigegeben')
+        expect(wrapper.find('.bl__blocked').text()).toContain('Diese Felge ist für dein aktuelles Fahrzeug nicht mehr freigegeben.')
     })
 
     // D-335: a set per axle is 2 + 2 — its amount said, never stepped — and a combination of the Gutachten says so.
@@ -155,11 +170,14 @@ describe('Warenkorb', () => {
         expect(wrapper.find('.bl__stepper').exists()).toBe(false)
         expect(wrapper.findAll('[data-fixed]').map((f) => f.text())).toEqual(['2 Stück', '2 Stück'])
 
-        // Each line names its partner; what holds for the whole set is said once, under its second line — one block.
+        // Each line names its partner — neutrally, never by its number in the Gutachten nor with the tyres' minimum (D-526); what
+        // holds for the whole set is said once, under its second line — one block.
         const [front, rear] = wrapper.findAll('.bl__mixed')
-        expect(front!.text()).toContain('Kombination Nr. 2 aus dem Gutachten – zusammen mit 245/35 R18 auf der Hinterachse.')
+        expect(front!.text()).toContain('Satz mit 245/35 R18 auf der Hinterachse.')
+        expect(front!.text()).not.toContain('Kombination Nr.')
+        expect(front!.text()).not.toContain('Tragfähigkeitsindex')
         expect(front!.text()).not.toContain('Zwei Kompletträder je Achse')
-        expect(rear!.text()).toContain('zusammen mit 225/40 R18 auf der Vorderachse.')
+        expect(rear!.text()).toContain('Satz mit 225/40 R18 auf der Vorderachse.')
         expect(rear!.text()).toContain('Zwei Kompletträder je Achse, die Anzahl ist fest. Mit „Entfernen“ nimmst du alle vier Räder aus dem Warenkorb.')
         expect(wrapper.findAll('.bl__line')[1]!.classes()).toContain('bl__line--set-rear')
     })

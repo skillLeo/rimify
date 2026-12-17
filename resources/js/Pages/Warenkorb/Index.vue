@@ -3,8 +3,10 @@
  * The basket.
  *
  * Every line is re-priced and re-verified on the server at every render. A line that has stopped
- * being available or permitted is MARKED, never dropped, and a line with Auflagen carries them as
- * full sentences here — this is the last place to read them before money changes hands (R-15).
+ * being available or permitted is MARKED, never dropped. The Gutachten's texts — its Auflagen, the
+ * Eintragung, the tyres' minimum, „Kombination Nr. …“ — are not repeated here since D-526 (the client's
+ * lists, Storefront 2.1 items 6, 7, 9, 11): the customer reads them before the add, on the product page
+ * and in the tyre step, and finds them again in the order's confirmation, its mail and its page.
  *
  * One line layout for every width: from 900px the quantity and the price move into columns beside
  * the article; below that they sit on a row under it. The summary follows the lines on a phone and
@@ -30,9 +32,6 @@ import { Head, Link } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 import Icon from '../../Components/Art/Icon.vue'
-import ConditionGroups from '../../Components/Fitment/ConditionGroups.vue'
-import { LINE_ROOM, countedDe, fitsWhole } from '../../fitment/auflagen'
-import { ABNAHME_REQUIRED, ENTRY_REQUIRED, papersLines } from '../../fitment/papers'
 import ProductPhoto from '../../Components/Product/ProductPhoto.vue'
 import { useBasket } from '../../composables/useBasket'
 import { priceTerms, totalNote } from '../../composables/usePriceTerms'
@@ -69,24 +68,6 @@ const touched = ref<string | null>(null)
 function chooseColour(key: string, colourId: number): void {
     touched.value = key
     basket.setWeightColour(key, colourId)
-}
-
-/*
- * The papers are said once, in their own line above the Auflagen — as on the product page (FitmentPanel `said`): an
- * Auflage that says the same words („Eintragung in die Fahrzeugpapiere erforderlich.“, A01 of the Mesh 20) is not
- * printed a second time right under it, nor counted in „… Auflagen anzeigen“.
- */
-function saidAbove(line: BasketLine): string[] {
-    const papers = papersLines(line.verdict)
-
-    return papers.length === 0 ? [] : [...papers, ENTRY_REQUIRED, ABNAHME_REQUIRED]
-}
-
-/** The Auflagen the line still has to say once the papers' line has spoken. */
-function auflagenOf(line: BasketLine): string[] {
-    const said = saidAbove(line)
-
-    return (line.verdict?.conditions ?? []).filter((condition) => !said.includes(condition))
 }
 
 /** The server's reasons why this line cannot be ordered as it stands — full sentences, empty when none. */
@@ -193,57 +174,29 @@ const VERDICT_TONE: Record<string, string> = {
                                         Zwei Felgen je Achse, die Anzahl ist fest. Mit „Entfernen“ nimmst du alle vier Felgen aus dem Warenkorb.
                                     </template>
                                 </p>
+                                <!-- The set, said neutrally (D-526): the other axle's size — never its number in the Gutachten nor the
+                                     tyres' minimum, which the tyre step and the order's confirmation say. -->
                                 <p v-else-if="line.mixed" class="bl__mixed">
-                                    <template v-if="line.mixed.listed">Kombination Nr.&nbsp;{{ line.mixed.pairing }} aus dem Gutachten</template><template v-else>Mischbereifung</template>
-                                    – zusammen mit <span class="data">{{ line.mixed.partnerSize }}</span><template v-if="line.mixed.partnerWheel"> auf <span class="data">{{ line.mixed.partnerWheel }}</span></template> auf der
+                                    Satz mit <span class="data">{{ line.mixed.partnerSize }}</span><template v-if="line.mixed.partnerWheel"> auf <span class="data">{{ line.mixed.partnerWheel }}</span></template> auf der
                                     {{ line.mixed.axle === 'FRONT' ? 'Hinterachse' : 'Vorderachse' }}.
                                     <!-- What holds for the whole set, said once: under its second line. -->
                                     <template v-if="line.mixed.axle === 'REAR'">
                                         Zwei Kompletträder je Achse, die Anzahl ist fest. Mit „Entfernen“ nimmst du alle vier Räder aus dem Warenkorb.
                                     </template>
-                                    <template v-if="line.mixed.minLoadIndex !== null">
-                                        Auf der {{ line.mixed.axleLabel }} mindestens Tragfähigkeitsindex {{ line.mixed.minLoadIndex }}
-                                        und Geschwindigkeitsindex {{ line.mixed.minSpeedSymbol }}.
-                                    </template>
                                 </p>
 
-                                <p v-if="!line.inStock || line.verdict || line.demo !== false" class="bl__flags">
+                                <!-- Only what stops the order is marked (D-526): a line that sells carries no label from the Gutachten. -->
+                                <p v-if="!line.inStock || (line.verdict && !line.verdict.sellable) || line.demo !== false" class="bl__flags">
                                     <span v-if="line.demo !== false" class="tag tag--unknown">Beispielsortiment</span>
                                     <span v-if="!line.inStock" class="tag tag--danger">Nicht mehr verfügbar</span>
                                     <span
-                                        v-if="line.verdict"
+                                        v-if="line.verdict && !line.verdict.sellable"
                                         class="tag"
-                                        :class="VERDICT_TONE[line.verdict.notesOnly ? 'PERMITTED' : line.verdict.status] ?? 'tag--unknown'"
+                                        :class="VERDICT_TONE[line.verdict.status] ?? 'tag--unknown'"
                                     >
                                         {{ line.verdict.label }}
                                     </span>
                                 </p>
-
-                                <!-- The papers, as the product page says them: per size where the sizes differ, a Komplettrad's tyre's. -->
-                                <p v-for="sentence in papersLines(line.verdict)" :key="sentence" class="bl__entry">{{ sentence }}</p>
-                                <!-- A rim sold alone (D-289): the sizes it may only be fitted with — ours, so said here in the open,
-                                     never counted among the Auflagen from the document below (R-17). -->
-                                <p v-if="line.verdict?.rimAloneNote" class="bl__entry bl__entry--note" data-rim-alone>{{ line.verdict.rimAloneNote }}</p>
-
-                                <!-- Auflagen in full, never a badge on its own — each tyre size's with that size, a Komplettrad's
-                                     for its tyre. Where they are a Gutachten's paragraphs they unfold in place (D-197): the
-                                     badge and the papers' line above stay in sight, and „Zur Kasse“ stays within reach. -->
-                                <component
-                                    :is="fitsWhole(auflagenOf(line), LINE_ROOM) ? 'div' : 'details'"
-                                    v-if="line.verdict && auflagenOf(line).length"
-                                    class="bl__auflagen"
-                                    data-auflagen
-                                >
-                                    <summary v-if="!fitsWhole(auflagenOf(line), LINE_ROOM)" class="bl__auflagen-toggle">
-                                        {{ countedDe(auflagenOf(line).length, line.verdict.notesOnly === true) }} anzeigen
-                                    </summary>
-                                    <ConditionGroups v-if="line.verdict.conditionGroups" class="bl__groups" :groups="line.verdict.conditionGroups" :omit="saidAbove(line)" />
-                                    <ul v-else class="bl__conditions">
-                                        <li v-for="condition in auflagenOf(line)" :key="condition">
-                                            {{ condition }}
-                                        </li>
-                                    </ul>
-                                </component>
 
                                 <!-- Marked, not dropped: say what changed and offer both ways out. -->
                                 <div
@@ -605,58 +558,6 @@ const VERDICT_TONE: Record<string, string> = {
     margin-top: var(--space-2);
 }
 
-.bl__entry {
-    margin: var(--space-2) 0 0;
-    font-size: var(--text-small);
-    font-weight: 700;
-}
-
-/* The rim alone's sentence: in the open like the papers' line, read as a paragraph rather than shouted. */
-.bl__entry--note {
-    font-weight: 400;
-    color: var(--ink);
-}
-
-.bl__groups {
-    margin-top: var(--space-2);
-    font-size: var(--text-small);
-}
-
-/* A Gutachten's paragraphs, folded: the product page's own disclosure („So haben wir gerechnet“), in the same blue. */
-details.bl__auflagen {
-    margin-top: var(--space-2);
-}
-
-.bl__auflagen-toggle {
-    cursor: pointer;
-    font-size: var(--text-small);
-    color: var(--c-blue);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.bl__auflagen-toggle:focus-visible {
-    outline: 2px solid var(--c-blue);
-    outline-offset: 2px;
-}
-
-/* Under a finger the toggle is a 44 px row, as every other control. */
-@media (pointer: coarse) {
-    .bl__auflagen-toggle {
-        display: flex;
-        align-items: center;
-        min-height: 44px;
-    }
-}
-
-.bl__conditions {
-    display: grid;
-    gap: var(--space-1);
-    margin: var(--space-2) 0 0;
-    padding-left: var(--space-4);
-    color: var(--ink);
-    max-width: 60ch;
-}
 
 /* ── Komplettrad: components ──────────────────────────────────────────────── */
 

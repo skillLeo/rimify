@@ -311,12 +311,13 @@ describe('Kasse', () => {
         expect(wrapper.text()).not.toContain('MwSt. und Versand')
     })
 
-    // D-490, the client's review of 19.11.2026: „Optionen & Versand“ asks about sensors and shipping alone — no Auflagen beside it —
-    // and its way on stands on the right of „Zurück“. The verdicts come back, whole, on the last step before anything is paid.
-    it('says no verdict and no Auflagen beside „Optionen & Versand“, puts „Zurück“ first, and says them again before paying', async () => {
+    // D-490, the client's review of 19.11.2026: „Optionen & Versand“ asks about sensors and shipping alone, its way on on the right
+    // of „Zurück“. Since D-526 (the client's lists, Storefront 2.1 items 7, 9, 11) no step says a verdict or an Auflage.
+    it('says no verdict and no Auflagen on any step, and puts „Zurück“ first', async () => {
         const wrapper = mountKasse()
 
-        expect(wrapper.find('.ko__sum .ko__verdict').exists()).toBe(true)
+        expect(wrapper.find('.ko__sum .ko__verdict').exists()).toBe(false)
+        expect(wrapper.find('.ko__sum').text()).not.toContain('Auflagen lesen')
         // D-499: the first step's buttons in the same order — its way back goes to the Warenkorb.
         expect(wrapper.findAll('.ko__actions .btn').map((b) => b.text())).toEqual(['Zurück', 'Weiter zu Optionen & Versand'])
         expect(wrapper.find('.ko__actions a.btn').attributes('href')).toBe('/warenkorb')
@@ -338,15 +339,18 @@ describe('Kasse', () => {
         await wrapper.find('form').trigger('submit')
         await flushPromises()
 
-        expect(wrapper.find('.ko__verdict').exists()).toBe(true)
+        expect(wrapper.find('.ko__verdict').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain('Auflagen lesen')
     })
 
-    it('marks a demo line and the Eintragung on the line itself', () => {
+    // D-526: the demo line is marked; the Gutachten's Eintragung is not repeated in the Kasse — the order's confirmation says it.
+    it('marks a demo line on the line itself, and names the car without „Geprüft“', () => {
         const wrapper = mountKasse()
         const item = wrapper.find('.ko__line')
 
         expect(item.text()).toContain('Beispielsortiment')
-        expect(item.text()).toContain('Eintragung in die Fahrzeugpapiere erforderlich.')
+        expect(item.text()).not.toContain('Eintragung in die Fahrzeugpapiere erforderlich.')
+        expect(wrapper.text()).not.toContain('Geprüft für')
     })
 
     it('reads each line of the summary with its spaces, as step 3 does: „4 × MOTEC …“, „2 × Felge Vorderachse Borbet …“ (D-457)', () => {
@@ -370,7 +374,8 @@ describe('Kasse', () => {
         expect(pay.text()).toBe('Zahlungspflichtig bestellen')
         expect(pay.attributes('disabled')).toBeDefined()
         expect(pay.attributes('aria-describedby')).toBe('ko-refusal')
-        expect(wrapper.text()).toContain('Die Gebühren für die Abnahme und, wo nötig, die Eintragung sind nicht im Preis enthalten – sie berechnen Prüfstelle und Zulassungsstelle.')
+        // D-526: no word about the Abnahme's fees under the button.
+        expect(wrapper.text()).not.toContain('Die Gebühren für die Abnahme')
         // The total is not the whole amount while shipping is open.
         expect(wrapper.text()).not.toContain('Von uns kommen keine weiteren Kosten dazu.')
 
@@ -406,7 +411,7 @@ describe('Kasse', () => {
         expect(wrapper.find('[role="alert"]').text()).toBe('Bestellen ist in dieser Vorschau noch nicht möglich.')
     })
 
-    it('§312j Abs. 2 and 3: the goods with their verdicts, shipping, delivery time and total directly above „Zahlungspflichtig bestellen“', async () => {
+    it('§312j Abs. 2 and 3: the goods, shipping, delivery time and total directly above „Zahlungspflichtig bestellen“ — no verdict (D-526)', async () => {
         const wrapper = mountKasse({
             lines: [line({ demo: false, verdict: { status: 'CONDITIONAL', label: 'Freigegeben mit Auflagen', sellable: true, requiresEntry: false, conditions: ['Nur mit den angegebenen Radschrauben zulässig.'], sentence: 'Für dein Fahrzeug freigegeben, mit 1 Auflage.' } })],
             totals: totals({ shippingConfigured: true, shipping: '9,90 €', shippingCents: 990, total: '805,90 €' }),
@@ -420,10 +425,11 @@ describe('Kasse', () => {
 
         expect(text).toContain('4 × Felge MOTEC MCR4 Ultimate')
         expect(text).toContain('8,5J × 19 · ET 45')
-        expect(text).toContain('Für dein Fahrzeug freigegeben, mit 1 Auflage.')
-        // The Auflagen one tap away, in full.
-        expect(block.find('details.ko__auflagen summary').text()).toBe('Auflagen lesen')
-        expect(block.find('details.ko__auflagen').text()).toContain('Nur mit den angegebenen Radschrauben zulässig.')
+        // No verdict, label or Auflage of the Gutachten above the button (D-526).
+        expect(text).not.toContain('Für dein Fahrzeug freigegeben, mit 1 Auflage.')
+        expect(text).not.toContain('Freigegeben mit Auflagen')
+        expect(text).not.toContain('Nur mit den angegebenen Radschrauben zulässig.')
+        expect(block.find('details.ko__auflagen').exists()).toBe(false)
         expect(block.find('.ko__terms').text()).toContain('Versand')
         expect(block.find('.ko__terms').text()).toContain('9,90 €')
         expect(block.find('.ko__terms').text()).toContain('Lieferzeit')
