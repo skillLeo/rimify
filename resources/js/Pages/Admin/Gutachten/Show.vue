@@ -6,7 +6,7 @@
  * the way back: „Neue Fassung anlegen“.
  */
 
-import { router, usePage } from '@inertiajs/vue3'
+import { Link, router, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, ref, watch } from 'vue'
 import AdminConfirm from '../../../Components/Admin/AdminConfirm.vue'
 import Icon from '../../../Components/Admin/AdminIcon.vue'
@@ -140,22 +140,27 @@ watch(
     <AdminPage :title="document.label" :context="context" :more="more" :read-only="!can.edit && draft">
         <p v-if="carryFailed" class="adm-alert" role="alert">{{ carryFailed }}</p>
 
-        <template v-if="can.release" #primary>
-            <button class="btn btn--primary" type="button" :disabled="blockers.length > 0" @click="releaseOpen = true">
+        <template v-if="can.release || document.status !== 'draft'" #primary>
+            <!-- „Ansehen“ (Admin 2.1 Nr. 2, D-533): this Fassung in the five steps, to read, without a new one. -->
+            <Link v-if="document.status !== 'draft'" class="btn btn--secondary" :href="`/admin/gutachten/${document.id}/ansehen`" data-ansehen>
+                <Icon name="eye" :size="20" />
+                Ansehen
+            </Link>
+            <button v-if="can.release" class="btn btn--primary" type="button" :disabled="blockers.length > 0" @click="releaseOpen = true">
                 <Icon name="publish" :size="20" />
                 Freigeben
             </button>
-        </template>
-        <!-- The way back into a released document: a new revision, or the one already started (ADMIN-GEFUNDEN 510). -->
-        <template v-else-if="document.status === 'published' && (revisionDraft || can.revise)" #primary>
-            <a v-if="revisionDraft" class="btn btn--primary" :href="`/admin/gutachten/${revisionDraft.id}`">
-                <Icon name="edit" :size="20" />
-                Neue Fassung öffnen
-            </a>
-            <button v-else class="btn btn--primary" type="button" @click="reviseOpen = true">
-                <Icon name="edit" :size="20" />
-                Neue Fassung anlegen
-            </button>
+            <!-- The way back into a released document: a new revision, or the one already started (ADMIN-GEFUNDEN 510). -->
+            <template v-else-if="document.status === 'published' && (revisionDraft || can.revise)">
+                <a v-if="revisionDraft" class="btn btn--primary" :href="`/admin/gutachten/${revisionDraft.id}`">
+                    <Icon name="edit" :size="20" />
+                    Neue Fassung öffnen
+                </a>
+                <button v-else class="btn btn--primary" type="button" @click="reviseOpen = true">
+                    <Icon name="edit" :size="20" />
+                    Neue Fassung anlegen
+                </button>
+            </template>
         </template>
 
         <!-- ── The state of the document ─────────────────────────────── -->

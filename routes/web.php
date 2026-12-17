@@ -358,6 +358,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/gutachten/suche/fahrzeuge', [GutachtenSucheController::class, 'vehicles'])->middleware('throttle:120,1,gutachten-suche-fahrzeuge')->name('gutachten.suche.fahrzeuge');
         Route::get('/gutachten/suche/felgen', [GutachtenSucheController::class, 'wheels'])->middleware('throttle:120,1,gutachten-suche-felgen')->name('gutachten.suche.felgen');
         Route::get('/gutachten/{document}', [GutachtenController::class, 'show'])->whereNumber('document')->name('gutachten.show');
+        // „Ansehen“ (Admin 2.1 Nr. 2, D-533): a Fassung in the five steps, to read, without a new one.
+        Route::get('/gutachten/{document}/ansehen', [GutachtenController::class, 'view'])->whereNumber('document')->name('gutachten.ansehen');
         Route::get('/gutachten/{document}/pdf', [GutachtenErfassungController::class, 'pdf'])->whereNumber('document')->name('gutachten.pdf');
         // The five steps' saves (the Gutachten rework, Phase 2): each answers with the state the page redraws from.
         Route::put('/gutachten/{document}/erfassung/felge', [GutachtenErfassungController::class, 'wheel'])->whereNumber('document')->name('gutachten.erfassung.felge');

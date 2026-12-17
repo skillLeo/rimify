@@ -46,6 +46,7 @@ use App\Support\GermanFormat;
 use App\Support\SearchTerm;
 use App\Support\VehicleName;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -76,6 +77,13 @@ class GutachtenController extends Controller
     public const CREATED = 'Gutachten angelegt. Wähl jetzt die Felge.';
 
     public const SAVED = 'Gespeichert.';
+
+    /** What one document's page is for (pageProps): changing it in its five steps, reading its page, or reading its five steps. */
+    private const EDIT = 'edit';
+
+    private const READ = 'read';
+
+    private const VIEW = 'view';
 
     public const CARRY_FAILED = 'Was hier hinterlegt ist, lässt sich nicht verlustfrei in die neue Eingabe übernehmen. Deshalb bleibt es vorerst, wie es ist: Im Shop ändert sich nichts. Gib bitte der Technik Bescheid.';
 
@@ -231,7 +239,6 @@ class GutachtenController extends Controller
 
     public function show(ApprovalStepRequest $request, ApprovalDocument $document, DocumentRelease $release, DocumentPreview $preview, DocumentEntryReader $reader, EntryView $entry): Response
     {
-        $admin = $request->admin();
         // A paper from before the five steps is carried into them the first time it is opened; the rows the shop reads stay as they
         // are. Where its way back would change one, nothing is built: it can be read and nothing else, and it stays what it is in the shop.
         $carryFailed = false;
@@ -243,7 +250,53 @@ class GutachtenController extends Controller
             $carryFailed = true;
         }
 
-        $editing = ! $carryFailed && $document->status === DocumentStatus::Draft && $admin->canQuietly('update', $document);
+        $editing = ! $carryFailed && $document->status === DocumentStatus::Draft && $request->admin()->canQuietly('update', $document);
+
+        return Inertia::render($editing ? 'Admin/Gutachten/Erfassung' : 'Admin/Gutachten/Show', $this->pageProps($request, $document, $release, $preview, $entry, $editing ? self::EDIT : self::READ, $carryFailed));
+    }
+
+    /**
+     * „Ansehen“ (Admin 2.1 Nr. 2, D-533): one Fassung in the five steps, to read — the released one, an older one, a withdrawn
+     * one — without a new Fassung. It writes nothing: no draft, no Protokoll, no row of the paper and no stamp changes. A paper
+     * from before the five steps that nobody has opened since is carried into them inside a transaction that is rolled back:
+     * shown, and nothing of it stays. A draft is read and changed in its own five steps.
+     */
+    public function view(ApprovalStepRequest $request, ApprovalDocument $document, DocumentRelease $release, DocumentPreview $preview, DocumentEntryReader $reader, EntryView $entry): Response|RedirectResponse
+    {
+        if ($document->status === DocumentStatus::Draft) {
+            return redirect('/admin/gutachten/'.$document->id);
+        }
+
+        if ($reader->carried($document)) {
+            return Inertia::render('Admin/Gutachten/Erfassung', $this->pageProps($request, $document, $release, $preview, $entry, self::VIEW, false));
+        }
+
+        $props = null;
+        DB::beginTransaction();
+
+        try {
+            $reader->ensure($document);
+            $props = $this->pageProps($request, $document, $release, $preview, $entry, self::VIEW, false);
+        } catch (RuntimeException $failed) {
+            report($failed);
+        } finally {
+            DB::rollBack();
+        }
+
+        // Its way back would change a row the shop reads: it is read on its own page, as it always was.
+        return $props === null ? redirect('/admin/gutachten/'.$document->id) : Inertia::render('Admin/Gutachten/Erfassung', $props);
+    }
+
+    /**
+     * One document's page: its five steps to change (EDIT), its page to read (READ), or its five steps to read (VIEW, D-533).
+     *
+     * @param  self::EDIT|self::READ|self::VIEW  $mode
+     * @return array<string, mixed>
+     */
+    private function pageProps(ApprovalStepRequest $request, ApprovalDocument $document, DocumentRelease $release, DocumentPreview $preview, EntryView $entry, string $mode, bool $carryFailed): array
+    {
+        $admin = $request->admin();
+        $looking = $mode === self::VIEW;
         // On the app's request, not the Form Request: that is a copy, and the crumb is read from the original.
         request()->attributes->set(AdminNavigation::RECORD, FitmentRows::label($document));
 
@@ -256,18 +309,28 @@ class GutachtenController extends Controller
         /** @var array<string, DocumentCondition> $defined */
         $defined = $document->conditions()->get()->keyBy('code')->all();
         $uses = DocumentConditions::usesByCode($document);
-        $started = $document->status === DocumentStatus::Published ? DocumentRevision::startedFor($document) : null;
+        $started = ! $looking && $document->status === DocumentStatus::Published ? DocumentRevision::startedFor($document) : null;
 
         $view = $entry->of($document);
 
-        return Inertia::render($editing ? 'Admin/Gutachten/Erfassung' : 'Admin/Gutachten/Show', [
+        return [
             'entry' => $view,
             'carryFailed' => $carryFailed ? self::CARRY_FAILED : null,
-            ...($editing ? [
-                'schritt' => $request->entryStep(),
-                'zeile' => $request->entryLine(),
-                'weiter' => self::nextStep($view),
-            ] : ['readView' => $entry->readView($document)]),
+            ...match ($mode) {
+                self::EDIT => [
+                    'schritt' => $request->entryStep(),
+                    'zeile' => $request->entryLine(),
+                    'weiter' => self::nextStep($view),
+                ],
+                // To read from the start; the address may name a step and a car as it does while editing.
+                self::VIEW => [
+                    'schritt' => $request->entryStep(),
+                    'zeile' => $request->entryLine(),
+                    'weiter' => 1,
+                    'ansicht' => self::viewing($document),
+                ],
+                self::READ => ['readView' => $entry->readView($document)],
+            },
             'document' => self::documentFacts($document),
             'rowsTotal' => $rowsTotal,
             'vehicles' => $vehicles->map(static fn ($v): array => ['id' => (int) $v->id, 'label' => self::vehicleLabel($v)])->all(),
@@ -315,17 +378,18 @@ class GutachtenController extends Controller
             'openConflicts' => DB::table('fitment_conflicts')->where('status', 'open')
                 ->whereIn('candidate_fitment_id', Fitment::query()->where('approval_document_id', $document->id)->select('id'))->count(),
             // Which buttons to draw: asked, not attempted — a released document's „no“ is no refusal (ADMIN-GEFUNDEN 509).
+            // „Ansehen“ draws none (D-533): what a released Fassung allows stays on its own page.
             'can' => [
-                'edit' => $admin->canQuietly('update', $document),
-                'release' => $admin->canQuietly('publish', $document),
+                'edit' => ! $looking && $admin->canQuietly('update', $document),
+                'release' => ! $looking && $admin->canQuietly('publish', $document),
                 // How loud each Auflage is in the shop: on a released document too (#23, D-104).
-                'levels' => $admin->canQuietly('setLevels', $document),
+                'levels' => ! $looking && $admin->canQuietly('setLevels', $document),
                 // The way back into a released document (ADMIN-GEFUNDEN 510).
-                'revise' => $admin->canQuietly('revise', $document),
+                'revise' => ! $looking && $admin->canQuietly('revise', $document),
                 // „Ist alles erfasst?“ for a released document (D-227, ADMIN-GEFUNDEN 513).
-                'answer' => $admin->canQuietly('answerCompleteness', $document),
+                'answer' => ! $looking && $admin->canQuietly('answerCompleteness', $document),
                 // The paper's PDFs, on a released one too (D-494).
-                'files' => $admin->canQuietly('manageFiles', $document),
+                'files' => ! $looking && $admin->canQuietly('manageFiles', $document),
             ],
             // The PDFs the customer may open, the paper's own first, the hidden ones marked (D-494).
             'pdfs' => array_map(static fn (array $f): array => [
@@ -342,7 +406,39 @@ class GutachtenController extends Controller
             'revisionDraft' => $started === null ? null : ['id' => (int) $started->id, 'label' => FitmentRows::label($started), 'revision' => (int) $started->revision],
             'levels' => array_map(static fn (ConditionLevel $l): array => ['value' => $l->value, 'label' => $l->labelDe()], ConditionLevel::cases()),
             'levelFloorSentence' => ConditionLevel::FLOOR_SENTENCE,
-        ]);
+        ];
+    }
+
+    /**
+     * „Ansehen“ (D-533): the line above the steps — which Fassung, from when, read only — and every Fassung of the paper to
+     * switch to, the newest first. A draft opens in its own five steps; every other one in its view.
+     *
+     * @return array{banner: string, back: string, fassungen: list<array{id: int, label: string, href: string}>}
+     */
+    private static function viewing(ApprovalDocument $document): array
+    {
+        $fassungen = array_map(static fn (ApprovalDocument $f): array => [
+            'id' => (int) $f->id,
+            'label' => 'Fassung '.$f->revision.' · '.match ($f->status) {
+                DocumentStatus::Published => 'freigegeben seit '.GermanFormat::date(self::fassungDate($f)),
+                DocumentStatus::Superseded => 'ersetzt'.($f->valid_to === null ? '' : ' am '.GermanFormat::date($f->valid_to)),
+                DocumentStatus::Withdrawn => 'zurückgezogen',
+                DocumentStatus::Draft => 'Entwurf, in Arbeit',
+            },
+            'href' => '/admin/gutachten/'.$f->id.($f->status === DocumentStatus::Draft ? '' : '/ansehen'),
+        ], DocumentRevision::line($document));
+
+        return [
+            'banner' => 'Ansicht · Fassung vom '.GermanFormat::date(self::fassungDate($document)).' · nur lesen',
+            'back' => '/admin/gutachten/'.$document->id,
+            'fassungen' => $fassungen,
+        ];
+    }
+
+    /** The day a Fassung took effect, or the day it was made where that was never recorded. */
+    private static function fassungDate(ApprovalDocument $document): ?DateTimeInterface
+    {
+        return $document->valid_from ?? $document->created_at;
     }
 
     /**

@@ -202,7 +202,7 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="form-field">
                     <label class="form-field__label" for="ef-date">Ausgestellt am <span class="ef-optional">(optional)</span></label>
-                    <DateField id="ef-date" v-model="form.issued_on" :invalid="Boolean(errors.issued_on)" describedby="ef-date-err" />
+                    <DateField id="ef-date" v-model="form.issued_on" :invalid="Boolean(errors.issued_on)" describedby="ef-date-err" :disabled="!state.editable" />
                     <p id="ef-date-err" class="form-field__error">{{ errors.issued_on }}</p>
                 </div>
             </div>
@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
             <details class="ef-more">
                 <summary class="ef-more__summary"><Icon class="ef-more__marker" name="chevron-right" :size="16" /> <span>Weitere Angaben <span class="ef-optional">(optional)</span></span></summary>
                 <div class="ef-more__body">
-                    <RecordFields v-model:shape="shape" :kind="form.kind" :errors="errors" :supplementable="page.props.supplementable.filter((d) => d.value !== doc.id)" id-prefix="ef" />
+                    <RecordFields v-model:shape="shape" :kind="form.kind" :disabled="!state.editable" :errors="errors" :supplementable="page.props.supplementable.filter((d) => d.value !== doc.id)" id-prefix="ef" />
                     <div class="ef-pair">
                         <div class="form-field">
                             <label class="form-field__label" for="ef-pages">Seiten</label>
@@ -225,7 +225,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div v-if="page.props.replaceable.length" class="form-field">
                             <label class="form-field__label" for="ef-supersedes">Ersetzt eine frühere Fassung</label>
-                            <DocumentSelect id="ef-supersedes" v-model="form.supersedes_id" :options="page.props.replaceable" none-label="Nein, ein neues Dokument" :invalid="Boolean(errors.supersedes_id)" describedby="ef-supersedes-err" />
+                            <DocumentSelect id="ef-supersedes" v-model="form.supersedes_id" :options="page.props.replaceable" none-label="Nein, ein neues Dokument" :invalid="Boolean(errors.supersedes_id)" describedby="ef-supersedes-err" :disabled="!state.editable" />
                             <p id="ef-supersedes-err" class="form-field__error">{{ errors.supersedes_id }}</p>
                         </div>
                     </div>

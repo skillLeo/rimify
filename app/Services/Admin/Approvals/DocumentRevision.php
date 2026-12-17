@@ -143,6 +143,32 @@ final class DocumentRevision
         }
     }
 
+    /**
+     * Every Fassung of one Gutachten, the newest first: the ones it replaced, itself, and the ones that replace it — what
+     * „Ansehen“ switches between (Admin 2.1 Nr. 2, D-533).
+     *
+     * @return list<ApprovalDocument>
+     */
+    public static function line(ApprovalDocument $document): array
+    {
+        $ids = [(int) $document->id];
+        $back = $document->supersedes_id;
+
+        while ($back !== null && ! in_array((int) $back, $ids, true) && count($ids) < 50) {
+            $ids[] = (int) $back;
+            $back = DB::table('approval_documents')->where('id', $back)->value('supersedes_id');
+        }
+
+        $front = [(int) $document->id];
+
+        while ($front !== [] && count($ids) < 50) {
+            $front = array_values(array_diff(DB::table('approval_documents')->whereIn('supersedes_id', $front)->pluck('id')->map(static fn ($id): int => (int) $id)->all(), $ids));
+            $ids = [...$ids, ...$front];
+        }
+
+        return ApprovalDocument::query()->whereIn('id', $ids)->orderByDesc('revision')->orderByDesc('id')->get()->all();
+    }
+
     /** The draft that already supersedes it, if someone started one. */
     public static function startedFor(ApprovalDocument $released): ?ApprovalDocument
     {

@@ -170,6 +170,18 @@ describe('saves and moving on', () => {
         return new Response(JSON.stringify(body), { status })
     }
 
+    it('sends nothing from a Fassung opened to read, and says why (D-533)', async () => {
+        const fetching = vi.fn()
+
+        vi.stubGlobal('fetch', fetching)
+
+        const store = createEntryStore({ documentId: 9, entry: entry([car({})]), step: 3, car: 1, editable: false })
+
+        await expect(store.save('PUT', '/fahrzeuge/1', { lines: [] })).rejects.toThrow('Diese Fassung ist hier nur zum Lesen geöffnet.')
+        expect(fetching).not.toHaveBeenCalled()
+        expect(store.unsaved()).toBe(false)
+    })
+
     it('sends one save at a time, so a late answer can never bring back an older list', async () => {
         const answers: ((r: Response) => void)[] = []
         const urls: string[] = []

@@ -37,11 +37,12 @@ final class ApprovalDocumentPolicy
 
     /**
      * How loud each Auflage is in the shop (#23, D-104) — on a released document too: a level changes the words and
-     * the colour, never what the document says or the verdict. Who may edit Gutachten.
+     * the colour, never what the document says or the verdict. Who may edit Gutachten; never on a revision the shop no
+     * longer reads, which „Ansehen“ shows to read only (D-533).
      */
     public function setLevels(AdminUser $user, ApprovalDocument $document): bool
     {
-        return $user->may(PermissionModule::Approvals, PermissionAction::Edit);
+        return in_array($document->status, [DocumentStatus::Draft, DocumentStatus::Published], true) && $user->may(PermissionModule::Approvals, PermissionAction::Edit);
     }
 
     /**

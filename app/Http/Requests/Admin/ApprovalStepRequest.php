@@ -47,7 +47,7 @@ class ApprovalStepRequest extends FormRequest
     {
         return match ($this->step()) {
             'fahrzeuge', 'felgen' => ['q' => ['nullable', 'string', 'max:80']],
-            'show' => ['fahrzeug' => ['nullable', 'integer', 'min:1'], 'schritt' => ['nullable'], 'zeile' => ['nullable']],
+            'show', 'ansehen' => ['fahrzeug' => ['nullable', 'integer', 'min:1'], 'schritt' => ['nullable'], 'zeile' => ['nullable']],
             default => [],
         };
     }

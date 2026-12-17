@@ -164,6 +164,7 @@ export function refusedOf(line: Pick<ServerLine, 'front' | 'rear' | 'frontWhy' |
 const NOT_SAVED = 'Das wurde nicht gespeichert. Prüf die Verbindung und versuch es noch einmal.'
 const SIGNED_OUT = 'Das wurde nicht gespeichert: Deine Anmeldung ist abgelaufen. Melde dich in einem neuen Tab wieder an und versuch es dann noch einmal. Deine Eingaben bleiben hier stehen.'
 const FORBIDDEN = 'Das wurde nicht gespeichert: Dafür fehlt deinem Konto die Berechtigung.'
+const READ_ONLY = 'Das wurde nicht gespeichert: Diese Fassung ist hier nur zum Lesen geöffnet.'
 
 /** Sends a save or asks a question, as JSON, with the admin's XSRF header. */
 export async function send<T>(method: string, url: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
@@ -413,6 +414,11 @@ export function createEntryStore(options: EntryStoreOptions) {
      * whoever asked says why, where it happened.
      */
     function save<T>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+        // A Fassung opened to read sends nothing (D-533): no control there writes, and this holds should one slip through.
+        if (!state.editable) {
+            return Promise.reject(new Error(READ_ONLY))
+        }
+
         const run = async (): Promise<T> => {
             state.save = 'saving'
 
