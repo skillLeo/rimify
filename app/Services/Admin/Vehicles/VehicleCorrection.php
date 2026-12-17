@@ -66,11 +66,17 @@ final class VehicleCorrection
     /**
      * What rests on the car: the released Gutachten that name it, and its orders. Null where nothing does.
      *
+     * Every released Fassung locks — a superseded one is a record too —, but a Gutachten is named and linked once: at its
+     * released Fassung, where „Neue Fassung anlegen“ is, else its newest (D-540).
+     *
      * @return array{documents: list<array{id: int, label: string, href: string}>, orders: int}|null
      */
     public static function lock(Vehicle $vehicle): ?array
     {
         $documents = self::documents($vehicle, released: true)
+            ->groupBy(static fn (ApprovalDocument $d): string => FitmentRows::label($d))
+            ->map(static fn (Collection $fassungen): ApprovalDocument => $fassungen->first(static fn (ApprovalDocument $d): bool => $d->status === DocumentStatus::Published)
+                ?? $fassungen->sortByDesc('id')->firstOrFail())
             ->map(static fn (ApprovalDocument $d): array => ['id' => (int) $d->id, 'label' => FitmentRows::label($d), 'href' => '/admin/gutachten/'.$d->id])
             ->values()->all();
         // Every order the car is on: by the order's own car, or by a line's frozen approval (R-12) — each order once.
@@ -113,9 +119,10 @@ final class VehicleCorrection
         $drafts = self::documents($vehicle, released: false);
 
         if ($drafts->isNotEmpty()) {
-            $names = $drafts->map(static fn (ApprovalDocument $d): string => FitmentRows::label($d))->values()->all();
+            // Each name once, and the plural where there are more (D-540).
+            $names = $drafts->map(static fn (ApprovalDocument $d): string => FitmentRows::label($d))->unique()->values()->all();
 
-            return 'Das Fahrzeug steht noch im Entwurf '.self::listed($names).'. Nimm es dort zuerst heraus – dann lässt es sich entfernen.';
+            return 'Das Fahrzeug steht noch '.(count($names) === 1 ? 'im Entwurf ' : 'in den Entwürfen ').self::listed($names).'. Nimm es dort zuerst heraus – dann lässt es sich entfernen.';
         }
 
         return null;
