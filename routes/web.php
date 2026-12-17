@@ -221,6 +221,8 @@ Route::post('/webhooks/ses', SesWebhookController::class)->middleware('throttle:
 Route::prefix('api/v1')->name('api.')->group(function (): void {
     // Asked as the customer types: its own counter, so a long query never costs them the vehicle picker.
     Route::get('/search', SearchController::class)->middleware('throttle:shop-suche')->name('search');
+    // The vehicle selector's search, asked as the customer types: the same counter (D-531).
+    Route::get('/vehicles/search', [VehicleTreeController::class, 'search'])->middleware('throttle:shop-suche')->name('vehicles.search');
 
     Route::middleware('throttle:shop-api')->group(function (): void {
         Route::get('/vehicles/models', [VehicleTreeController::class, 'models'])->name('vehicles.models');

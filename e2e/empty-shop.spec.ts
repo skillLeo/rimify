@@ -51,17 +51,19 @@ test.describe('an empty shop', () => {
         await expectNoHorizontalOverflow(page)
     })
 
+    // The homepage's selector is the /felgen-suchen one since the client's #15 (D-531): the car chosen comes back here.
     test('a car typed in reads 0 on the button, and one sentence says the shop is still empty', async ({ page }, testInfo) => {
         const phone = testInfo.project.name === 'mobile-390'
         await open(page, '/')
 
         const hero = page.locator('#h2')
         await hero.getByRole('tab', { name: 'HSN/TSN' }).click()
-        await hero.getByLabel('HSN (Feld 2.1)').fill(GOLF.hsn)
-        await hero.getByLabel('TSN (Feld 2.2)').fill(GOLF.tsn)
+        await hero.getByLabel('HSN', { exact: true }).fill(GOLF.hsn)
+        await hero.getByLabel('TSN', { exact: true }).fill(GOLF.tsn)
+        await hero.getByRole('button', { name: 'Fahrzeug wählen' }).click()
 
         await expect(hero.locator(phone ? '.vpanel__go' : '.sel__go'), 'the button does not read 0').toHaveText(ZERO)
-        await expect(hero.locator(phone ? '.vpanel__zero' : '.sel__zero'), 'the zero says nothing, or not why').toContainText(EMPTY_SENTENCE)
+        await expect(hero.locator(phone ? '.vpanel__count' : '.sel__count'), 'the zero says nothing, or not why').toContainText(EMPTY_SENTENCE)
 
         await expectNoHorizontalOverflow(page)
     })

@@ -241,7 +241,7 @@ onBeforeUnmount(() => {
             <p class="body-l muted home-hero__sub">{{ subline }}</p>
 
             <div class="home-hero__panel">
-                <VehiclePanel :makes="selector.makes" :total="vehicleCount" :shop-empty="fitmentCount?.shopEmpty ?? shopEmpty" :garage="garage" />
+                <VehiclePanel :selector="selector" :total="vehicleCount" :shop-empty="fitmentCount?.shopEmpty ?? shopEmpty" :garage="garage" />
                 <!-- Where to ask, as on the desktop (#3, D-107). -->
                 <HeroHelp class="home-hero__help" />
             </div>

@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures';
 import { consentGiven, open } from '../support';
-import { DEV, SHOTS, chooseById, halves, heroOptions, namesVariant, norm, openEnded } from './ef-support';
+import { DEV, SHOTS, chooseById, halves, homeOptions, norm, openEnded } from './ef-support';
 
 // The cars typed from the Borbet documents live on the development shop.
 test.use({ baseURL: DEV });
@@ -30,13 +30,13 @@ test('EF-02 the desktop hero tells apart the halves of a car by Feld K, before a
     await consentGiven(page.context(), DEV);
     await open(page, '/');
 
-    const options = await heroOptions(page);
+    const options = await homeOptions(page, split.map((group) => group[0]!.variant));
 
     await page.screenshot({ path: `${SHOTS}/ef-02-hero-list-${info.project.name}.png` });
 
     for (const group of split) {
         const variant = group[0]!.variant;
-        const rows = options.filter((o) => namesVariant(o.text, variant));
+        const rows = options.filter((o) => group.some((row) => String(row.id) === o.value));
         const texts = rows.map((o) => norm(o.text));
 
         if (rows.length < group.length) {

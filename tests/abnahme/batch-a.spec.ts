@@ -19,28 +19,25 @@ test.beforeEach(async ({ page }) => {
 const HERO = 'Felgen, die an dein Auto dürfen.'
 const STORY = 'Wir lesen das Gutachten. Du bekommst die Antwort.'
 
-test('the hero\'s „Fahrzeug wählen“ waits in pale blue: not disabled, focusable, says why, and leads to the first field', { tag: '@kunde-01' }, async ({ page }, info) => {
+/*
+ * #1 asked that the hero's button, without a car, wait in pale blue rather than look switched off (D-109). Since the
+ * client's #15 (D-531) the hero selects a car with the /felgen-suchen component: a car's row is the action, and the key
+ * numbers' „Fahrzeug wählen“ is a plain primary. What #1 asked still holds — nothing on the hero looks switched off.
+ */
+test('nothing on the hero looks switched off: the car rows are the action, „Fahrzeug wählen“ a plain primary', { tag: '@kunde-01' }, async ({ page }, info) => {
     await open(page, '/')
 
     const hero = page.getByRole('region', { name: HERO })
-    const button = hero.getByRole('button', { name: 'Fahrzeug wählen' })
+    await expect(hero.locator('.vsel__rows .row-item').first()).toBeEnabled()
+    await hero.getByRole('tab', { name: 'HSN/TSN' }).click()
 
+    const button = hero.getByRole('button', { name: 'Fahrzeug wählen' })
     await expect(button).toBeVisible()
-    await expect(button).toHaveAttribute('aria-disabled', 'true')
-    await expect(button, 'the button is disabled outright: a keyboard cannot reach it').not.toHaveAttribute('disabled')
+    await expect(button).toBeEnabled()
+    expect(await button.getAttribute('aria-disabled')).toBeNull()
     expect(await contrast(button), 'its label is hard to read').toBeGreaterThanOrEqual(4.5)
 
-    // It says why it waits, to a screen reader as to the eye.
-    const why = page.locator(`[id="${await button.getAttribute('aria-describedby')}"]`)
-    await expect(why).toContainText('Noch kein Fahrzeug gewählt')
-
     await evidence(button, 1, info)
-
-    // Reachable by keyboard, and a press leads to where the car is chosen: the first field takes the focus.
-    await button.focus()
-    await expect(button).toBeFocused()
-    await button.press('Enter')
-    await expect(hero.getByLabel('Marke', { exact: true })).toBeFocused()
 })
 
 test('the header is 72 px on a computer and 64 px on a phone, and a jump lands with its heading in view', { tag: '@kunde-02' }, async ({ page }, info) => {

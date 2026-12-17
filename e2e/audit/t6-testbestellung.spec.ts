@@ -29,11 +29,14 @@ test('Aufgabe 6: eine Testbestellung, im Admin gefunden, versendet, zugestellt, 
     await page.goto('/', { waitUntil: 'networkidle' });
     await ready(page);
     await cookiesAway(page);
-    await page.getByRole('tab', { name: 'HSN/TSN' }).click();
-    await page.getByLabel('HSN (Feld 2.1)').fill('0005');
-    await page.getByLabel('TSN (Feld 2.2)').fill('ZZ8');
-    await page.locator('.sel__go').click();
-    await page.waitForURL(/\/felgen\?fahrzeug=/, { timeout: 20_000 });
+    // The homepage's selector is the /felgen-suchen one since the client's #15 (D-531): the car chosen comes back here.
+    const hero = page.locator('#h2');
+    await hero.getByRole('tab', { name: 'HSN/TSN' }).click();
+    await hero.getByLabel('HSN', { exact: true }).fill('0005');
+    await hero.getByLabel('TSN', { exact: true }).fill('ZZ8');
+    await hero.getByRole('button', { name: 'Fahrzeug wählen' }).click();
+    await expect(hero.getByText('Dein Fahrzeug')).toBeVisible({ timeout: 20_000 });
+    await page.goto('/felgen', { waitUntil: 'networkidle' });
     await ready(page);
     const card = page.locator('article.tile', { hasText: 'Prüfrad' }).first().locator('a.tile__cta');
     await expect(card, 'the audit rim is in the shop').toBeVisible({ timeout: 20_000 });

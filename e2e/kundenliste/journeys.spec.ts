@@ -53,12 +53,14 @@ test('HSN/TSN as people type them: lower case, spaces, a leading zero dropped, e
 
     for (const t of tries) {
         await page.goto(`${ABNAHME}/`, { waitUntil: 'networkidle' })
-        // The desktop hero or the phone's panel; by role, so the fields of a tab out of view are not found.
+        // The desktop hero or the phone's panel — the /felgen-suchen selector on both since #15 (D-531); by role, so the
+        // fields of a tab out of view are not found.
         const hero = w === '390' ? page.locator('.vpanel').first() : page.getByRole('region', { name: 'Felgen, die an dein Auto dürfen.' })
         await hero.getByRole('tab', { name: 'HSN/TSN' }).click()
-        await hero.getByRole('textbox', { name: 'HSN (Feld 2.1)' }).fill(t.hsn)
-        await hero.getByRole('textbox', { name: 'TSN (Feld 2.2)' }).fill(t.tsn)
-        await hero.getByRole('textbox', { name: 'TSN (Feld 2.2)' }).press('Tab')
+        await hero.getByRole('textbox', { name: 'HSN', exact: true }).fill(t.hsn)
+        await hero.getByRole('textbox', { name: 'TSN', exact: true }).fill(t.tsn)
+        await hero.getByRole('button', { name: 'Fahrzeug wählen' }).click()
+        await page.waitForLoadState('networkidle')
         await page.waitForTimeout(800)
 
         await step(page, 'hsn-tsn', t.name, w, async () => {

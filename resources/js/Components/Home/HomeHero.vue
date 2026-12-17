@@ -36,12 +36,12 @@ import WheelOutline from '../Ui/WheelOutline.vue'
 import HeroSelector from './HeroSelector.vue'
 import HeroHelp from './HeroHelp.vue'
 import { COMPANION_STAGGER_MS, companionScene, companionStyle, DESKTOP_COMPANION, DESKTOP_LAYOUT, DESKTOP_PAIR_LAYOUT, frameStyle, HERO_SIZES_DESKTOP, heroScene, rollStyle } from '../Mobile/Home/calloutSlots'
-import type { MakeOption, StartseiteProps } from '../../types/pages'
+import type { HomeSelector, StartseiteProps } from '../../types/pages'
 import type { SharedProps } from '../../types/rimify'
 
 const props = defineProps<{
     hero: StartseiteProps['hero']
-    selector: { makes: MakeOption[] }
+    selector: HomeSelector
 }>()
 
 const SUBLINE =

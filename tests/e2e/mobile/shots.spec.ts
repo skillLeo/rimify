@@ -19,19 +19,20 @@ test.describe('screenshots', () => {
         await page.screenshot({ path: `${SHOTS}/startseite/${device}.png`, animations: 'disabled' })
         await page.screenshot({ path: `${SHOTS}/startseite/${device}-full.png`, fullPage: true, animations: 'disabled' })
 
-        // The keys route with the chooser open.
-        await page.getByRole('tab', { name: 'HSN/TSN' }).click()
-        await page.getByLabel('HSN (Feld 2.1)').fill('1860')
-        await page.getByLabel('TSN (Feld 2.2)').fill('AAS')
-        await expect(page.locator('#h2 input[type="radio"]').first()).toBeVisible()
+        // The keys route with the chooser open — the /felgen-suchen selector since #15 (D-531).
+        const panel = page.locator('#h2')
+        await panel.getByRole('tab', { name: 'HSN/TSN' }).click()
+        await panel.getByLabel('HSN', { exact: true }).fill('1860')
+        await panel.getByLabel('TSN', { exact: true }).fill('AAS')
+        await panel.getByRole('button', { name: 'Fahrzeug wählen' }).click()
+        await expect(panel.locator('.vsel__candidate').first()).toBeVisible()
         await page.screenshot({ path: `${SHOTS}/startseite/${device}-ambiguous.png`, animations: 'disabled' })
 
-        // The help sheet.
-        await page.getByRole('button', { name: 'Wo finde ich HSN und TSN?' }).click()
-        await expect(page.getByRole('dialog', { name: 'Wo finde ich HSN und TSN?' })).toBeVisible()
+        // The help: the document, drawn where the fields are.
+        await panel.getByRole('button', { name: 'Abbildung zeigen' }).click()
+        await expect(panel.locator('.vsel__doc')).toBeVisible()
         await page.waitForTimeout(400)
-        await page.screenshot({ path: `${SHOTS}/shell/${device}-sheet.png`, animations: 'disabled' })
-        await page.goBack()
+        await page.screenshot({ path: `${SHOTS}/startseite/${device}-help.png`, animations: 'disabled' })
 
         // The search sheet.
         await page.getByRole('button', { name: 'Suche' }).click()

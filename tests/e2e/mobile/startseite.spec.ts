@@ -1,44 +1,29 @@
 import { chooseVehicleFromHome, expect, isLandscape, open, screenChecks, test } from './fixtures'
 
 test.describe('Startseite/Mobile', () => {
-    test('fold: h1 and the whole panel with its button, primary action in the thumb zone', async ({ page }) => {
+    // The panel is the /felgen-suchen selector since the client's #15 (D-531): its rows are the action, the makes first.
+    test('fold: h1, the selector\'s tabs and its first row in view', async ({ page }) => {
         await open(page, '/')
 
         await expect(page.locator('h1')).toHaveCount(1)
         const h1 = page.locator('#h2 h1')
         await expect(h1).toBeVisible()
 
-        const button = page.locator('[data-primary]')
-        await expect(button).toHaveText('Fahrzeug wählen')
-        await expect(button).toBeDisabled()
+        const panel = page.locator('.vpanel').first()
+        const first = panel.locator('.vsel__rows .row-item').first()
+        await expect(first).toBeEnabled()
 
-        const vp = page.viewportSize()
-
-        // The fold check is specified at 390 × 844 (home.md H2). A landscape phone (390 px tall)
-        // holds the h1 and the scan button only; the panel is one scroll away. A 667 px iPhone SE
-        // cannot hold h1, subline and the whole panel; there the tabs must still be in view and
-        // the button reachable.
-        if (isLandscape(page)) {
-            await button.scrollIntoViewIfNeeded()
-            await expect(button).toBeInViewport()
+        // The fold check is specified at 390 × 844 (home.md H2). A landscape phone (390 px tall) or a 667 px iPhone SE
+        // holds the h1 and the tabs; the rows are one scroll away.
+        if (isLandscape(page) || (page.viewportSize()?.height ?? 0) < 800) {
+            await first.scrollIntoViewIfNeeded()
+            await expect(first).toBeInViewport()
 
             return
         }
 
-        if ((vp?.height ?? 0) < 800) {
-            await expect(page.getByRole('tab', { name: 'HSN/TSN' })).toBeInViewport()
-            await button.scrollIntoViewIfNeeded()
-            await expect(button).toBeInViewport()
-
-            return
-        }
-
-        const box = await button.boundingBox()
-        expect(box, 'button box').not.toBeNull()
-        // Nothing is fixed to the bottom edge any more, so the whole viewport is the button's room.
-        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual((vp?.height ?? 0) + 0.5)
-        // Thumb zone: the button's centre sits in the bottom 40 % of the viewport.
-        expect((box?.y ?? 0) + (box?.height ?? 0) / 2).toBeGreaterThanOrEqual((vp?.height ?? 0) * 0.6)
+        await expect(panel.getByRole('tab', { name: 'HSN/TSN' })).toBeInViewport()
+        await expect(first).toBeInViewport()
     })
 
     test('screen checks: overflow, targets, text size', async ({ page }) => {
@@ -82,18 +67,20 @@ test.describe('Startseite/Mobile', () => {
 
     test('scan button opens the camera input', async ({ page }) => {
         await open(page, '/')
+        await page.locator('#h2').getByRole('tab', { name: 'Fahrzeugschein scannen' }).click()
         const input = page.locator('#h2 input[type="file"]')
         await expect(input).toHaveAttribute('accept', 'image/*')
         await expect(input).toHaveAttribute('capture', 'environment')
         await expect(page.getByRole('button', { name: 'Fahrzeugschein scannen' })).toBeVisible()
     })
 
-    test('HSN/TSN: the live count lands in the button and leads to the listing; back shows the vehicle', async ({ page }) => {
+    test('HSN/TSN: the car chosen comes back with its live count, which leads to the listing; back shows the vehicle', async ({ page }) => {
         await open(page, '/')
-        await page.getByRole('tab', { name: 'HSN/TSN' }).click()
+        const panel = page.locator('#h2')
+        await panel.getByRole('tab', { name: 'HSN/TSN' }).click()
 
-        const hsn = page.getByLabel('HSN (Feld 2.1)')
-        const tsn = page.getByLabel('TSN (Feld 2.2)')
+        const hsn = panel.getByLabel('HSN', { exact: true })
+        const tsn = panel.getByLabel('TSN', { exact: true })
         await expect(hsn).toHaveAttribute('inputmode', 'numeric')
         await expect(tsn).toHaveAttribute('autocapitalize', 'characters')
 
@@ -101,8 +88,11 @@ test.describe('Startseite/Mobile', () => {
         await expect(tsn).toBeFocused()
         // The BMW 330i G20: 5 × 112, a car the demo documents cover well.
         await tsn.fill('CKT')
+        await panel.getByRole('button', { name: 'Fahrzeug wählen' }).click()
 
-        await expect(page.locator('#h2')).toContainText(/Felgen mit Gutachten für/)
+        // The homepage's selector is the /felgen-suchen one since #15 (D-531): the car comes back here, counted (P8).
+        await expect(panel).toContainText('Dein Fahrzeug', { timeout: 30_000 })
+        await expect(panel).toContainText(/Felgen mit Gutachten für/)
         const button = page.locator('[data-primary]')
         await expect(button).toHaveText(/\d+ passende Felgen anzeigen/)
         await button.click()
@@ -110,8 +100,8 @@ test.describe('Startseite/Mobile', () => {
         await page.waitForURL((url) => url.pathname === '/felgen', { timeout: 30_000 })
 
         // Back lands on the homepage again. Inertia restores a popstate page from its history
-        // snapshot (the props from before the choice), so the vehicle state is asserted on a
-        // fresh visit, which is what the server now renders for this session.
+        // snapshot, so the vehicle state is asserted on a fresh visit, which is what the server
+        // now renders for this session.
         await page.goBack()
         await page.waitForURL((url) => url.pathname === '/')
 
@@ -122,79 +112,82 @@ test.describe('Startseite/Mobile', () => {
         await expect(page.locator('[data-primary]')).toHaveText(/passende Felgen anzeigen/)
     })
 
-    test('Marke → Modell → Fahrzeug through native selects', async ({ page }) => {
+    test('Marke → Modell → … → Fahrzeug through the /felgen-suchen tree', async ({ page }) => {
         await open(page, '/')
+        const panel = page.locator('#h2 .vsel')
 
-        // `exact`: the tab panel is labelled "Marke & Modell" and would match a substring query.
-        const make = page.getByLabel('Marke', { exact: true })
-        const model = page.getByLabel('Modell', { exact: true })
-        const vehicle = page.getByLabel('Variante', { exact: true })
+        // Make, model, and the levels with more than one choice, until a car's row: each step reloads the selector only.
+        for (let step = 0; step < 6; step++) {
+            const car = panel.locator('.vsel__rows .row-item[data-vehicle]:not([disabled])').first()
 
-        await expect(model).toBeDisabled()
-        await make.selectOption({ index: 1 })
-        await expect(model).toBeEnabled()
-        await expect.poll(() => model.locator('option').count()).toBeGreaterThan(1)
+            if ((await car.count()) > 0) {
+                await car.click()
+                break
+            }
 
-        await model.selectOption({ index: 1 })
-        await expect(vehicle).toBeEnabled()
-        await expect.poll(() => vehicle.locator('option').count()).toBeGreaterThan(1)
+            // The drill's own heading (the key numbers' one stands hidden before it in the markup).
+            const title = panel.locator('#vsel-drill-title')
+            const heading = (await title.textContent()) ?? ''
+            await panel.locator('.vsel__rows .row-item:not([disabled])').first().click()
+            await expect(title).not.toHaveText(heading)
+        }
 
-        const firstEnabled = await vehicle.locator('option:not([disabled])').nth(1).getAttribute('value')
-        expect(firstEnabled).not.toBeNull()
-        await vehicle.selectOption(firstEnabled as string)
-
-        const button = page.locator('[data-primary]')
-        await expect(button).toBeEnabled()
-        await expect(button).toHaveText(/passende Felgen anzeigen|Passende Felgen anzeigen|Keine Felgen/)
+        expect(new URL(page.url()).pathname).toBe('/')
+        await expect(page.locator('#h2')).toContainText('Dein Fahrzeug', { timeout: 30_000 })
+        await expect(page.locator('[data-primary]')).toHaveText(/passende Felgen anzeigen|Felgen für dieses Fahrzeug/)
     })
 
     test('an ambiguous key pair asks, never guesses', async ({ page }) => {
         await open(page, '/')
-        await page.getByRole('tab', { name: 'HSN/TSN' }).click()
-        await page.getByLabel('HSN (Feld 2.1)').fill('1860')
-        await page.getByLabel('TSN (Feld 2.2)').fill('AAS')
+        const panel = page.locator('#h2')
+        await panel.getByRole('tab', { name: 'HSN/TSN' }).click()
+        await panel.getByLabel('HSN', { exact: true }).fill('1860')
+        await panel.getByLabel('TSN', { exact: true }).fill('AAS')
+        await panel.getByRole('button', { name: 'Fahrzeug wählen' }).click()
 
-        const radios = page.locator('#h2 input[type="radio"]')
-        await expect(radios.first()).toBeVisible()
-        expect(await radios.count()).toBeGreaterThanOrEqual(2)
-        await expect(page.getByRole('button', { name: 'Dieses Fahrzeug wählen' })).toBeDisabled()
-        await expect(page.locator('[data-primary]')).toBeDisabled()
+        const candidates = panel.locator('.vsel__candidate')
+        await expect(candidates.first()).toBeVisible()
+        expect(await candidates.count()).toBeGreaterThanOrEqual(2)
+        await expect(panel).not.toContainText('Dein Fahrzeug')
         expect(new URL(page.url()).pathname).toBe('/')
 
-        await radios.first().check()
-        await page.getByRole('button', { name: 'Dieses Fahrzeug wählen' }).click()
+        await candidates.first().click()
+        await expect(panel).toContainText('Dein Fahrzeug', { timeout: 30_000 })
         await expect(page.locator('[data-primary]')).toBeEnabled()
-        await expect(page.locator('#h2')).toContainText(/Felgen mit Gutachten für|noch keine Felge/)
+        await expect(panel).toContainText(/Felgen mit Gutachten für|noch keine Felge/)
     })
 
     test('an unknown key pair keeps the input and offers three ways forward', async ({ page }) => {
         await open(page, '/')
-        await page.getByRole('tab', { name: 'HSN/TSN' }).click()
-        await page.getByLabel('HSN (Feld 2.1)').fill('9999')
-        await page.getByLabel('TSN (Feld 2.2)').fill('ZZZ')
+        const panel = page.locator('#h2')
+        await panel.getByRole('tab', { name: 'HSN/TSN' }).click()
+        await panel.getByLabel('HSN', { exact: true }).fill('9999')
+        await panel.getByLabel('TSN', { exact: true }).fill('ZZZ')
+        await panel.getByRole('button', { name: 'Fahrzeug wählen' }).click()
 
-        await expect(page.locator('#h2')).toContainText('für dieses Fahrzeug noch nicht hinterlegt')
-        await expect(page.getByLabel('HSN (Feld 2.1)')).toHaveValue('9999')
-        await expect(page.getByRole('button', { name: 'Nochmal prüfen' })).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Über Marke & Modell wählen' })).toBeVisible()
+        await expect(panel).toContainText('für dieses Fahrzeug noch nicht hinterlegt')
+        await expect(panel.getByLabel('HSN', { exact: true })).toHaveValue('9999')
+        await expect(panel.getByRole('button', { name: 'Schlüsselnummern prüfen' })).toBeVisible()
+        await expect(panel.getByRole('link', { name: 'Stattdessen Marke wählen' })).toBeVisible()
         // The third route: the contact form while the client has published no phone number (R-09, #26).
-        const write = page.locator('#h2 .vpanel__miss').getByRole('link', { name: 'Schreib uns', exact: true })
+        const write = panel.locator('.vsel__miss').getByRole('link', { name: 'Bei uns nachfragen', exact: true })
         await expect(write).toBeVisible()
         await expect(write).toHaveAttribute('href', /^\/kontakt\?betreff=Fahrzeug\+nicht\+gefunden/)
-        await expect(page.locator('[data-primary]')).toBeDisabled()
+        await expect(panel).not.toContainText('Dein Fahrzeug')
     })
 
-    test('the HSN/TSN help is a sheet that closes on back', async ({ page }) => {
+    test('the HSN/TSN help draws the document where the fields are, and hides it again', async ({ page }) => {
         await open(page, '/')
-        await page.getByRole('tab', { name: 'HSN/TSN' }).click()
-        await page.getByRole('button', { name: 'Wo finde ich HSN und TSN?' }).click()
+        const panel = page.locator('#h2')
+        await panel.getByRole('tab', { name: 'HSN/TSN' }).click()
+        await panel.getByRole('button', { name: 'Abbildung zeigen' }).click()
 
-        const sheet = page.getByRole('dialog', { name: 'Wo finde ich HSN und TSN?' })
-        await expect(sheet).toBeVisible()
-        await expect(sheet.locator('svg').first()).toBeVisible()
+        const doc = panel.locator('.vsel__doc')
+        await expect(doc).toBeVisible()
+        await expect(doc.locator('svg').first()).toBeVisible()
 
-        await page.goBack()
-        await expect(sheet).toBeHidden()
+        await panel.getByRole('button', { name: 'Abbildung ausblenden' }).click()
+        await expect(doc).toBeHidden()
         expect(new URL(page.url()).pathname).toBe('/')
     })
 
@@ -243,7 +236,7 @@ test.describe('Startseite/Mobile', () => {
         await expect(brand).toHaveAccessibleName(/^\S.* \d+\sModelle?$/)
     })
 
-    test('hero frame: callouts only over a photograph, the key line beneath, no hint text in the code fields', async ({ page }) => {
+    test('hero frame: callouts only over a photograph, the key line beneath, the fields say where the numbers stand', async ({ page }) => {
         await open(page, '/')
 
         const frame = page.locator('#h2 .hero-frame')
@@ -297,9 +290,10 @@ test.describe('Startseite/Mobile', () => {
             }
         }
 
-        await page.getByRole('tab', { name: 'HSN/TSN' }).click()
-        await expect(page.getByLabel('HSN (Feld 2.1)')).not.toHaveAttribute('placeholder')
-        await expect(page.getByLabel('TSN (Feld 2.2)')).not.toHaveAttribute('placeholder')
+        // The key line beneath: the fields say where the numbers stand. (Their 0005 / 582 hints are the /felgen-suchen
+        // selector's since #15, D-531 — the phone's own fields had none.)
+        await page.locator('#h2').getByRole('tab', { name: 'HSN/TSN' }).click()
+        await expect(page.locator('#h2')).toContainText('die HSN in Feld 2.1')
     })
 
     test('Gutachten crops: three, whole headings, one tyre size per row, the marked row in the middle', async ({ page }) => {

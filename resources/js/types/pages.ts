@@ -25,6 +25,18 @@ export interface MakeOption {
     models: number
 }
 
+/**
+ * The homepage's vehicle selector (#15, D-531): the same tree /felgen-suchen draws — the makes, and once chosen in the
+ * address the make's models and the model's cars.
+ */
+export interface HomeSelector {
+    makes: MakeOption[]
+    models?: ModelOption[]
+    variants?: VariantOption[]
+    selectedMake?: string | null
+    selectedModel?: string | null
+}
+
 export interface ModelOption {
     model: string
     variants: number
@@ -227,7 +239,7 @@ export interface StartseiteProps {
     /** The wheel in the hero's photograph where the shop sells it, for the numbers section (H8); null otherwise. */
     /** The numbers section's wheel (H8, PROTECTED.md P4): the hero's photograph with its own values, never a catalogue row (D-444). */
     photoWheel: HeroPhoto | null
-    selector: { makes: MakeOption[] }
+    selector: HomeSelector
     /** F1 for the shared vehicle, in the first paint; null without a vehicle. `shopEmpty`: no wheel published at all. */
     fitmentCount: { count: number; permitted: number; conditional: number; shopEmpty?: boolean } | null
     promises: { title: string; text: string; icon: string }[]
