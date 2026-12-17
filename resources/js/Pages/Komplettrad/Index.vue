@@ -883,6 +883,10 @@ claimBottomEdge(() => true)
 
 .kf-rim__facts {
     display: grid;
+    /* One column no wider than the card: a select is as wide as its longest option — „Satz: Vorne 2 × 10J × 18 ET 30 ·
+       Hinten …“ —, and the implicit column grew with it until a phone scrolled sideways (D-541). The axles stand in
+       full under the select. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-4);
     min-width: 0;
 }
