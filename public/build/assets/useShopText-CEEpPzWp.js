@@ -1,0 +1,1 @@
+import{tr as e}from"./runtime-core.esm-bundler-B8D2lM98.js";import{d as t}from"./app-C21-WftT.js";var n=/\{([a-z0-9]+)\}/g;function r(){try{let e=t();return()=>e?.props?.shopTexts??{}}catch{return()=>({})}}function i(t){let i=r();return(r,a)=>{let o=i()[r]??t[r]??r;return a===void 0?o:o.replace(n,(t,n)=>n in a?e(a[n]):t)}}export{i as t};
