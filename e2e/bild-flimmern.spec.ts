@@ -85,13 +85,20 @@ async function frames(page: Page): Promise<string[]> {
 const folder = (src: string): string => new URL(src).pathname.replace(/[^/]+$/, '');
 const loaded = (img: HTMLImageElement): boolean => img.complete && img.naturalWidth > 0;
 
-/** The first product page of the listing whose finish was photographed from more than one angle. */
+/**
+ * The first product page of the listing whose finish was photographed from more than one angle: a tile with a second angle
+ * leads to one; else the first pages are opened one by one. On a busy runner twelve pages took most of a minute.
+ */
 async function galleryPage(page: Page): Promise<string | null> {
     await page.goto('/felgen');
+    await waitForApp(page);
+    const tile = page.locator('.tile', { has: page.locator('.tile__media--alt') }).first();
+    const candidates = (await tile.count()) > 0 ? [await tile.locator('a[href^="/felgen/"]').first().getAttribute('href')] : [];
     const hrefs = await page.locator('.tile a[href^="/felgen/"]').evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute('href') ?? ''))].slice(0, 12));
 
-    for (const href of hrefs) {
-        await page.goto(href);
+    for (const href of [...new Set([...candidates.filter((h): h is string => h !== null), ...hrefs])]) {
+        await page.goto(href, { waitUntil: 'domcontentloaded' });
+        await waitForApp(page);
 
         if ((await page.locator('.pdp__thumb').count()) > 1) {
             return href;
@@ -102,6 +109,8 @@ async function galleryPage(page: Page): Promise<string | null> {
 }
 
 test('the product page changes its photograph only once the next one is decoded: no empty frame, no placeholder', async ({ page }) => {
+    // Every image on a slow line, held ones waiting for the test: more than a page load's worth of waiting, by design.
+    test.setTimeout(120_000)
     const href = await galleryPage(page);
     expect(href, 'no wheel of the e2e shop has a second photograph: nothing was tested').not.toBeNull();
 

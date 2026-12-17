@@ -149,7 +149,7 @@ final class AdminNavigation
                 ['label' => 'Meistgekaufte Felgen', 'href' => '/admin/meistgekaufte-felgen', 'icon' => 'chart'],
                 ['label' => 'FAQ', 'href' => '/admin/faq', 'icon' => 'faq'],
                 // The shop's standard texts, the RIMIFY-Check's four answers first (the client's lists: Storefront 2.1 items 12, 17; D-528).
-                ['label' => 'Texte', 'href' => '/admin/texte', 'icon' => 'pages'],
+                ['label' => 'Texte', 'href' => '/admin/texte', 'icon' => 'edit'],
                 ['label' => 'Navigation', 'href' => '/admin/navigation', 'icon' => 'navigation'],
                 ['label' => 'Medien', 'href' => '/admin/medien', 'icon' => 'media'],
             ],

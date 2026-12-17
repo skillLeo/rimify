@@ -125,9 +125,10 @@ test('a Komplettrad on the set: both tyres named per axle, RDKS asked, nothing p
     await page.locator('.kf-opt', { hasText: 'Ohne RDKS-Sensoren' }).click()
     await page.getByRole('button', { name: 'Weiter: Warenkorb' }).click()
 
-    // The last step works out no minimum of its own either.
-    await expect(page.locator('.kf-panel')).not.toContainText(/Wir prüfen jede Achse|eigenen Achslast|\(\d[\d.]*\skg\) mindestens|Mehr verlangt die|Beide Achsen verlangen/)
-    await expect(page.locator('.kf-basket__label').first()).toHaveText('4 Felgen')
+    // The last step works out no minimum of its own either — it has no answer of its own any more (D-526) — and each axle's two
+    // rims stand on a line of their own with their price (D-527, the client's lists: Storefront 2.1 item 6).
+    await expect(page.locator('.kf-step')).not.toContainText(/Wir prüfen jede Achse|eigenen Achslast|\(\d[\d.]*\skg\) mindestens|Mehr verlangt die|Beide Achsen verlangen/)
+    await expect(page.locator('.kf-basket__label')).toContainText(['2 Felgen vorne', '2 Felgen hinten'])
     await page.locator('.kf-add').click()
     await expect(page.locator('.addp')).toBeVisible()
 

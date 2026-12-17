@@ -136,8 +136,16 @@ export async function homeOptions(page: Page, names: string[]): Promise<OptionIn
     const search = selector.getByRole('searchbox');
     const found: OptionInfo[] = [];
 
-    for (const name of names) {
-        await search.fill(`${MODEL} ${name}`);
+    // Each name once: typing the same query again asks nothing, and no answer would come.
+    for (const name of [...new Set(names)]) {
+        const query = `${MODEL} ${name}`;
+        // The list shows the answer to the last search until the next one is in: read it only once this query's is (the gate of
+        // 17.12.2026 read the first car's rows three times over).
+        const answered = page.waitForResponse((response) => response.url().includes('/api/v1/vehicles/search') && new URL(response.url()).searchParams.get('q') === query);
+
+        await search.fill(query);
+        await answered;
+        await expect(selector.locator('.vsel__rows[aria-busy="true"]')).toHaveCount(0);
 
         const rows = selector.locator('.vsel__found .row-item[data-vehicle]');
 

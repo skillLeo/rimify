@@ -103,6 +103,9 @@ describe('an image through the app', function (): void {
                 imagefilledrectangle($image, $x, $y, $x + 1, $y + 1, (int) imagecolorallocatealpha($image, mt_rand(60, 200), mt_rand(60, 200), mt_rand(60, 200), 0));
             }
         }
+        // The noise is fixed so the picture is; every test after this one draws its numbers afresh again (a fixed seed left behind made
+        // the factories' „random“ vehicle numbers the same run after run).
+        mt_srand();
         imagefilledrectangle($image, 0, 0, 299, 149, (int) imagecolorallocatealpha($image, 0, 0, 0, 127));
         $source = tempnam(sys_get_temp_dir(), 'rimify-big-').'.png';
         imagepng($image, $source);

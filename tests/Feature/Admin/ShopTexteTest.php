@@ -68,7 +68,8 @@ it('saves a wording live, with one Protokoll entry naming the old and the new, a
 
     $entry = AuditLog::query()->where('description', 'shop_text.updated')->latest('id')->firstOrFail();
 
-    expect($entry->properties->all())->toBe(['key' => 'check.freigegeben.satz', 'old' => '', 'new' => 'Die Felge darf an deinen {fahrzeug}.'])
+    // By its pairs: MySQL hands a JSON object back in an order of its own (keys by length), MariaDB as written.
+    expect($entry->properties->all())->toEqual(['key' => 'check.freigegeben.satz', 'old' => '', 'new' => 'Die Felge darf an deinen {fahrzeug}.'])
         ->and($entry->causer_id)->toBe($admin->id);
 
     test()->actingAs($admin, 'admin')->from('/admin/texte')->delete('/admin/texte/check.freigegeben.satz')->assertRedirect('/admin/texte');
