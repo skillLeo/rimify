@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Services\Admin\Auth\TwoFactor;
+use App\Support\Auth\Totp;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
 /*
@@ -74,7 +77,7 @@ it('masks the main checkout\'s accounts file from a linked worktree, which has n
     file_put_contents($base.'/wt/.git', 'gitdir: '.$base."/main/.git/worktrees/wt\n");
 
     $script = "import { knownSecrets, mainCheckout } from './scripts/dev/redact.mjs';"
-        .'console.log(JSON.stringify({ main: mainCheckout('.json_encode($base.'/wt').'), none: mainCheckout('.json_encode($base.'/main').'), secrets: knownSecrets('.json_encode($base.'/wt').') }));';
+        .'console.log(JSON.stringify({ main: mainCheckout('.json_encode($base.'/wt').'), none: mainCheckout('.json_encode($base.'/main').'), secrets: knownSecrets('.json_encode($base.'/wt').', '.json_encode($base.'/wt').') }));';
     $process = runNode(['--input-type=module', '-e', $script]);
     $out = json_decode(trim($process->getOutput()), true);
 
@@ -90,7 +93,7 @@ it('leaves a value alone that also stands openly under a name that does not say 
     file_put_contents($root.'/.env.e2e', "DB_DATABASE=rimify\nDB_PASSWORD=rimify\nSTRIPE_SECRET=geheim-456\n");
 
     try {
-        $script = 'import { knownSecrets } from "./scripts/dev/redact.mjs"; console.log(JSON.stringify(knownSecrets('.json_encode($root).')));';
+        $script = 'import { knownSecrets } from "./scripts/dev/redact.mjs"; console.log(JSON.stringify(knownSecrets('.json_encode($root).', '.json_encode($root).')));';
         $process = runNode(['--input-type=module', '-e', $script]);
 
         expect($process->isSuccessful())->toBeTrue($process->getErrorOutput())
@@ -125,3 +128,73 @@ it('refuses a command that reads a credential source unredacted, and lets the sa
     'the configuration' => ["php artisan tinker --execute=\"echo config('app.key');\"", true],
     'a test run' => ['php vendor/bin/pest tests/Unit', false],
 ]);
+
+it('masks the review accounts\' shapes where the accounts file is out of reach, in every form their checkers take, and leaves the rest alone', function (): void {
+    // Made by the generators themselves, so a change to a format fails here first — and this file holds none of the shapes
+    // for the scanner to find (docs/dev/SECRETS.md).
+    $secret = Totp::newSecret();
+    /** @var list<string> $codes */
+    $codes = (new ReflectionMethod(TwoFactor::class, 'newRecoveryCodes'))->invoke(null);
+    $lettersOnly = implode('-', ['abcde', 'fghjk']);
+    $rest = 'Bestellnummer 2612-11431 · 1f0e4c2a-9b7d-4e1f-8a2b-3c4d5e6f7a8b · smoke-01ma12rkrdam2bgn8vzdx6zrzk.txt · '
+        .'rimify-20261217-0403.sql.gz · gate/049b37b9 · Die Felge passt nur mit diesen Auflagen.';
+    $lines = [
+        'password' => '| Admin | a@b.test | `'.implode('-', ['abcde', 'FGHIJ', '12k45', 'kLmNo']).'` |',
+        'key' => 'Schlüssel: '.$secret.' (Vorschau)',
+        'key, grouped' => 'TOTP-Schlüssel: '.Totp::grouped($secret),
+        'key, grouped, a word before it' => 'Neue '.Totp::grouped($secret),
+        'key, small letters' => strtolower(Totp::grouped($secret)),
+        'key, padded' => $secret.'====',
+        'codes' => implode(' ', $codes),
+        'code without a digit' => 'Code: '.$lettersOnly,
+        'code in capitals' => strtoupper($lettersOnly),
+        'rest' => $rest,
+    ];
+
+    $script = 'import { redactLine } from "./scripts/dev/redact.mjs"; const lines = '.json_encode($lines)
+        .'; console.log(JSON.stringify(Object.fromEntries(Object.entries(lines).map(([k, v]) => [k, redactLine(v, [])]))));';
+    $process = runNode(['--input-type=module', '-e', $script]);
+    $out = json_decode(trim($process->getOutput()), true);
+
+    expect($process->isSuccessful())->toBeTrue($process->getErrorOutput())
+        ->and($codes)->toHaveCount(8)
+        ->and($out['password'])->toBe('| Admin | a@b.test | `[verborgen]` |')
+        ->and($out['key'])->toBe('Schlüssel: [verborgen] (Vorschau)')
+        ->and($out['key, grouped'])->toBe('TOTP-Schlüssel: [verborgen]')
+        ->and($out['key, grouped, a word before it'])->toBe('[verborgen]')
+        ->and($out['key, small letters'])->toBe('[verborgen]')
+        ->and($out['key, padded'])->toBe('[verborgen]')
+        ->and($out['codes'])->toBe(implode(' ', array_fill(0, 8, '[verborgen]')))
+        ->and($out['code without a digit'])->toBe('Code: [verborgen]')
+        ->and($out['code in capitals'])->toBe('[verborgen]')
+        ->and($out['rest'])->toBe($rest);
+});
+
+it('masks the accounts file of the checkout a command runs in, also with the redactor of another clone', function (): void {
+    $base = sys_get_temp_dir().'/rimify-redact-'.bin2hex(random_bytes(4));
+    mkdir($base.'/other/docs/review', 0777, true);
+    mkdir($base.'/other/.git', 0777, true);
+    mkdir($base.'/other/app', 0777, true);
+    file_put_contents($base.'/other/docs/review/ACCOUNTS.md', "| Rolle | E-Mail | Passwort |\n|---|---|---|\n| Admin | a@b.test | Herbst-2026-z |\n");
+
+    $redact = static function (string $cwd): Process {
+        $process = new Process(['node', base_path('scripts/dev/redact.mjs')], $cwd);
+        $process->setInput("Admin Herbst-2026-z\n");
+        $process->run();
+
+        return $process;
+    };
+
+    try {
+        // From inside that checkout, with this checkout's redactor — as the grep of 17.12.2026 ran; from here, the value
+        // is no shape and stands in no file this checkout has, so it passes: the working directory is what masks it.
+        $there = $redact($base.'/other/app');
+        $here = $redact(base_path());
+
+        expect($there->isSuccessful())->toBeTrue($there->getErrorOutput())
+            ->and($there->getOutput())->toBe("Admin [verborgen]\n")
+            ->and($here->getOutput())->toBe("Admin Herbst-2026-z\n");
+    } finally {
+        File::deleteDirectory($base);
+    }
+});
