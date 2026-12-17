@@ -148,6 +148,12 @@ const SHAPES = [
     // opens the password to an offline guess (D-473: a grant on the preview printed one, 13.11.2026).
     [/\b(IDENTIFIED\s+(?:BY|VIA|WITH)\s+(?:PASSWORD\s+|[a-z_]+\s+(?:AS|USING)\s+)?)('[^']*'|"[^"]*")/gi, `$1${MASK}`],
     [/\*[0-9A-Fa-f]{40}\b/g, MASK],
+    // The review accounts' own shapes, masked wherever they turn up — also from a checkout that cannot reach the accounts
+    // file, a separate clone (17.12.2026: a grep of the file from one printed the passwords and the TOTP key): a generated
+    // password of four groups of five, a TOTP key in base32, and a recovery code of two groups with letters and digits.
+    [/\b[A-Za-z0-9]{5}(?:-[A-Za-z0-9]{5}){3}\b/g, MASK],
+    [/\b[A-Z2-7]{32}\b/g, MASK],
+    [/\b[a-z0-9]{5}-[a-z0-9]{5}\b/g, (code) => (/\d/.test(code) && /[a-z]/.test(code) ? MASK : code)],
 ]
 
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

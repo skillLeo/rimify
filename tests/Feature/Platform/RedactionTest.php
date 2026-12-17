@@ -125,3 +125,29 @@ it('refuses a command that reads a credential source unredacted, and lets the sa
     'the configuration' => ["php artisan tinker --execute=\"echo config('app.key');\"", true],
     'a test run' => ['php vendor/bin/pest tests/Unit', false],
 ]);
+
+it('masks the review accounts\' shapes where the accounts file is out of reach, and leaves order numbers, ids and files alone', function (): void {
+    // Assembled at run time, so this file holds none of the shapes for the scanner to find (docs/dev/SECRETS.md).
+    $script = <<<'JS'
+        import { redactLine } from './scripts/dev/redact.mjs';
+        const password = ['abcde', 'FGHIJ', '12k45', 'kLmNo'].join('-');
+        const totp = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' + '234567';
+        const recovery = ['ab1cd', 'ef2gh'].join('-');
+        console.log(JSON.stringify([
+            redactLine('| Admin | a@b.test | `' + password + '` |', []),
+            redactLine('- TOTP-Schlüssel (Vorschau): `' + totp + '`', []),
+            redactLine('Wiederherstellungscodes: `' + recovery + '`', []),
+            redactLine('Bestellnummer 2612-11431 · 1f0e4c2a-9b7d-4e1f-8a2b-3c4d5e6f7a8b · smoke-01ma12rkrdam2bgn8vzdx6zrzk.txt · rimify-20261217-0403.sql.gz', []),
+        ]));
+        JS;
+
+    $process = runNode(['--input-type=module', '-e', $script]);
+
+    expect($process->isSuccessful())->toBeTrue($process->getErrorOutput())
+        ->and(json_decode(trim($process->getOutput()), true))->toBe([
+            '| Admin | a@b.test | `[verborgen]` |',
+            '- TOTP-Schlüssel (Vorschau): `[verborgen]`',
+            'Wiederherstellungscodes: `[verborgen]`',
+            'Bestellnummer 2612-11431 · 1f0e4c2a-9b7d-4e1f-8a2b-3c4d5e6f7a8b · smoke-01ma12rkrdam2bgn8vzdx6zrzk.txt · rimify-20261217-0403.sql.gz',
+        ]);
+});
