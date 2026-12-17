@@ -934,8 +934,8 @@ describe('Produkt page', () => {
             await chooseSet(green)
 
             expect(green.find('.rcheck-panel').exists()).toBe(false)
-            expect(green.find('[data-fit-links] a').text()).toBe('Gutachten öffnen (PDF, Seite 2)')
-            expect(green.find('[data-fit-links] .fit__issue').text()).toBe('RIMIFY-Check drucken oder teilen')
+            expect(green.find('[data-check-links] a').text()).toBe('Gutachten öffnen (PDF, Seite 2)')
+            expect(green.find('[data-check-links] .rcb__issue').text()).toBe('RIMIFY-Check drucken oder teilen')
 
             await green.find('input[name="pdp-mode"][value="felgen"]').setValue()
 
@@ -949,7 +949,7 @@ describe('Produkt page', () => {
                 await chooseSet(page)
 
                 expect(page.find('.rcheck-panel').exists()).toBe(true)
-                expect(page.find('[data-fit-links]').exists()).toBe(false)
+                expect(page.find('[data-check-links]').exists()).toBe(false)
             }
         } finally {
             sharedVehicle.value = null
@@ -972,7 +972,7 @@ describe('Produkt page', () => {
 
             await chooseSet(page)
 
-            const list = page.find('[data-fit-links] details[data-document-files]')
+            const list = page.find('[data-check-links] details[data-document-files]')
             expect(list.find('summary').text()).toBe('Gutachten öffnen (3 PDFs)')
             expect(list.findAll('a').map((a) => a.attributes('target'))).toEqual(['_blank', '_blank', '_blank'])
             expect(list.findAll('a').map((a) => a.find('span').text())).toEqual(['Gutachten', 'Nachtrag 1', 'Anlage'])

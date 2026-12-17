@@ -283,17 +283,18 @@ test('the golden record, from the supplier file to the frozen proof in Verkauf',
     await page.waitForURL(/\/felgen\/[^/?]+/)
     await waitForApp(page)
 
-    const panel = page.locator('.rcheck-panel').first()
+    const panel = page.locator('[data-rimify-check]').first()
     await expect(panel).toContainText(/freigegeben/i)
     // The Auflage as a sentence, in the panel's list or its overview of the wording below — never „Keine Eintragung erforderlich.“,
     // which stood here until D-486 and counted as a line.
     // The answer and its sizes in sight. The golden paper asks nothing of the car: no Auflage and no Eintragung, so no line
     // for them — never „Keine Eintragung erforderlich.“, which stood here until D-486.
     await expect(panel.locator('.rcheck-panel__vehicle')).toContainText(/freigegeben/i)
-    await expect(panel.locator('.fit__tyres')).toContainText(/R18/)
+    // D-528: no list of sizes in the box — the section below says what the Gutachten asks with which tyres.
+    await expect(panel).not.toContainText('Zulässige Reifengrößen')
     await expect(panel).not.toContainText('Keine Eintragung')
 
-    const pdf = panel.locator('.fit__pdf a')
+    const pdf = panel.locator('.rcb__actions a[target="_blank"]').first()
     await expect(pdf).toHaveAttribute('href', new RegExp(`#page=${PAGE}$`))
     const file = await page.request.get(((await pdf.getAttribute('href')) ?? '').replace(/#.*$/, ''))
     expect(file.ok()).toBe(true)

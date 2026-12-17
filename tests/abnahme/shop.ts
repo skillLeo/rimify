@@ -101,7 +101,7 @@ type Pair = { front: string; rear: string; minSentence: string }
 
 export type ShownConfig = {
     id: number
-    verdict: { status: string; tyreSizesFront?: string[]; tyreSizesRear?: string[]; detail?: { original?: { text: string }[] } } | null
+    verdict: { status: string; wheelEntry?: boolean; tyreSizesFront?: string[]; tyreSizesRear?: string[]; detail?: { original?: { text: string }[] } } | null
     komplettrad: { tyres: Tyre[]; refusalCode: string | null }
     mischbereifung: { pairs: Pair[] } | null
 }

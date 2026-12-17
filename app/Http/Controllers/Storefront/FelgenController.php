@@ -40,6 +40,7 @@ use App\Models\WheelConfig;
 use App\Models\WheelModel;
 use App\Services\Admin\Catalogue\StatedRatings;
 use App\Services\Commerce\KomplettradPricer;
+use App\Services\Content\ShopTexts;
 use App\Services\Storage\DocumentFiles;
 use App\Services\Storefront\Basket;
 use App\Services\Storefront\FitmentDetail;
@@ -527,6 +528,8 @@ class FelgenController extends Controller
         $jsonLd = ProductJsonLd::for($wheel, url('/felgen/'.$wheel->slug));
 
         return Inertia::render('Produkt/Index', [
+            // The RIMIFY-Check's own words per answer, as the admin worded them (Inhalte › Texte, D-528).
+            'checkTexts' => app(ShopTexts::class)->group('check.'),
             'product' => [
                 'modelId' => $wheel->id,
                 'slug' => $wheel->slug,
@@ -1247,6 +1250,10 @@ class FelgenController extends Controller
             'notesOnly' => $verdict->notesOnly(),
             // The colour of the „Mit Auflagen“ hint (#23): how it looks, never what it says.
             'hint' => $verdict->hintColour()->value,
+            // The rim's own box (D-528): its colour and its Abnahme from the vehicle-general Auflagen alone — a tyre combination's or
+            // one size's are said with that combination or size.
+            'wheelHint' => $verdict->wheelHintColour()->value,
+            'wheelEntry' => $verdict->wheelRequiresEntry(),
             'sellable' => $verdict->isSellable(),
             // The rim alone sells while the tyres wait for the papers, where the wheel's approval does not (D-289).
             'rimSellable' => $verdict->forRimAlone() !== null,

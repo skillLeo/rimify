@@ -118,7 +118,7 @@ test('the Gutachten PDF opens at its page: the link names the page, the file is 
     const props = await pageProps<{ configs: { id: number; verdict: { document?: { pdf?: { page?: number | null } } } | null }[] }>(page)
     const shown = props.configs.find((c) => c.id === Number(new URL(page.url()).searchParams.get('groesse')))
     const expected = shown?.verdict?.document?.pdf?.page ?? null
-    let link = (await page.locator('.fit__pdf a').first().getAttribute('href')) ?? ''
+    let link = (await page.locator('[data-rimify-check] .rcb__actions a[target="_blank"]').first().getAttribute('href')) ?? ''
 
     expect(link, 'no „Gutachten öffnen“ on the product page').not.toBe('')
 

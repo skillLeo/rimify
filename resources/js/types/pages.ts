@@ -352,6 +352,8 @@ export interface FelgenProps {
 }
 
 export interface ProduktProps {
+    /** The RIMIFY-Check's words per answer, as the admin worded them (Inhalte › Texte, D-528): `freigegeben.titel`, … Additive. */
+    checkTexts?: Record<string, string>
     /** The sets of two versions the car's papers name. */
     wheelSets?: ProduktSet[]
     product: {
@@ -533,6 +535,9 @@ export interface ConfigVerdict {
     label: string
     /** The colour of the „Mit Auflagen“ hint (#23): how it looks, never what it says. */
     hint?: 'green' | 'yellow' | 'red'
+    /** The rim's own box (D-528): the colour over the vehicle-general Auflagen alone, and whether the wheel itself needs the Abnahme. Additive. */
+    wheelHint?: 'green' | 'yellow' | 'red'
+    wheelEntry?: boolean
     /** Every Auflage a Hinweis (#23, D-104): „Freigegeben“, quietly „mit Hinweisen“. Additive. */
     notesOnly?: boolean
     sellable: boolean

@@ -54,6 +54,15 @@ final class PagePolicy
     }
 
     /**
+     * The shop's standard texts (Inhalte › Texte, D-528): a change is live on saving, with no draft between — so it takes the rights
+     * to edit and to publish, as the homepage's shelf does.
+     */
+    public function editTexts(AdminUser $user): bool
+    {
+        return $this->pickShelf($user);
+    }
+
+    /**
      * Deleting a Ratgeber article (his admin item 12, D-351) — the only kind of page a team adds, so the only one it
      * removes. One that is live leaves the shop with it, which takes the right to publish as well.
      */

@@ -56,10 +56,9 @@ test('SWEEP-01 „alle Auflagen im Wortlaut“ keeps each tyre size’s Auflagen
 
     const panel = await openNineteen(page);
 
-    // The papers line is per size (holds by reading) — asserted so that a regression shows here as well.
-    await expect.poll(async () => norm((await panel.locator('.fit__entry').first().textContent()) ?? '')).toBe(ENTRY_BY_SIZE);
-
-    await panel.getByRole('link', { name: 'alle Auflagen im Wortlaut' }).click();
+    // D-528: the rim's box says what the rim itself asks; one size's Abnahme stands with that size in the section below.
+    await expect(panel).not.toContainText(ENTRY_BY_SIZE);
+    await panel.getByRole('link', { name: 'weiter unten' }).click();
 
     const detail = page.locator('#auflagen');
 

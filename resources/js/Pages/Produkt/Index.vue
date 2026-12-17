@@ -34,7 +34,7 @@ import AppLayout from '../../Layouts/AppLayout.vue'
 import AmountStepper from '../../Components/Product/AmountStepper.vue'
 import BuyModeChoice from '../../Components/Product/BuyModeChoice.vue'
 import FitmentDetail from '../../Components/Product/FitmentDetail.vue'
-import FitmentPanel from '../../Components/Product/FitmentPanel.vue'
+import RimifyCheckBox from '../../Components/Fitment/RimifyCheckBox.vue'
 import DimensionSelect, { type DimensionGroupView } from '../../Components/Product/DimensionSelect.vue'
 import KomplettradRefusal from '../../Components/Product/KomplettradRefusal.vue'
 import ProductPhoto from '../../Components/Product/ProductPhoto.vue'
@@ -898,19 +898,6 @@ claimBottomEdge(() => stickyShown.value)
                         <p>Hinten: <ValueText :text="chosenSet.rearFull" /></p>
                     </div>
 
-                    <FitmentPanel
-                        class="pdp__fit"
-                        :verdict="offerNow?.verdict ?? null"
-                        :vehicle="shared.vehicle"
-                        :config-id="chosenSet ? null : (selected?.id ?? null)"
-                        :ask-href="askAboutTyres"
-                        :links-only="plainGreenForSet"
-                    >
-                        <Link v-if="!hasVehicle" :href="carHref" class="btn btn--secondary btn--sm pdp__fit-cta">
-                            Fahrzeug wählen
-                        </Link>
-                    </FitmentPanel>
-
                     <!-- Nur Felgen or Komplettrad (#18): switching keeps the finish, the size, the amount and the tyre. -->
                     <BuyModeChoice v-model="mode" class="pdp__block pdp__mode" :rim-price="offerNow?.price ?? null" :rim-price-unit="chosenSet ? 'für 4 Felgen' : 'pro Felge'" :set-from="setFrom" :set-from-unit="setFromUnit" />
 
@@ -985,7 +972,21 @@ claimBottomEdge(() => stickyShown.value)
                 </div>
             </div>
 
-            <!-- What the Gutachten asks of the car, in full: the panel above gives the overview and links here. -->
+            <!-- The RIMIFY-Check under the purchase, the page's full width, right above what the Gutachten asks — on a phone right
+                 after „In den Warenkorb“ (the client's lists: Storefront 2.1 items 10 and 12; D-528). -->
+            <RimifyCheckBox
+                class="pdp__check"
+                :verdict="offerNow?.verdict ?? null"
+                :vehicle="shared.vehicle"
+                :texts="checkTexts ?? {}"
+                :config-id="chosenSet ? null : (selected?.id ?? null)"
+                :ask-href="askAboutTyres"
+                :links-only="plainGreenForSet"
+            >
+                <Link v-if="!hasVehicle" :href="carHref" class="btn btn--secondary btn--sm pdp__fit-cta">Fahrzeug wählen</Link>
+            </RimifyCheckBox>
+
+            <!-- What the Gutachten asks of the car, in full: the box above says the rim's own and links here. -->
             <!-- The papers' sentence is the verdict's (#21): not listed here a second time. -->
             <FitmentDetail
                 v-if="offerNow?.verdict?.detail && shared.vehicle"
@@ -1609,12 +1610,12 @@ button.pdp__version:focus-visible {
     margin-top: var(--sp-16);
 }
 
-.pdp__fit {
-    margin-top: var(--space-5);
+.pdp__check {
+    margin-top: var(--space-6);
 }
 
 .pdp__fit-cta {
-    margin-top: var(--space-3);
+    justify-self: start;
 }
 
 .pdp__price {

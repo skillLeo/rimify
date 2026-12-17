@@ -387,17 +387,73 @@ final readonly class FitmentVerdict
      */
     public function hintColour(): HintColour
     {
+        return self::colourOf($this->conditions) ?? HintColour::Yellow;
+    }
+
+    /**
+     * The same colour over the vehicle-general Auflagen alone, for the rim's own RIMIFY-Check (the client's lists: Storefront 2.1
+     * items 10 and 12, D-528): the box lists those and nothing a tyre combination or one size brings. Where none of them makes the
+     * answer conditional, the whole answer's colour — it is conditional for the tyres' sake, and says so.
+     */
+    public function wheelHintColour(): HintColour
+    {
+        return self::colourOf($this->conditionGroups()->combination) ?? $this->hintColour();
+    }
+
+    /**
+     * Whether the wheel itself needs the Abnahme or Eintragung, whatever tyres it carries (D-528): a vehicle-general Auflage asks for
+     * it, every size does, or the flag stands with no size's or combination's code behind it — a Prüfer's own, the cautious reading.
+     * One combination's or one size's Abnahme is said with that combination or size, never as the rim's.
+     */
+    public function wheelRequiresEntry(): bool
+    {
+        if (! $this->requiresEntry) {
+            return false;
+        }
+
+        $groups = $this->conditionGroups();
+
+        foreach ($groups->combination as $condition) {
+            if ($condition->requiresEntry()) {
+                return true;
+            }
+        }
+
+        $sizes = array_map(static fn (array $size): bool => $size['entry'], $groups->sizes);
+        $pairs = array_map(static fn (array $pair): bool => $pair['entry'], $groups->pairs);
+
+        if ($sizes !== [] && ! in_array(false, $sizes, true)) {
+            return true;
+        }
+
+        return ! in_array(true, $sizes, true) && ! in_array(true, $pairs, true);
+    }
+
+    /**
+     * Red if any code that makes the answer conditional is red, otherwise yellow if any is yellow, otherwise green — and the yellow
+     * caution where none of them carries a colour. Null where none of them makes the answer conditional.
+     *
+     * @param  list<Condition>  $conditions
+     */
+    private static function colourOf(array $conditions): ?HintColour
+    {
         $coded = false;
+        $any = false;
         $colour = HintColour::Green;
 
-        foreach ($this->conditions as $condition) {
+        foreach ($conditions as $condition) {
             if (! $condition->downgradesVerdict()) {
                 continue;
             }
 
+            $any = true;
             $own = $condition->hintColour ?? HintColour::Yellow;
             $colour = $own->rank() > $colour->rank() ? $own : $colour;
             $coded = $coded || $condition->hintColour !== null;
+        }
+
+        if (! $any) {
+            return null;
         }
 
         return ! $coded && $colour === HintColour::Green ? HintColour::Yellow : $colour;

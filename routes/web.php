@@ -49,6 +49,7 @@ use App\Http\Controllers\Admin\SeitenController;
 use App\Http\Controllers\Admin\SpeicherController;
 use App\Http\Controllers\Admin\SudoController;
 use App\Http\Controllers\Admin\SystemController;
+use App\Http\Controllers\Admin\TexteController;
 use App\Http\Controllers\Admin\UebersichtController;
 use App\Http\Controllers\Admin\UploadController;
 use App\Http\Controllers\Admin\VerkaeuferVersandController;
@@ -833,6 +834,13 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::delete('/ratgeber/{page}', [AdminRatgeberController::class, 'destroy'])->whereNumber('page')->name('ratgeber.destroy');
 
         // Inhalte › Meistgekaufte Felgen (the client's #5, D-353): the picks that fill the homepage's shelf after sales.
+        // Inhalte › Texte (D-528): the shop's standard texts; each write is refused by PagePolicy::editTexts.
+        Route::get('/texte', [TexteController::class, 'index'])
+            ->middleware(EnsureAdminMay::class.':content,view')
+            ->name('texte.index');
+        Route::put('/texte/{key}', [TexteController::class, 'update'])->where('key', '[a-z0-9.]+')->name('texte.update');
+        Route::delete('/texte/{key}', [TexteController::class, 'restore'])->where('key', '[a-z0-9.]+')->name('texte.restore');
+
         Route::get('/meistgekaufte-felgen', [MeistgekaufteFelgenController::class, 'index'])
             ->middleware(EnsureAdminMay::class.':content,view')
             ->name('meistgekaufte-felgen.index');

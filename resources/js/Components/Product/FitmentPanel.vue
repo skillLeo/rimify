@@ -86,16 +86,16 @@ const tone = computed<{ cls: string; icon: IconName }>(() => {
     }
 
     if (notesOnly.value) {
-        return { cls: '', icon: 'check-circle' }
+        return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
     }
 
     switch (props.verdict.status) {
         case 'PERMITTED':
-            return { cls: '', icon: 'check-circle' }
+            return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
         case 'CONDITIONAL':
             // The colour of the codes behind it (#23, D-439): how it looks, never what it says. Red keeps the warning icon.
             if (props.verdict.hint === 'green') {
-                return { cls: '', icon: 'info' }
+                return { cls: 'rcheck-panel--ok', icon: 'check-circle' }
             }
 
             return props.verdict.hint === 'red' ? { cls: 'rcheck-panel--danger', icon: 'warning' } : { cls: 'rcheck-panel--warn', icon: 'warning' }
