@@ -561,7 +561,7 @@ const STATES: { status: VerdictStatus; text: string }[] = [
                             <div>
                                 <p class="chk__nosale-text">{{ noSale }}</p>
                                 <p class="chk__nosale-go">
-                                    <Link v-if="config.setKey" :href="`${productHref}&satz=${config.setKey}`" class="btn btn--primary btn--sm" data-go-set>Zum Satz</Link>
+                                    <Link v-if="config.setKey" :href="`${productHref}&satz=${config.setKey}&modus=komplettrad`" class="btn btn--primary btn--sm" data-go-set>Zum Satz</Link>
                                     <Link href="/felgen" class="btn btn--secondary btn--sm">Passende Felgen für {{ vehicle.short }}</Link>
                                     <Link :href="askHref" class="link">Bei uns nachfragen</Link>
                                 </p>

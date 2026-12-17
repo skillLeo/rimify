@@ -273,7 +273,7 @@ describe('the rule of the shop', function (): void {
                 ->has('lines', 1)
                 ->where('lines.0.blockReasons', [Basket::ONLY_IN_SET])
                 ->where('lines.0.verdict', null)
-                ->where('lines.0.setHref', fn (?string $href): bool => $href !== null && str_ends_with($href, 'satz='.$wheel['front']->id.'-'.$wheel['rear']->id)));
+                ->where('lines.0.setHref', fn (?string $href): bool => $href !== null && str_contains($href, 'satz='.$wheel['front']->id.'-'.$wheel['rear']->id)));
     });
 
     it('offers no way to a set where the version stands in none: a row for one axle alone', function (): void {

@@ -74,12 +74,38 @@ const linkedFinish = props.finishes.find((item) => item.id === Number(linked.get
 /* A set named in the link names its colour too. */
 const linkedSetFinish = (props.wheelSets ?? []).find((item) => item.key === linked.get('satz'))?.finishId ?? null
 const openingFinish = props.configs.find((item) => item.id === linkedSize)?.finishId ?? linkedSetFinish ?? linkedFinish ?? props.finishes[0]?.id ?? 0
-const config = useConfigurator(() => props.configs, openingFinish, linkedSize, () => props.openOn ?? {}, () => props.wheelSets ?? [], linked.get('satz'))
+/*
+ * Nur Felgen or Komplettrad (the client's #18): one choice in the panel, and switching keeps everything else — the finish, the size
+ * and the amount of rims. The Komplettrad goes on in its own steps from the size on screen (the Gutachten rework §9): tyres, extras,
+ * basket. Here it is only said whether there is one, why not, and from what price.
+ */
+type Mode = 'felgen' | 'komplettrad'
+
+/* Back finds what the address does not hold as it was left: kept in the history entry, per product. A link opens on the mode it
+ * names (`modus=komplettrad`, D-529) — read from the address the server rendered too, so both draw the same page. */
+const kept = useRemember(reactive({ mode: (linked.get('modus') === 'komplettrad' ? 'komplettrad' : 'felgen') as Mode, amount: 4 }), `produkt-${props.product.modelId}`) as { mode: Mode; amount: number }
+const mode = toRef(kept, 'mode')
+const isSet = computed(() => mode.value === 'komplettrad')
+
+/* Front and rear different only as Kompletträder (D-529, Storefront 2.1 item 16): „Nur Felgen“ offers single sizes alone. */
+const config = useConfigurator(() => props.configs, openingFinish, linkedSize, () => props.openOn ?? {}, () => props.wheelSets ?? [], linked.get('satz'), () => isSet.value)
 
 const finish = computed(() => props.finishes.find((f) => f.id === config.finishId.value) ?? null)
 const selected = computed(() => config.selected.value)
 /* Two versions, front and rear, bought as one (the client's fourth change): what the price, the answer and the button then speak for. */
 const chosenSet = computed(() => config.selectedSet.value)
+/* „Nur Felgen“ with a set the papers name for this colour: said once, with the way to it (D-529). */
+const setsElsewhere = computed(() => !isSet.value && (props.wheelSets ?? []).some((set) => set.finishId === config.finishId.value))
+/*
+ * „Nur Felgen“ on a version the car may have on one axle only — where the colour has no other (D-529): not sold alone, so no
+ * answer of its own either, which would say „Freigegeben“ for one axle beside a button that stays off (D-425). Its axle, and the way on.
+ */
+const axleOnlyHere = computed(() => !isSet.value && selected.value?.onlyInSet === true)
+const axleOnlyLine = computed(() => {
+    const axle = config.others.value.find((other) => other.id === selected.value?.id)?.axle ?? null
+
+    return `Diese Ausführung ist für dein Fahrzeug ${axle === null ? 'nur für eine Achse' : axle === 'vorne' ? 'nur für die Vorderachse' : 'nur für die Hinterachse'} freigegeben.`
+})
 /* What the panel answers for: the set, or the version on screen. */
 const offerNow = computed(() => chosenSet.value ?? selected.value)
 
@@ -102,8 +128,14 @@ const plainGreenForSet = computed(() => {
  * finds it. Only then, so the address names a choice and never the page's own opening size. Through Inertia, or Back would
  * restore the address the page opened with (useEtRechner).
  */
-watch([config.finishId, config.configId, config.setKey], ([finishId, configId, setKey]) => {
+watch([config.finishId, config.configId, config.setKey, mode], ([finishId, configId, setKey, chosenMode]) => {
     const url = new URL(window.location.href)
+
+    if (chosenMode === 'komplettrad') {
+        url.searchParams.set('modus', 'komplettrad')
+    } else {
+        url.searchParams.delete('modus')
+    }
 
     if (setKey === null) {
         url.searchParams.delete('satz')
@@ -133,6 +165,8 @@ watch([config.finishId, () => selected.value?.diameterIn], () => {
 
 /* In words true for each: ruled out by a paper, no approval on record, or a paper that names the car with something still open (D-383, D-405, R-17). */
 const STANDING_WORD = { refused: 'nicht freigegeben', none: 'keine Freigabe vorliegend', open: 'noch nicht bestätigt', axle: 'nur für eine Achse freigegeben' } as const
+/* A version for one axle, named by it where the record says which (D-529). */
+const AXLE_WORD = { vorne: 'nur für die Vorderachse freigegeben', hinten: 'nur für die Hinterachse freigegeben' } as const
 
 const othersLine = computed(() => {
     const count = (standing: string): number => config.others.value.filter((other) => other.standing === standing).length
@@ -284,17 +318,6 @@ const basket = useForm({
 })
 const offline = ref(false)
 
-/*
- * Nur Felgen or Komplettrad (the client's #18): one choice in the panel, and switching keeps everything else — the finish, the size
- * and the amount of rims. The Komplettrad goes on in its own steps from the size on screen (the Gutachten rework §9): tyres, extras,
- * basket. Here it is only said whether there is one, why not, and from what price.
- */
-type Mode = 'felgen' | 'komplettrad'
-
-/* Back finds what the address does not hold as it was left: kept in the history entry, per product. */
-const kept = useRemember(reactive({ mode: 'felgen' as Mode, amount: 4 }), `produkt-${props.product.modelId}`) as { mode: Mode; amount: number }
-const mode = toRef(kept, 'mode')
-const isSet = computed(() => mode.value === 'komplettrad')
 
 /*
  * A1 (the operator's brief of 22.11.2026, D-509), behind the D6 switch and off: one dropdown of every dimension for Nur
@@ -307,7 +330,7 @@ const d6Value = computed(() => (chosenSet.value !== null ? `s:${chosenSet.value.
 const d6Groups = computed<DimensionGroupView[]>(() => {
     const marks = (inStock: boolean, unconfirmed: boolean): string[] => [inStock ? '' : 'auf Anfrage', unconfirmed ? 'noch nicht bestätigt' : ''].filter((m) => m !== '')
     // Their own group across every diameter: each names its diameter, as the groups above do.
-    const struck = config.dimensions.value.flatMap((group) => group.others.map((v) => ({ value: `v:${v.id}`, text: `${group.label} Zoll · ${v.label} – ${v.standing ? STANDING_WORD[v.standing] : 'nicht wählbar'}`, disabled: true })))
+    const struck = config.dimensions.value.flatMap((group) => group.others.map((v) => ({ value: `v:${v.id}`, text: `${group.label} Zoll · ${v.label} – ${v.axle ? AXLE_WORD[v.axle] : v.standing ? STANDING_WORD[v.standing] : 'nicht wählbar'}`, disabled: true })))
     // One unit in one list (D-515): Nur Felgen prices a rim and a set its four rims; a Komplettrad option its lowest four
     // wheels, and a set of two versions — priced only with its tyres — says so instead of a unit of its own.
     const sets = config.sets.value.map((set) => ({ value: `s:${set.key}`, text: [set.label, isSet.value ? 'Preis nach der Reifenwahl' : `${set.price} für 4 Felgen`, ...marks(set.inStock, false)].join(' · ') }))
@@ -465,7 +488,8 @@ const unavailableHint = computed(() => {
         return ''
     }
 
-    if (props.configs.some((c) => c.id !== selected.value?.id && c.inStock && sellable(c)) || (props.wheelSets ?? []).some((set) => set.key !== chosenSet.value?.key && set.inStock)) {
+    // A set is another choice only where sets are on offer: as Kompletträder (D-529).
+    if (props.configs.some((c) => c.id !== selected.value?.id && c.inStock && sellable(c)) || (isSet.value && (props.wheelSets ?? []).some((set) => set.key !== chosenSet.value?.key && set.inStock))) {
         return 'Wähl eine andere Größe oder Farbe.'
     }
 
@@ -836,6 +860,10 @@ claimBottomEdge(() => stickyShown.value)
                             </div>
                             <p class="price-note pdp__version-terms">Preis für 4 Felgen, {{ terms.note }}</p>
                         </div>
+                        <!-- „Nur Felgen“ sells no set (D-529): where the car's papers name one for this colour, the way to it. -->
+                        <p v-else-if="setsElsewhere && !axleOnlyHere" class="t-small quiet pdp__note" data-sets-hint>
+                            Vorne und hinten verschiedene Größen gibt es als <button class="link" type="button" @click="mode = 'komplettrad'">Kompletträder</button>.
+                        </p>
 
                         <!-- One chip per version of the rim (the Gutachten rework §8, finding 138): width, ET, bolt pattern and
                          price chosen together, so nothing can combine into a wheel that does not exist. -->
@@ -885,7 +913,7 @@ claimBottomEdge(() => stickyShown.value)
                                     :class="{ 'pdp__version--on': selected?.id === version.id, 'pdp__version--open': version.standing === 'open' }"
                                 >
                                     <span class="pdp__version-spec" translate="no">{{ version.label }}</span>
-                                    <span class="pdp__version-why">{{ version.standing ? STANDING_WORD[version.standing] : '' }}</span>
+                                    <span class="pdp__version-why">{{ version.axle ? AXLE_WORD[version.axle] : version.standing ? STANDING_WORD[version.standing] : '' }}</span>
                                 </span>
                             </div>
 
@@ -899,7 +927,7 @@ claimBottomEdge(() => stickyShown.value)
                     </div>
 
                     <!-- Nur Felgen or Komplettrad (#18): switching keeps the finish, the size, the amount and the tyre. -->
-                    <BuyModeChoice v-model="mode" class="pdp__block pdp__mode" :rim-price="offerNow?.price ?? null" :rim-price-unit="chosenSet ? 'für 4 Felgen' : 'pro Felge'" :set-from="setFrom" :set-from-unit="setFromUnit" />
+                    <BuyModeChoice v-model="mode" class="pdp__block pdp__mode" :rim-price="chosenSet ? null : (offerNow?.price ?? null)" :rim-price-unit="'pro Felge'" :set-from="setFrom" :set-from-unit="setFromUnit" />
 
                     <!-- Why this size has no Komplettrad, with the way forward; where it has one, its steps are the button below. -->
                     <KomplettradRefusal v-if="isSet && setOffer.refusal" class="pdp__block" :sentence="setOffer.refusal" :code="setOffer.refusalCode" />
@@ -964,6 +992,10 @@ claimBottomEdge(() => stickyShown.value)
                         >
                             {{ buyLabel }}
                         </button>
+                        <p v-if="axleOnlyHere" class="notice pdp__axle-only" data-axle-only>
+                            <Icon name="info" :size="20" />
+                            <span>{{ axleOnlyLine }}<template v-if="setsElsewhere"> Vorne und hinten verschieden gibt es diese Felge als <button class="link" type="button" @click="mode = 'komplettrad'">Kompletträder</button>.</template></span>
+                        </p>
                         <p v-if="addError" class="notice notice--bad pdp__add-error" role="alert">
                             <Icon name="warning" :size="20" />
                             <span>{{ addError }}</span>
@@ -975,6 +1007,7 @@ claimBottomEdge(() => stickyShown.value)
             <!-- The RIMIFY-Check under the purchase, the page's full width, right above what the Gutachten asks — on a phone right
                  after „In den Warenkorb“ (the client's lists: Storefront 2.1 items 10 and 12; D-528). -->
             <RimifyCheckBox
+                v-if="!axleOnlyHere"
                 class="pdp__check"
                 :verdict="offerNow?.verdict ?? null"
                 :vehicle="shared.vehicle"
@@ -989,7 +1022,7 @@ claimBottomEdge(() => stickyShown.value)
             <!-- What the Gutachten asks of the car, in full: the box above says the rim's own and links here. -->
             <!-- The papers' sentence is the verdict's (#21): not listed here a second time. -->
             <FitmentDetail
-                v-if="offerNow?.verdict?.detail && shared.vehicle"
+                v-if="!axleOnlyHere && offerNow?.verdict?.detail && shared.vehicle"
                 :detail="offerNow.verdict.detail"
                 :vehicle-label="shared.vehicle.label"
                 :omit="[ENTRY_REQUIRED, ABNAHME_REQUIRED]"
@@ -1731,7 +1764,8 @@ a.pdp__rating {
     margin-top: var(--space-4);
 }
 
-.pdp__add-error {
+.pdp__add-error,
+.pdp__axle-only {
     margin-top: var(--space-3);
 }
 

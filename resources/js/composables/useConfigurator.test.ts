@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
 import { sellable, useConfigurator } from './useConfigurator'
 import type { ConfigVerdict, ProduktConfig, ProduktSet } from '../types/pages'
 
@@ -552,6 +553,70 @@ describe('a set of two versions, front and rear (the client\'s fourth change)', 
         expect(config.others.value).toEqual([])
         expect(config.setsHere.value.map((s) => s.key)).toEqual(['1-2'])
         expect(config.sizes.value.every((size) => !size.blocked)).toBe(true)
+    })
+
+    describe('with „Nur Felgen“ chosen: single sizes only (D-529, Storefront 2.1 item 16)', () => {
+        const off = (): boolean => false
+
+        it('offers no set, and strikes each version of one through, named by its axle', () => {
+            const plain = version(1, 18)
+            const front = version(2, 19, { onlyInSet: true })
+            const rear = version(3, 19, { onlyInSet: true, widthIn: 9.5 })
+            const config = useConfigurator(() => [plain, front, rear], 1, null, () => ({ 1: 1 }), () => [set('2-3', 2, 3, [19])], null, off)
+
+            expect(config.sets.value).toEqual([])
+            expect(config.selectedSet.value).toBeNull()
+            expect(config.setsHere.value).toEqual([])
+
+            const nineteen = config.dimensions.value.find((group) => group.diameter === 19)!
+
+            expect(nineteen.versions).toEqual([])
+            expect(nineteen.others.map((v) => [v.id, v.standing, v.axle])).toEqual([[2, 'axle', 'vorne'], [3, 'axle', 'hinten']])
+            // The chip of a diameter held only by them is struck too: never a way into a set.
+            expect(config.sizes.value.find((size) => size.diameter === 19)!.blocked).toBe(true)
+        })
+
+        it('opens a link to a set on the first fitting single size, of the set\'s own diameter where it has one', () => {
+            const eighteen = version(1, 18)
+            const nineteen = version(4, 19, { priceCents: 25_900 })
+            const front = version(2, 19, { onlyInSet: true })
+            const rear = version(3, 19, { onlyInSet: true, widthIn: 9.5 })
+            const config = useConfigurator(() => [eighteen, nineteen, front, rear], 1, 2, () => ({ 1: 1 }), () => [set('2-3', 2, 3, [19])], '2-3', off)
+
+            expect(config.selectedSet.value).toBeNull()
+            expect(config.selected.value?.id).toBe(4)
+        })
+
+        it('falls back on the page\'s own opening size where the set\'s diameter has no single one', () => {
+            const eighteen = version(1, 18)
+            const front = version(2, 19, { onlyInSet: true })
+            const rear = version(3, 19, { onlyInSet: true })
+            const config = useConfigurator(() => [eighteen, front, rear], 1, 2, () => ({ 1: 1 }), () => [set('2-3', 2, 3, [19])], '2-3', off)
+
+            expect(config.selected.value?.id).toBe(1)
+        })
+
+        it('names no axle where the record does not say which', () => {
+            const both = version(2, 19, { onlyInSet: true })
+            const config = useConfigurator(() => [version(1, 18), both], 1, null, () => ({ 1: 1 }), () => [set('2-2b', 2, 9, [19]), set('9-2', 9, 2, [19])], null, off)
+
+            expect(config.dimensions.value.find((group) => group.diameter === 19)!.others[0]?.axle).toBeNull()
+        })
+
+        it('gives the set back when Kompletträder is chosen again', () => {
+            const sets = ref(false)
+            const front = version(2, 19, { onlyInSet: true })
+            const rear = version(3, 19, { onlyInSet: true })
+            const config = useConfigurator(() => [version(1, 18), front, rear], 1, 2, () => ({ 1: 1 }), () => [set('2-3', 2, 3, [19])], '2-3', () => sets.value)
+
+            expect(config.selectedSet.value).toBeNull()
+            expect(config.selected.value?.id).toBe(1)
+
+            sets.value = true
+
+            expect(config.selectedSet.value?.key).toBe('2-3')
+            expect(config.selected.value?.id).toBe(2)
+        })
     })
 
     it('never counts such a version as sellable on its own, whatever its verdict says', () => {

@@ -60,7 +60,8 @@ const props = withDefaults(
 const href = computed(() => {
     const size = props.card.fitment?.openOn ?? null
 
-    return `/felgen/${props.card.slug}?ausfuehrung=${props.card.finishId}${size === null ? '' : `&groesse=${size}`}`
+    // A rim the car may have only front and rear different is offered only as Kompletträder (D-529).
+    return `/felgen/${props.card.slug}?ausfuehrung=${props.card.finishId}${size === null ? '' : `&groesse=${size}`}${props.card.fitment?.onlyAsSet ? '&modus=komplettrad' : ''}`
 })
 const fullName = computed(() => `${props.card.brandName} ${props.card.modelName} ${props.card.finishName}`)
 
@@ -237,7 +238,7 @@ function onCompareLabelClick(event: MouseEvent): void {
             <span v-else-if="sizesPlain" class="tile__sizes num" translate="no">{{ sizesPlain }}<span v-if="versionsText" class="tile__versions" translate="yes"><span class="tile__versions-sep"> · </span>{{ versionsText }}</span></span>
         </span>
 
-        <p v-if="card.fitment?.onlyAsSet" class="tile__set" data-only-set>Nur als Satz: vorne und hinten verschieden</p>
+        <p v-if="card.fitment?.onlyAsSet" class="tile__set" data-only-set>Nur als Kompletträder: vorne und hinten verschieden</p>
         <!-- The set is the only thing on sale here: its price, never one rim's. -->
         <p v-if="card.fitment?.setPrice" class="tile__price"><template v-if="card.fitment.setPriceFrom">ab </template><ValueText :text="card.fitment.setPrice" whole /> <small>für 4 Felgen</small></p>
         <p v-else class="tile__price">ab <ValueText :text="perWheel" whole /> <small>pro Felge</small></p>

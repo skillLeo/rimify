@@ -1102,7 +1102,8 @@ final readonly class Basket
                 $blockReasons[] = self::ONLY_IN_SET;
                 $held = $this->line($this->key($config->id, $tyreId), $config, $isSet, $tyre, $colour, $quantity, $quantity, null, $blockReasons, $colours);
                 $set = $offer->setOf((int) $config->id);
-                $held['setHref'] = $set === null ? null : $held['productHref'].'&satz='.$set->key();
+                // A set front and rear is offered only as Kompletträder (D-529).
+                $held['setHref'] = $set === null ? null : $held['productHref'].'&satz='.$set->key().'&modus=komplettrad';
 
                 return [$held];
             }

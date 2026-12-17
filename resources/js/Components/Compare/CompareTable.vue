@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
                         <span class="small quiet" translate="no">{{ item.brandName }}</span>
                         <span class="h4" translate="no">{{ item.modelName }}</span>
                         <span class="small muted" translate="no">{{ item.finishName }}</span>
-                        <span v-if="item.fitment?.setPrice" class="body num compare__price" data-only-set><ValueText :text="item.fitment.setPrice" whole /> für 4 Felgen, nur als Satz</span>
+                        <span v-if="item.fitment?.setPrice" class="body num compare__price" data-only-set><ValueText :text="item.fitment.setPrice" whole /> für 4 Felgen, nur als Kompletträder</span>
                         <span v-else class="body num compare__price">ab <ValueText :text="perWheel(item)" whole /> pro Felge</span>
                         <span class="micro quiet">{{ terms.note }}</span>
                         <VerdictBadge v-if="vehicle && item.verdict" :status="item.verdict.status" :notes-only="item.verdict.notesOnly === true" class="compare__badge" />

@@ -121,8 +121,9 @@ describe('step 1, the tyres, with the rim above them', () => {
         expect(wrapper.find('#kf-wheel-h').exists()).toBe(false)
         expect(wrapper.text()).not.toContain('Felge wählen')
         expect(wrapper.find('[data-kf-rim] .kf-rim__spec').text()).toBe('8,5J × 19 · ET 45 · 5 × 112 · 66,5 mm')
-        expect(wrapper.find('[data-kf-rim] .kf-link').attributes('href')).toBe('/felgen/motec-mcr4?ausfuehrung=1&groesse=11')
-        expect(wrapper.findAll('.kf-actions a').find((a) => a.text() === 'Zurück')!.attributes('href')).toBe('/felgen/motec-mcr4?ausfuehrung=1&groesse=11')
+        // Back to the rim as it was left, in „Kompletträder“ (D-529).
+        expect(wrapper.find('[data-kf-rim] .kf-link').attributes('href')).toBe('/felgen/motec-mcr4?ausfuehrung=1&groesse=11&modus=komplettrad')
+        expect(wrapper.findAll('.kf-actions a').find((a) => a.text() === 'Zurück')!.attributes('href')).toBe('/felgen/motec-mcr4?ausfuehrung=1&groesse=11&modus=komplettrad')
     })
 
     it('names the step in the address by its name', async () => {

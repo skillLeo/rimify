@@ -73,7 +73,8 @@ const page = usePage()
 const offer = computed(() => offerOf(props.config, props.photos))
 const tpms = computed(() => props.options?.tpms ?? null)
 const colours = computed(() => props.options?.colours ?? [])
-const productHref = computed(() => `/felgen/${props.product.slug}?ausfuehrung=${props.product.finishId}&groesse=${props.config.id}${props.config.rearId ? `&satz=${props.config.id}-${props.config.rearId}` : ''}`)
+// Back to the rim as it was left: in „Kompletträder“, where a set front and rear is offered at all (D-529).
+const productHref = computed(() => `/felgen/${props.product.slug}?ausfuehrung=${props.product.finishId}&groesse=${props.config.id}${props.config.rearId ? `&satz=${props.config.id}-${props.config.rearId}` : ''}&modus=komplettrad`)
 const canGoOn = computed(() => props.config.inStock && offer.value.refusal === null)
 
 /* ── The choices ─────────────────────────────────────────────────────────────── */
