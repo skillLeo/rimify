@@ -1,1 +1,0 @@
-import{N as e,c as t,u as n,y as r}from"./runtime-core.esm-bundler-CM87g8l0.js";import{r as i}from"./Icon-fYgkoVpa.js";import{t as a}from"./Svg-my6muT1d.js";var o=r({__name:`Icon`,props:{name:{},size:{default:20},label:{default:void 0}},setup(r){let o=r,s=t(()=>i(o.name,{size:o.size,label:o.label}));return(t,r)=>(e(),n(a,{markup:s.value},null,8,[`markup`]))}});export{o as t};
