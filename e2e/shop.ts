@@ -23,6 +23,8 @@ export const E2E_FEATURES = {
     // Every worker signs in as the one seeded Super-Admin, often inside the same 30 seconds: its code may be taken more
     // than once here (D-514). Ignored where APP_ENV is production (config/rimify.php).
     RIMIFY_TOTP_SINGLE_USE: 'false',
+    // Every worker signs the one Super-Admin in from 127.0.0.1: the second step's 30 a minute per address answered 429 (D-543).
+    RIMIFY_ADMIN_CODE_PER_MINUTE: '600',
 }
 
 /**

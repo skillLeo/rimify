@@ -297,7 +297,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     // The second step (D-514): only after the password, which the session remembers for five minutes. Throttled in its
     // Form Request per account; this one only keeps a flood off the server.
     Route::post('/anmelden/code', [AdminLoginController::class, 'challenge'])
-        ->middleware(['guest:admin', 'throttle:30,1,anmelden-code'])
+        ->middleware(['guest:admin', 'throttle:anmelden-code'])
         ->name('anmelden.code');
 
     // Accepting an invitation: the link in the e-mail. Not behind `auth:admin` — the person has no

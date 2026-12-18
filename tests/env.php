@@ -209,6 +209,8 @@ return [
     'REDIS_URL' => null,
     'REDIS_USERNAME' => null,
     'RESEND_API_KEY' => null,
+    // The second step's flood guard, 30 a minute per address (D-543); only the browser suite's servers raise it.
+    'RIMIFY_ADMIN_CODE_PER_MINUTE' => null,
     'RIMIFY_ADMIN_ENABLED' => null,
     'RIMIFY_ADMIN_SUPPORT_EMAIL' => null,
     'RIMIFY_BRAND_LOGOS_DIR' => null,

@@ -236,6 +236,10 @@ return [
         // seeded Super-Admin within the same 30 seconds, may switch that off; under APP_ENV=production it holds whatever
         // the variable says.
         'totp_single_use' => env('APP_ENV') === 'production' || filter_var(env('RIMIFY_TOTP_SINGLE_USE', true), FILTER_VALIDATE_BOOL),
+        // The second step's flood guard per address, beside the five wrong codes per account: 30 a minute. The browser
+        // suite's local servers sign the one seeded Super-Admin in from 127.0.0.1 dozens of times a minute, and two of
+        // its tests met 429 here (D-543); only they raise it. Under APP_ENV=production it is 30 whatever the variable says.
+        'code_per_minute' => env('APP_ENV') === 'production' ? 30 : max(1, (int) env('RIMIFY_ADMIN_CODE_PER_MINUTE', 30)),
     ],
 
     /*

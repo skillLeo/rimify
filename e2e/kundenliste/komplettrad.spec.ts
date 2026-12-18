@@ -285,6 +285,20 @@ test('front and rear different: a row per axle with its size, each axle on its o
     await expect(next).toBeDisabled()
     await noSidewaysScroll(page)
 
+    // The rim's field never widens the page, however long a set's name (D-541): the preview's „Satz: Vorne 2 × 10J × 18
+    // ET 30 · Hinten 2 × 9J × 19 ET 30“ made a phone scroll sideways; this list's names are shorter, so one is added here.
+    const field = page.locator('#kf-rim')
+
+    await expect(field, 'precondition: no rim field to switch on this page').toBeVisible()
+    await field.evaluate((select) => {
+        const option = document.createElement('option')
+        option.textContent = 'Satz: Vorne 2 × 10J × 18 ET 30 · Hinten 2 × 9J × 19 ET 30 · Satz: Vorne 2 × 8,5J × 18 ET 25'
+        option.dataset.e2e = 'long'
+        select.append(option)
+    })
+    await noSidewaysScroll(page)
+    await field.locator('option[data-e2e="long"]').evaluate((option) => option.remove())
+
     // Each row a radio group named by its heading, nothing axe finds wrong in them (D-532).
     const axe = await new AxeBuilder({ page }).include('[data-axle-row]').include('[data-rimify-check]').analyze()
 
