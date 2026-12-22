@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '../fixtures'
 import { EMPTY_SHOP, SHOP } from '../shop'
-import { ABNAHME, box, consent, isPhone, open, shot, withCar } from './support'
+import { ABNAHME, box, consent, isPhone, open, shot } from './support'
 
 /*
  * The client's list on the homepage: the hero's button (#1), the hero itself (#4), the shelf (#5), the Gutachten
@@ -316,20 +316,34 @@ test('judgement: blue marks what is chosen and what can be pressed — counted i
  */
 test('the make list shows at least three and a half rows beside the „Zuletzt gewählt“ chips', { tag: '@kunde-19' }, async ({ page }, info) => {
     const phone = isPhone(info)
-    // A car chosen and removed again stays in „Zuletzt gewählt“ (the server keeps it in the garage).
-    await withCar(page, 'x3', '/')
+    // A car chosen in the selector and removed again stays in „Zuletzt gewählt“ (the server's garage is written on a choice,
+    // not by the address).
+    await open(page, '/felgen-suchen')
+    const search = page.locator('.vsel').first()
+    if (await search.getByRole('tab', { name: 'HSN/TSN' }).count()) await search.getByRole('tab', { name: 'HSN/TSN' }).click()
+    await search.getByLabel('HSN', { exact: true }).fill('0005')
+    await search.getByLabel('TSN', { exact: true }).fill('Z83')
+    await search.getByRole('button', { name: 'Fahrzeug wählen' }).click()
+    await page.waitForFunction(() => location.search.includes('fahrzeug=') || document.querySelector('.vsel__candidate') !== null)
+    if (await page.locator('.vsel__candidate').count()) await page.locator('.vsel__candidate').first().click()
+    await page.waitForURL(/fahrzeug=/)
+    await open(page, '/')
     await page.locator(phone ? '.vpanel' : '.sel').first().getByRole('button', { name: /Fahrzeug entfernen|Entfernen/ }).first().click()
+    await page.waitForURL((url) => !url.search.includes('fahrzeug='))
+    // Removing the car may land on another page; the homepage's selector is the one asked about.
+    await open(page, '/')
 
     const panel = page.locator(phone ? '.vpanel' : '.sel').first()
     await expect(panel.locator('.chip').first(), 'precondition: a chip under „Zuletzt gewählt“').toBeVisible()
     const list = panel.locator('.vsel__rows').first()
-    await expect(list.locator('.row-item').nth(4), 'precondition: more makes than fit').toBeAttached()
+    await expect(list.locator('.row-item').first(), 'precondition: the make list').toBeVisible()
 
+    // The room is the list's own, however few makes the catalogue has (the acceptance shop has one; the preview's catalogue
+    // fills it): three rows, their three gaps of 8 px and half a fourth — and what does not fit scrolls inside it.
     const listBox = await box(list)
     const row = await box(list.locator('.row-item').first())
-    // Three rows, their three gaps of 8 px and half a fourth.
-    expect(listBox.height, 'the list shows fewer than three and a half rows').toBeGreaterThanOrEqual(3 * (row.height + 8) + row.height / 2 - 1)
-    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight), 'the list no longer scrolls').toBe(true)
+    expect(listBox.height, 'the list has room for fewer than three and a half rows').toBeGreaterThanOrEqual(3 * (row.height + 8) + row.height / 2 - 1)
+    expect(await list.evaluate((el) => getComputedStyle(el).overflowY), 'the list does not scroll inside').toMatch(/auto|scroll/)
 
     await shot(panel, 19, info)
 })

@@ -1257,6 +1257,8 @@ function onTsn(event: Event): void {
     min-height: calc(3.5 * var(--sp-48) + 3 * var(--space-2));
     max-height: none;
     margin-top: var(--space-2);
+    /* A short list (one make, or a search that leaves one) keeps its rows at their height, at the top of the room. */
+    align-content: start;
 }
 
 .vsel--tabs .vsel__keys {
