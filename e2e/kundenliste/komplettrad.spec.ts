@@ -404,6 +404,12 @@ test('one season for the whole set: always one chosen, never two, also from the 
 
     url.searchParams.set('saison', 'sommer,winter,ganzjahres')
     await open(page, url.pathname + url.search)
+
+    // On a phone the filters stand behind their toggle again after the page is opened anew.
+    if (await toggle.isVisible()) {
+        await toggle.click()
+    }
+
     // The first named, where both axles have it; else the season the page chose on its own.
     expect((await pageProps<Step>(page)).achsen.filter.season).toBe(facets.find((s) => s.value === 'sommer')?.available === true ? 'sommer' : chosen)
     await expect(page.getByRole('radiogroup', { name: 'Saison' }).getByRole('radio', { checked: true, includeHidden: true })).toHaveCount(1)

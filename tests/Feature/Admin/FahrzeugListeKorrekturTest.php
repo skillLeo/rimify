@@ -129,7 +129,7 @@ it('keeps a correction when the same file comes again, names the conflict, and t
 
     expect($import->summary)->toMatchArray([VehicleImporter::UPDATE => 1, 'conflicts' => 1])
         ->and($entry['changes'])->toBe(['max_speed_kmh'])
-        ->and($entry['conflicts'])->toBe([['field' => 'power_kw', 'label' => 'Leistung', 'ours' => '120', 'theirs' => '110']])
+        ->and($entry['conflicts'])->toEqual([['field' => 'power_kw', 'label' => 'Leistung', 'ours' => '120', 'theirs' => '110']])
         ->and($entry['takeImport'])->toBeFalse();
 
     $this->actingAs(listAdmin(), 'admin')->get('/admin/fahrzeuge/import/'.$import->id)

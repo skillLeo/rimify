@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '../fixtures'
 import { EMPTY_SHOP, SHOP } from '../shop'
-import { ABNAHME, box, consent, isPhone, open, shot } from './support'
+import { ABNAHME, box, consent, isPhone, open, shot, withCar } from './support'
 
 /*
  * The client's list on the homepage: the hero's button (#1), the hero itself (#4), the shelf (#5), the Gutachten
@@ -316,16 +316,8 @@ test('judgement: blue marks what is chosen and what can be pressed — counted i
  */
 test('the make list shows at least three and a half rows beside the „Zuletzt gewählt“ chips', { tag: '@kunde-19' }, async ({ page }, info) => {
     const phone = isPhone(info)
-    // A car chosen and removed again stays in „Zuletzt gewählt“.
-    await open(page, '/felgen-suchen')
-    const search = page.locator('.vsel').first()
-    if (await search.getByRole('tab', { name: 'HSN/TSN' }).count()) await search.getByRole('tab', { name: 'HSN/TSN' }).click()
-    await search.getByLabel('HSN', { exact: true }).fill('0005')
-    await search.getByLabel('TSN', { exact: true }).fill('683')
-    await search.getByRole('button', { name: 'Fahrzeug wählen' }).click()
-    await page.locator('.vsel__candidate').first().click()
-    await page.waitForURL(/fahrzeug=/)
-    await open(page, '/')
+    // A car chosen and removed again stays in „Zuletzt gewählt“ (the server keeps it in the garage).
+    await withCar(page, 'x3', '/')
     await page.locator(phone ? '.vpanel' : '.sel').first().getByRole('button', { name: /Fahrzeug entfernen|Entfernen/ }).first().click()
 
     const panel = page.locator(phone ? '.vpanel' : '.sel').first()
