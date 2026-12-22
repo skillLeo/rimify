@@ -363,3 +363,49 @@ test('the steps stay within a phone’s width with the whole page laid out', { t
     // The tyres are the first step since D-489: the product page's link names no step, and the page opens on them.
     expect((await pageProps<{ schritt: number | null }>(page)).schritt).toBeNull()
 })
+
+// Storefront 2.1 item 18 (D-545): Sommer, Winter and Ganzjahr do not mix. One season for the whole set, always one chosen, never
+// two — the address included; a season an axle has no tyres in stands greyed out. Mixing through the address or the basket: Pest.
+test('one season for the whole set: always one chosen, never two, also from the address', { tag: '@kunde-18' }, async ({ page }) => {
+    type Step = { achsen: { filter: { season: string | null }; facets: { seasons: { value: string; label: string; available: boolean }[] } } }
+
+    await withCar(page, 'x3', PRODUCT)
+    await onSize(page, 19, 'Schwarz matt')
+    await komplettrad(page)
+    await toTyres(page)
+
+    const toggle = page.locator('.kf-filters__toggle')
+
+    if (await toggle.isVisible()) {
+        await toggle.click()
+    }
+
+    const group = page.getByRole('radiogroup', { name: 'Saison' })
+    const facets = (await pageProps<Step>(page)).achsen.facets.seasons
+
+    await expect(group.getByRole('radio')).toHaveText(['Sommerreifen', 'Winterreifen', 'Ganzjahresreifen'])
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(1)
+
+    for (const season of facets) {
+        const radio = group.getByRole('radio', { name: season.label })
+
+        await (season.available ? expect(radio).toBeEnabled() : expect(radio).toBeDisabled())
+    }
+
+    // The season chosen stands in the address once it is pressed again: nothing changes, nothing is asked.
+    const chosen = (await pageProps<Step>(page)).achsen.filter.season
+    const before = page.url()
+
+    await group.getByRole('radio', { checked: true }).click()
+    expect(page.url()).toBe(before)
+
+    // Every season at once in the address is one season on the page.
+    const url = new URL(page.url())
+
+    url.searchParams.set('saison', 'sommer,winter,ganzjahres')
+    await open(page, url.pathname + url.search)
+    // The first named, where both axles have it; else the season the page chose on its own.
+    expect((await pageProps<Step>(page)).achsen.filter.season).toBe(facets.find((s) => s.value === 'sommer')?.available === true ? 'sommer' : chosen)
+    await expect(page.getByRole('radiogroup', { name: 'Saison' }).getByRole('radio', { checked: true, includeHidden: true })).toHaveCount(1)
+    await noSidewaysScroll(page)
+})

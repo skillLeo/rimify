@@ -810,8 +810,10 @@ export interface TyreStepProp {
     rows: StepRowProp[]
     /** A tyre the address names that the server no longer offers on its axle. */
     gone: boolean
-    filter: { seasons: string[]; brands: string[]; sort: 'preis-auf' | 'preis-ab' | 'marke' }
-    facets: { seasons: { value: string; label: string }[]; brands: string[] }
+    /* One season for the whole set, always one where tyres are offered (Storefront 2.1 item 18, D-545). */
+    filter: { season: string | null; brands: string[]; sort: 'preis-auf' | 'preis-ab' | 'marke' }
+    /* `available`: every row — both axles, or the four alike — offers tyres of that season. */
+    facets: { seasons: { value: string; label: string; available: boolean }[]; brands: string[] }
     pageSize: number
     /** Tyre id → its model's photographs. */
     photos: Record<string, ImageManifest[]>

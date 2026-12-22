@@ -300,3 +300,19 @@ it('takes what the steps post: the tyre, the colour and the answer on the sensor
     expect(session(Basket::SESSION_KEY)['wheel:'.$set->config->id.':tyre:'.$tyre->id])->toMatchArray(['tyreVariantId' => $tyre->id, 'weightColourId' => $colour->id, 'quantity' => 4])
         ->and(session(Basket::SESSION_TPMS)['choice'])->toBe('nein');
 });
+
+it('shows all three seasons with only one on offer, the two without tyres greyed out, and that one chosen in any month @kunde-18b', function (): void {
+    $set = KomplettradFixture::permitted();
+    $set->tyre();
+    Carbon\Carbon::setTestNow('2026-12-22 12:00:00');
+
+    $step = flowProps($this, $set)['achsen'];
+
+    expect($step['filter']['season'])->toBe('sommer')
+        ->and(collect($step['facets']['seasons'])->mapWithKeys(fn (array $s): array => [$s['value'] => $s['available']])->all())
+        ->toBe(['sommer' => true, 'winter' => false, 'ganzjahres' => false])
+        // An address that asks for a season with no tyres gets the one there is, never an empty list.
+        ->and(flowProps($this, $set, '&saison=winter')['achsen']['filter']['season'])->toBe('sommer');
+
+    Carbon\Carbon::setTestNow();
+});

@@ -9,6 +9,7 @@ use App\Domain\Fitment\Infrastructure\EloquentTyreCatalogue;
 use App\Domain\Fitment\Resolver\FitmentResolver;
 use App\Domain\Fitment\Resolver\WheelSets;
 use App\Domain\Fitment\Tyres\KomplettradRefusal;
+use App\Domain\Fitment\Tyres\MixedPair;
 use App\Domain\Fitment\Tyres\TyreEligibility;
 use App\Domain\Fitment\Verdict\Condition;
 use App\Domain\Fitment\Verdict\ConditionGroups;
@@ -134,6 +135,12 @@ final readonly class Basket
     public const WHEEL_SOLD_OUT = 'Diese Größe ist zurzeit nicht verfügbar.';
 
     public const TYRE_GONE = 'Diesen Reifen gibt es nicht mehr.';
+
+    /**
+     * One season on the whole set (the client's lists: Storefront 2.1 item 18, D-545): our rule, not the Gutachten's — the
+     * engine's gate takes two seasons the document allows (TyreEligibility::permitsMixed()), so this sentence names no document.
+     */
+    public const MIXED_SEASONS = 'Vorne und hinten brauchen Reifen derselben Saison: Sommer-, Winter- oder Ganzjahresreifen, nicht gemischt.';
 
     public const NO_WEIGHT_COLOUR_REFUSAL = 'Kompletträder können wir gerade nicht zusammenstellen. Die Felge allein kannst du bestellen.';
 
@@ -452,6 +459,10 @@ final readonly class Basket
 
         // The one place "may this tyre go on this wheel on this car" is answered (R-13) — for a set per axle, this pair
         // from the document's table or list, each tyre on its own axle (D-105, D-335), two on each whatever was posted.
+        if ($rear !== null && ! self::oneSeason($tyre, $rear)) {
+            return self::MIXED_SEASONS;
+        }
+
         $refusal = $rear === null
             ? $this->eligibility->permits($verdict, EloquentTyreCatalogue::toRecord($tyre), $quantity)
             : $this->eligibility->permitsMixed($verdict, EloquentTyreCatalogue::toRecord($tyre), EloquentTyreCatalogue::toRecord($rear), TyreEligibility::MIXED_PER_AXLE);
@@ -520,6 +531,10 @@ final readonly class Basket
             return self::TYRE_GONE;
         }
 
+        if (! self::oneSeason($tyre, $rearTyre)) {
+            return self::MIXED_SEASONS;
+        }
+
         $combined = $set->combined();
         $refusal = $this->eligibility->permitsMixed($combined, EloquentTyreCatalogue::toRecord($tyre), EloquentTyreCatalogue::toRecord($rearTyre), TyreEligibility::MIXED_PER_AXLE);
 
@@ -528,6 +543,12 @@ final readonly class Basket
         }
 
         return self::colourRefusal($weightColourId);
+    }
+
+    /** Whether two tyres are one season, as the tyre step offers them (D-545): a season not on record goes with none. */
+    private static function oneSeason(TyreVariant $front, TyreVariant $rear): bool
+    {
+        return MixedPair::sameSeason(EloquentTyreCatalogue::toRecord($front), EloquentTyreCatalogue::toRecord($rear));
     }
 
     private static function colourRefusal(?int $weightColourId): ?string
@@ -1134,6 +1155,10 @@ final readonly class Basket
         if ($verdict === null) {
             $reasons[] = self::LINE_VEHICLE_MISSING;
         } elseif ($front !== null && $rear !== null) {
+            if (! self::oneSeason($front, $rear)) {
+                $reasons[] = self::MIXED_SEASONS;
+            }
+
             $refusal = $this->eligibility->permitsMixed($verdict, EloquentTyreCatalogue::toRecord($front), EloquentTyreCatalogue::toRecord($rear), $quantity);
 
             if ($refusal !== null) {
@@ -1235,6 +1260,10 @@ final readonly class Basket
             if ($frontTyre === null || $rearTyre === null) {
                 $reasons[] = self::LINE_TYRE_GONE;
             } elseif ($set !== null) {
+                if (! self::oneSeason($frontTyre, $rearTyre)) {
+                    $reasons[] = self::MIXED_SEASONS;
+                }
+
                 $combined = $set->combined();
                 $refusal = $this->eligibility->permitsMixed($combined, EloquentTyreCatalogue::toRecord($frontTyre), EloquentTyreCatalogue::toRecord($rearTyre), TyreEligibility::MIXED_PER_AXLE);
 

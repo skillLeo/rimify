@@ -108,6 +108,8 @@ final class KomplettradFixture
             ->size($this->size->widthMm, $this->size->aspect, $this->size->diameterIn)
             ->withSpeedSymbol('(Y)')
             ->create([
+                // One season unless a test names another: the tyre step shows one season at a time (D-545).
+                'season' => 'sommer',
                 'load_index' => 120,
                 'stock_qty' => 8,
                 'price_cents' => 15_000,
