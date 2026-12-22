@@ -152,14 +152,14 @@ function remove(): void {
 }
 
 /*
- * Without a vehicle: exactly as tall as the panel always was (368 px — the three tabs over their fields), because the
- * photograph stage beside it stretches to this column (PROTECTED.md P1). The selector takes what the garage leaves; its
- * list scrolls inside.
+ * Without a vehicle: at least as tall as the panel always was (368 px — the three tabs over their fields); the photograph
+ * stage beside it stretches to this column (PROTECTED.md P1). It grows only where the list would show fewer than three and
+ * a half rows (D-544) — beside the „Zuletzt gewählt“ chips; the selector takes what the garage leaves, its list scrolls inside.
  */
 .sel--pick {
     display: flex;
     flex-direction: column;
-    height: 23rem;
+    min-height: 23rem;
 }
 
 .sel__selector {

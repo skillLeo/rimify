@@ -309,3 +309,35 @@ test('judgement: blue marks what is chosen and what can be pressed — counted i
 
     await shot(page, 33, info)
 })
+
+/*
+ * Storefront 2.1 #19 (D-544): beside the „Zuletzt gewählt“ chips the make list showed one row. It never shows fewer than
+ * three and a half — the half row says it scrolls — at 1440 on the desktop hero and at 390 in the phone's panel.
+ */
+test('the make list shows at least three and a half rows beside the „Zuletzt gewählt“ chips', { tag: '@kunde-19' }, async ({ page }, info) => {
+    const phone = isPhone(info)
+    // A car chosen and removed again stays in „Zuletzt gewählt“.
+    await open(page, '/felgen-suchen')
+    const search = page.locator('.vsel').first()
+    if (await search.getByRole('tab', { name: 'HSN/TSN' }).count()) await search.getByRole('tab', { name: 'HSN/TSN' }).click()
+    await search.getByLabel('HSN', { exact: true }).fill('0005')
+    await search.getByLabel('TSN', { exact: true }).fill('683')
+    await search.getByRole('button', { name: 'Fahrzeug wählen' }).click()
+    await page.locator('.vsel__candidate').first().click()
+    await page.waitForURL(/fahrzeug=/)
+    await open(page, '/')
+    await page.locator(phone ? '.vpanel' : '.sel').first().getByRole('button', { name: /Fahrzeug entfernen|Entfernen/ }).first().click()
+
+    const panel = page.locator(phone ? '.vpanel' : '.sel').first()
+    await expect(panel.locator('.chip').first(), 'precondition: a chip under „Zuletzt gewählt“').toBeVisible()
+    const list = panel.locator('.vsel__rows').first()
+    await expect(list.locator('.row-item').nth(4), 'precondition: more makes than fit').toBeAttached()
+
+    const listBox = await box(list)
+    const row = await box(list.locator('.row-item').first())
+    // Three rows, their three gaps of 8 px and half a fourth.
+    expect(listBox.height, 'the list shows fewer than three and a half rows').toBeGreaterThanOrEqual(3 * (row.height + 8) + row.height / 2 - 1)
+    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight), 'the list no longer scrolls').toBe(true)
+
+    await shot(panel, 19, info)
+})
