@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\VehicleImportRequest;
 use App\Models\VehicleImport;
+use App\Models\VehicleImportRow;
 use App\Services\Admin\AdminNavigation;
 use App\Services\Admin\ListExport;
 use App\Services\Admin\Vehicles\Import\ImportUpload;
@@ -216,7 +217,7 @@ class FahrzeugImportController extends Controller
             throw_if($import->plan_hash === null || ($shown !== null && ! hash_equals($import->plan_hash, $shown)), ValidationException::withMessages(['import' => 'Der Probelauf wurde geändert, seit du diese Seite geöffnet hast. Lad die Seite neu und prüf ihn, bevor du importierst.']));
 
             $summary = (array) $import->summary;
-            throw_if(((int) ($summary[VehicleImporter::CREATE] ?? 0)) + ((int) ($summary[VehicleImporter::UPDATE] ?? 0)) + ((int) ($summary[VehicleImporter::MERGE] ?? 0)) === 0, ValidationException::withMessages(['import' => 'Der Probelauf hat nichts zu importieren gefunden.']));
+            throw_if(((int) ($summary[VehicleImporter::CREATE] ?? 0)) + ((int) ($summary[VehicleImporter::UPDATE] ?? 0)) + ((int) ($summary[VehicleImporter::MERGE] ?? 0)) + ((int) ($summary['taken'] ?? 0)) === 0, ValidationException::withMessages(['import' => 'Der Probelauf hat nichts zu importieren gefunden.']));
 
             $import->forceFill(['status' => VehicleImport::APPLYING, 'applied_by' => $admin->id, 'error' => null, 'attempts' => 0])->save();
 
@@ -226,6 +227,35 @@ class FahrzeugImportController extends Controller
         self::workAfterResponse($import);
 
         return back()->with('toast', self::APPLYING);
+    }
+
+    /**
+     * A row whose car a person corrected and the file says otherwise (D-546): „Korrektur behalten“ (take false, the default) or
+     * „Importwert übernehmen“ (take true) — only while it is a Probelauf, asked under its lock. The choice is part of the plan:
+     * its fingerprint moves with it, so „Importieren“ applies the choices on screen.
+     */
+    public function conflict(VehicleImportRequest $request, VehicleImport $import): RedirectResponse
+    {
+        $line = (int) $request->validated('line');
+        $take = (bool) $request->validated('take');
+
+        DB::transaction(static function () use ($import, $line, $take): void {
+            $import = VehicleImport::query()->lockForUpdate()->findOrFail($import->id);
+
+            throw_if($import->status !== VehicleImport::PREVIEWED, ValidationException::withMessages(['import' => 'Die Wahl geht nur im Probelauf, vor dem Import.']));
+
+            $row = $import->lines()->where('line', $line)->whereNotNull('conflicts')->first();
+
+            throw_if($row === null, ValidationException::withMessages(['import' => 'In dieser Zeile gibt es keinen Konflikt mit einer Korrektur.']));
+
+            $row->forceFill(['take_import' => $take])->save();
+            $import->forceFill([
+                'summary' => [...(array) $import->summary, 'taken' => $import->lines()->whereNotNull('conflicts')->where('take_import', true)->count()],
+                'plan_hash' => VehicleImporter::planHash($import),
+            ])->save();
+        });
+
+        return back()->with('toast', $take ? 'Zeile '.$line.': Der Import übernimmt den Wert aus der Datei.' : 'Zeile '.$line.': Die Korrektur bleibt.');
     }
 
     /**
@@ -291,7 +321,8 @@ class FahrzeugImportController extends Controller
      */
     private static function listed(VehicleImport $import): array
     {
-        $rows = [];
+        // A corrected car the file says otherwise comes first: it waits for a choice (D-546).
+        $rows = $import->lines()->whereNotNull('conflicts')->orderBy('line')->limit(self::SHOWN_ROWS)->get()->map(static fn (VehicleImportRow $row): array => $row->entry())->all();
 
         foreach (self::LISTED as $status) {
             $left = self::SHOWN_ROWS - count($rows);
@@ -307,13 +338,13 @@ class FahrzeugImportController extends Controller
                 $query->whereNotNull('notes');
             }
 
-            foreach ($query->get() as $row) {
+            foreach ($query->whereNull('conflicts')->get() as $row) {
                 $rows[] = $row->entry();
             }
         }
 
         $listed = $import->lines()->where('status', '!=', VehicleImporter::UNCHANGED)->count()
-            + $import->lines()->where('status', VehicleImporter::UNCHANGED)->whereNotNull('notes')->count();
+            + $import->lines()->where('status', VehicleImporter::UNCHANGED)->where(static fn ($q) => $q->whereNotNull('notes')->orWhereNotNull('conflicts'))->count();
 
         return [$rows, $listed];
     }

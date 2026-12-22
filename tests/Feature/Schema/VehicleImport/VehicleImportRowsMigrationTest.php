@@ -29,6 +29,8 @@ afterEach(function (): void {
 });
 
 it('keeps a run made before through down and up: its rows, its plan and its counts, and the schema as before', function (): void {
+    // The schema as this migration left it: without the columns a later one adds to its table (D-546).
+    (require database_path('migrations/2026_12_22_000100_vehicle_corrections.php'))->down();
     $before = SchemaFingerprint::of(DB::connection());
     $migration = vehicleImportRowsMigration();
 

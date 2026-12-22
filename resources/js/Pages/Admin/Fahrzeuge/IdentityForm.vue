@@ -8,10 +8,12 @@
  * change is refused (EditStamp), and what was typed stays.
  */
 
-import { useForm } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { Link, useForm } from '@inertiajs/vue3'
+import { computed, nextTick, ref } from 'vue'
 import { focusRefused } from '../../../composables/admin/focusRefused'
+import { xsrfToken } from '../../../composables/admin/preferences'
 import { stampHeaders } from '../../../composables/admin/useDirtyForm'
+import { decimal } from '../../../format'
 
 const props = defineProps<{
     vehicleId: number
@@ -22,9 +24,13 @@ const props = defineProps<{
     stamp: string | null
     /** `gutachten`: a car typed from a Gutachten — the document's fields and the page; otherwise the papers'. */
     kind?: string
+    /** A released Gutachten or an order rests on the car: before the save, what it changes in the shop, and a reason (D-546). */
+    locked?: boolean
 }>()
 
 const fromDocument = computed(() => props.kind === 'gutachten')
+/* A car of the vehicle list (or a development car): a year alone where the month is not known, the power optional (D-516). */
+const fromList = computed(() => props.kind === 'liste' || props.kind === 'entwicklung')
 
 const emit = defineEmits<{ done: []; cancel: [] }>()
 
@@ -42,12 +48,76 @@ const form = useForm({
     body_form: props.values.body_form ?? '',
     drive_axle: props.values.drive_axle ?? '',
     source_page: props.values.source_page ?? '',
+    reason: '',
 })
 
 const errors = computed(() => form.errors as Record<string, string | undefined>)
 
+/* What the correction changes in the shop, asked of the server before a save on a car something rests on (D-546). */
+interface Impact {
+    answers: number
+    documents: { id: number; label: string; href: string }[]
+    orders: number
+    needsReason: boolean
+}
+
+const impact = ref<Impact | null>(null)
+const asking = ref(false)
+const askFailed = ref(false)
+
+const impactLine = computed(() => {
+    const n = impact.value?.answers ?? 0
+
+    return n === 0 ? 'Diese Änderung ändert keine Antwort im Shop.' : n === 1 ? 'Diese Änderung ändert 1 Antwort im Shop.' : `Diese Änderung ändert ${decimal(n, 0)} Antworten im Shop.`
+})
+
+async function ask(): Promise<void> {
+    asking.value = true
+    askFailed.value = false
+    form.clearErrors()
+
+    try {
+        const response = await fetch(`/admin/fahrzeuge/${props.vehicleId}/angaben/folgen`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': xsrfToken() },
+            body: JSON.stringify(form.data()),
+        })
+
+        if (response.status === 422) {
+            const body = (await response.json()) as { errors?: Record<string, string[]> }
+
+            form.setError(Object.fromEntries(Object.entries(body.errors ?? {}).map(([key, messages]) => [key, messages[0] ?? ''])) as never)
+            focusRefused('.fk-form')
+
+            return
+        }
+
+        if (!response.ok) {
+            askFailed.value = true
+
+            return
+        }
+
+        impact.value = (await response.json()) as Impact
+        await nextTick()
+        document.getElementById('fk-reason')?.focus()
+    } catch {
+        askFailed.value = true
+    } finally {
+        asking.value = false
+    }
+}
+
 function save(): void {
-    if (form.processing) {
+    if (form.processing || asking.value) {
+        return
+    }
+
+    // Something rests on the car: first what the change moves, then the save with its reason.
+    if (props.locked && impact.value === null) {
+        void ask()
+
         return
     }
 
@@ -57,6 +127,12 @@ function save(): void {
         onSuccess: () => emit('done'),
         onError: () => focusRefused('.fk-form'),
     })
+}
+
+/* Back to the fields: a change there asks the server again. */
+function back(): void {
+    impact.value = null
+    void nextTick(() => document.getElementById('fk-make')?.focus())
 }
 </script>
 
@@ -105,7 +181,7 @@ function save(): void {
                 <p id="fk-eg-err" class="form-field__error">{{ errors.eg_number }}</p>
             </div>
             <div v-if="!fromDocument" class="form-field">
-                <label class="form-field__label" for="fk-kw">Leistung in kW <span class="fk-field">(Feld P.2)</span></label>
+                <label class="form-field__label" for="fk-kw">Leistung in kW <span class="fk-field">(Feld P.2{{ fromList ? ', optional' : '' }})</span></label>
                 <input id="fk-kw" v-model="form.power_kw" class="input fk-short num" type="text" inputmode="numeric" maxlength="4" autocomplete="off" :aria-invalid="errors.power_kw ? 'true' : undefined" aria-describedby="fk-kw-help fk-kw-err">
                 <p id="fk-kw-help" class="form-field__help">Die erste Zahl in Feld P.2.</p>
                 <p id="fk-kw-err" class="form-field__error">{{ errors.power_kw }}</p>
@@ -114,16 +190,16 @@ function save(): void {
                 <div class="fk-pair">
                     <div class="form-field">
                         <label class="form-field__label" for="fk-from">Gebaut ab</label>
-                        <input id="fk-from" v-model="form.build_from" class="input num" type="text" inputmode="decimal" maxlength="7" autocomplete="off" placeholder="MM.JJJJ" :aria-invalid="errors.build_from ? 'true' : undefined" aria-describedby="fk-window-help fk-from-err">
+                        <input id="fk-from" v-model="form.build_from" class="input num" type="text" inputmode="decimal" maxlength="7" autocomplete="off" :placeholder="fromList ? 'MM.JJJJ oder JJJJ' : 'MM.JJJJ'" :aria-invalid="errors.build_from ? 'true' : undefined" aria-describedby="fk-window-help fk-from-err">
                         <p id="fk-from-err" class="form-field__error">{{ errors.build_from }}</p>
                     </div>
                     <div class="form-field">
                         <label class="form-field__label" for="fk-to">Gebaut bis <span class="fk-optional">(optional)</span></label>
-                        <input id="fk-to" v-model="form.build_to" class="input num" type="text" inputmode="decimal" maxlength="7" autocomplete="off" placeholder="MM.JJJJ" :aria-invalid="errors.build_to ? 'true' : undefined" aria-describedby="fk-window-help fk-to-err">
+                        <input id="fk-to" v-model="form.build_to" class="input num" type="text" inputmode="decimal" maxlength="7" autocomplete="off" :placeholder="fromList ? 'MM.JJJJ oder JJJJ' : 'MM.JJJJ'" :aria-invalid="errors.build_to ? 'true' : undefined" aria-describedby="fk-window-help fk-to-err">
                         <p id="fk-to-err" class="form-field__error">{{ errors.build_to }}</p>
                     </div>
                 </div>
-                <p id="fk-window-help" class="form-field__help">Monat und Jahr, von wann bis wann das Fahrzeug in dieser Variante gebaut wird – nicht die Erstzulassung aus Feld B. „Gebaut bis“ bleibt leer, wenn es noch gebaut wird.</p>
+                <p id="fk-window-help" class="form-field__help">Monat und Jahr, von wann bis wann das Fahrzeug in dieser Variante gebaut wird – nicht die Erstzulassung aus Feld B. <template v-if="fromList">Ist der Monat nicht bekannt, nur das Jahr. </template>„Gebaut bis“ bleibt leer, wenn es noch gebaut wird.</p>
             </div>
             <div class="form-field">
                 <label class="form-field__label" for="fk-body">Karosserie <span class="fk-optional">(optional)</span></label>
@@ -148,8 +224,29 @@ function save(): void {
             </div>
         </div>
 
+        <!-- Something rests on the car (D-546): what the change moves in the shop, then a reason for the Protokoll. -->
+        <div v-if="impact" class="fk-impact" role="group" aria-labelledby="fk-impact-h" data-correction-impact>
+            <p id="fk-impact-h" class="fk-impact__lead">{{ impactLine }}</p>
+            <p v-if="impact.documents.length" class="fk-impact__docs">
+                {{ impact.documents.length === 1 ? 'Das Fahrzeug steht im Gutachten' : 'Das Fahrzeug steht in den Gutachten' }}
+                <template v-for="(document, i) in impact.documents" :key="document.id"><template v-if="i > 0">, </template><Link :href="document.href" class="fs-link">{{ document.label }}</Link></template>.
+            </p>
+            <p v-if="impact.orders > 0" class="fk-impact__docs">
+                {{ impact.orders === 1 ? 'Es steht in einer Bestellung' : `Es steht in ${decimal(impact.orders, 0)} Bestellungen` }}. Bestellungen behalten die Angaben vom Kauf.
+            </p>
+            <div class="form-field">
+                <label class="form-field__label" for="fk-reason">Warum korrigierst du die Angaben? <span class="fk-field">(kommt ins Protokoll)</span></label>
+                <textarea id="fk-reason" v-model="form.reason" class="input fk-reason" rows="2" maxlength="500" :aria-invalid="errors.reason ? 'true' : undefined" aria-describedby="fk-reason-err"></textarea>
+                <p id="fk-reason-err" class="form-field__error">{{ errors.reason }}</p>
+            </div>
+        </div>
+        <p v-if="askFailed" class="adm-alert" role="alert">Was die Änderung im Shop ändert, ließ sich gerade nicht prüfen. Versuch es bitte noch einmal.</p>
+
         <div class="fk-actions">
-            <button class="btn btn--primary" type="submit" :disabled="form.processing || !form.isDirty" :aria-busy="form.processing ? 'true' : undefined">Korrektur speichern</button>
+            <button class="btn btn--primary" type="submit" :disabled="form.processing || asking || !form.isDirty" :aria-busy="form.processing || asking ? 'true' : undefined">
+                {{ locked && !impact ? 'Weiter: Auswirkung prüfen' : 'Korrektur speichern' }}
+            </button>
+            <button v-if="impact" class="btn btn--secondary" type="button" :disabled="form.processing" @click="back">Zurück zu den Angaben</button>
             <button class="btn btn--secondary" type="button" :disabled="form.processing" @click="emit('cancel')">Abbrechen</button>
         </div>
     </form>
@@ -191,6 +288,28 @@ function save(): void {
 .fk-optional {
     font-weight: 400;
     color: var(--c-ink-3);
+}
+
+.fk-impact {
+    display: grid;
+    gap: var(--sp-8);
+    padding: var(--sp-16);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-control);
+    background: var(--c-warn-tint);
+}
+
+.fk-impact__lead {
+    margin: 0;
+    font-weight: 600;
+}
+
+.fk-impact__docs {
+    margin: 0;
+}
+
+.fk-reason {
+    max-width: calc(60 * var(--ch-text));
 }
 
 .fk-actions {

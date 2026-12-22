@@ -20,11 +20,13 @@ use App\Services\Admin\Approvals\DocumentConditions;
 use App\Services\Admin\Approvals\FitmentRows;
 use App\Services\Admin\AuditTrail;
 use App\Services\Admin\Vehicles\VehicleCorrection;
+use App\Services\Admin\Vehicles\VehicleImpact;
 use App\Support\EditStamp;
 use App\Support\GermanFormat;
 use App\Support\SearchTerm;
 use App\Support\VehicleName;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -209,6 +211,11 @@ class FahrzeugeController extends Controller
                 'removeWhy' => $removal === $kept ? null : $removal,
                 'documents' => $lock['documents'] ?? [],
                 'drafts' => $kept === null ? VehicleCorrection::drafts($vehicle) : [],
+                // Something rests on the car: a correction is asked first — its effect on the shop's answers, and a reason (D-546).
+                'locked' => $lock !== null,
+                'lockLine' => $lock === null ? null : VehicleCorrection::impactLine($lock),
+                // The fields marked „manuell korrigiert“: the next import of the list names a conflict for each (D-546).
+                'corrected' => VehicleCorrection::corrected($vehicle),
             ],
             'bodyForms' => DocumentConditions::BODY_FORMS,
             'drives' => array_values(array_diff(DocumentConditions::DRIVES, ['Allradlenkung'])),
@@ -282,12 +289,29 @@ class FahrzeugeController extends Controller
     }
 
     /**
-     * „Angaben korrigieren“ (the admin audit's F-17, B3, D-537): the details of a car a person added, while no released
-     * Gutachten and no order rests on it — asked again under the lock, so one arriving meanwhile still keeps it as it is.
+     * The columns a correction writes: a car typed from a Gutachten, what the document names and the page; a car of the vehicle
+     * list, the papers' fields with the period as the list records it (D-516); a car typed by hand, the papers' details.
+     *
+     * @return array<string, mixed>
      */
-    public function correct(VehicleCorrectionRequest $request, Vehicle $vehicle): RedirectResponse
+    private static function correction(VehicleCorrectionRequest $request): array
     {
-        DB::transaction(function () use ($request, $vehicle): void {
+        return match (true) {
+            $request->fromDocument() => $request->documentCar(),
+            $request->fromList() => $request->listCar(),
+            default => Arr::only($request->car(), VehicleCorrection::FIELDS),
+        };
+    }
+
+    /**
+     * „Angaben korrigieren“ (the admin audit's F-17, B3, D-537; every car since D-546): asked again under the lock. Each field
+     * changed is marked „manuell korrigiert“, so the next import of the list names it as a conflict instead of overwriting it.
+     * Where a released Gutachten or an order rests on the car, the save needs a short reason, and the Protokoll keeps it with
+     * the Gutachten and the number of the shop's answers the change moved (VehicleImpact). Orders keep their copy (R-12).
+     */
+    public function correct(VehicleCorrectionRequest $request, Vehicle $vehicle, VehicleImpact $impact): RedirectResponse
+    {
+        $moved = DB::transaction(function () use ($request, $vehicle, $impact): ?int {
             $locked = Vehicle::query()->lockForUpdate()->findOrFail($vehicle->id);
             $refusal = VehicleCorrection::refusal($locked);
 
@@ -296,20 +320,64 @@ class FahrzeugeController extends Controller
             }
 
             EditStamp::guard($request, VehicleCorrection::state($locked->id));
-            // A car typed from a Gutachten: what the document names and the page; a car typed by hand: the papers' details.
-            $changes = $request->fromDocument() ? $request->documentCar() : Arr::only($request->car(), VehicleCorrection::FIELDS);
+            $changes = self::correction($request);
             $before = array_map(static fn (mixed $value): mixed => $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value, $locked->only(array_keys($changes)));
+            $lock = VehicleCorrection::lock($locked);
+            $reason = $request->reason();
 
-            $locked->forceFill($changes)->save();
+            if ($lock !== null && mb_strlen((string) $reason) < VehicleCorrection::REASON_MIN) {
+                throw ValidationException::withMessages(['reason' => 'Schreib kurz, warum du die Angaben korrigierst – das Fahrzeug steht in einem freigegebenen Gutachten oder einer Bestellung. Der Grund kommt ins Protokoll.']);
+            }
+
+            $moved = $lock === null ? null : $impact->of($locked, static function (Vehicle $car) use ($changes): void {
+                $car->forceFill($changes)->save();
+            })['answers'];
+
+            $locked->forceFill([...$changes, 'corrections' => VehicleCorrection::marks($locked, $before, $changes, (int) $request->admin()->id)])->save();
 
             AuditTrail::record($request->admin(), 'vehicle.corrected', [
                 'vehicle' => VehicleName::from($locked).' · '.GermanFormat::keyNumbers($locked->hsn, $locked->tsn),
                 'old' => $before,
                 'new' => $changes,
+                ...($reason === null ? [] : ['reason' => $reason]),
+                ...($lock === null ? [] : ['documents' => array_column($lock['documents'], 'label'), 'orders' => $lock['orders'], 'answers_changed' => $moved]),
             ], $locked);
+
+            return $moved;
         });
 
-        return back()->with('toast', 'Angaben korrigiert.');
+        return back()->with('toast', match ($moved) {
+            null => 'Angaben korrigiert.',
+            0 => 'Angaben korrigiert. Keine Antwort im Shop hat sich geändert.',
+            1 => 'Angaben korrigiert. 1 Antwort im Shop hat sich geändert.',
+            default => 'Angaben korrigiert. '.GermanFormat::integer($moved).' Antworten im Shop haben sich geändert.',
+        });
+    }
+
+    /**
+     * What this correction would change in the shop, before it is saved (D-546): the released Gutachten and orders that rest on
+     * the car and how many of the shop's answers for it would differ — worked out on the change inside a transaction that is
+     * rolled back. Nothing is written; the same form rules as the save, so a refused field is said here first.
+     */
+    public function impact(VehicleCorrectionRequest $request, Vehicle $vehicle, VehicleImpact $impact): JsonResponse
+    {
+        if (($refusal = VehicleCorrection::refusal($vehicle)) !== null) {
+            throw ValidationException::withMessages(['_vehicle' => $refusal]);
+        }
+
+        $changes = self::correction($request);
+        $lock = VehicleCorrection::lock($vehicle);
+        $answers = $impact->of($vehicle, static function (Vehicle $car) use ($changes): void {
+            $car->forceFill($changes)->save();
+        });
+
+        return response()->json([
+            'answers' => $answers['answers'],
+            'pairs' => $answers['pairs'],
+            'documents' => $lock['documents'] ?? [],
+            'orders' => $lock['orders'] ?? 0,
+            'needsReason' => $lock !== null,
+        ]);
     }
 
     /**

@@ -432,6 +432,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::put('/fahrzeuge/{vehicle}', [FahrzeugeController::class, 'update'])->whereNumber('vehicle')->name('fahrzeuge.update');
         // „Angaben korrigieren“ (the admin audit's F-17): a car typed by hand, while nothing refers to it (VehicleCorrection).
         Route::put('/fahrzeuge/{vehicle}/angaben', [FahrzeugeController::class, 'correct'])->whereNumber('vehicle')->middleware('throttle:30,1,fahrzeuge-korrigieren')->name('fahrzeuge.korrigieren');
+        // What a correction would change in the shop, before it is saved (D-546): asked, never written.
+        Route::post('/fahrzeuge/{vehicle}/angaben/folgen', [FahrzeugeController::class, 'impact'])->whereNumber('vehicle')->middleware('throttle:30,1,fahrzeuge-folgen')->name('fahrzeuge.folgen');
         // „Fahrzeug entfernen“ (Admin 2.1, item 3; B3, D-537): a car a person added, while nothing rests on it — soft (R-04).
         Route::delete('/fahrzeuge/{vehicle}', [FahrzeugeController::class, 'destroy'])->whereNumber('vehicle')->middleware('throttle:30,1,fahrzeuge-entfernen')->name('fahrzeuge.entfernen');
         // Fahrzeuge › Neues Fahrzeug (his admin items 1 and 3, D-296): a car typed from its papers, checked by hand.
@@ -447,6 +449,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/fahrzeuge/import/{import}', [FahrzeugImportController::class, 'show'])->whereNumber('import')->middleware(EnsureAdminMay::class.':imports,view')->name('fahrzeugimport.show');
         Route::get('/fahrzeuge/import/{import}/stand', [FahrzeugImportController::class, 'status'])->whereNumber('import')->middleware([EnsureAdminMay::class.':imports,view', 'throttle:120,1,fahrzeugimport-stand'])->name('fahrzeugimport.stand');
         Route::post('/fahrzeuge/import/{import}/zuordnung', [FahrzeugImportController::class, 'remap'])->whereNumber('import')->middleware('throttle:30,1,fahrzeugimport-zuordnung')->name('fahrzeugimport.zuordnung');
+        // A corrected car the file says otherwise (D-546): keep the correction, or take the file's value.
+        Route::post('/fahrzeuge/import/{import}/konflikt', [FahrzeugImportController::class, 'conflict'])->whereNumber('import')->middleware('throttle:120,1,fahrzeugimport-konflikt')->name('fahrzeugimport.konflikt');
         Route::post('/fahrzeuge/import/{import}/importieren', [FahrzeugImportController::class, 'apply'])->whereNumber('import')->middleware('throttle:10,1,fahrzeugimport-importieren')->name('fahrzeugimport.importieren');
         // Team: roles and their rights, the accounts that hold them, and the record of every change
         // (docs/admin/team-build-plan.md). Each write is refused on the server by its Form Request.
