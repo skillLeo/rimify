@@ -13,17 +13,19 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The cars a person added in the admin — typed by hand from their papers (`manuell_geprueft`) or from a Gutachten
- * (`gutachten`) — can be corrected and removed (the client's list Admin 2.1, item 3; B3, D-537). Removing is a soft delete
- * (R-04): the row stays, with everything that refers to it, and leaves the shop's selection and the admin's list.
+ * Every car can be corrected (the client's list Admin 2.1, item 3: „Sometimes the imported data is not that good“; B3, D-537,
+ * widened by D-546): a car typed by hand (`manuell_geprueft`), one typed from a Gutachten (`gutachten`), one from the vehicle
+ * list and a development car. Each field a person changes is marked „manuell korrigiert“ (`vehicles.corrections`), with what
+ * it said before: the next import of the list does not overwrite it silently — its Probelauf names the conflict, and the
+ * admin keeps the correction (the default) or takes the file's value.
  *
- * Both stop the moment something rests on the car: a released Gutachten that names it (published, superseded or withdrawn —
- * history that must stay explainable) or an order. Its details are then locked, and the way to change what a Gutachten
- * says about the car is a new Fassung of that Gutachten. A draft that names the car does not lock it — a draft is not an
- * answer yet — but a car still entered in a draft is taken out there first, so no draft points at a removed car.
+ * Where a released Gutachten (published, superseded or withdrawn) or an order rests on the car, the correction is still
+ * possible, but asked first: the page shows which Gutachten and how many of the shop's answers the change moves
+ * (VehicleImpact), and the save needs a short reason, which the Protokoll keeps. Orders keep what was sold (R-12).
  *
- * Cars from the vehicle list stay as the list delivers them: they change with its next import, and only the figures it
- * leaves empty (the axle loads and the top speed, R-03) are entered on the car's page. The development cars stay as seeded.
+ * Removing is a soft delete (R-04) and stops the moment something rests on the car: a released Gutachten or an order. A
+ * draft that names the car does not lock it — a draft is not an answer yet — but a car still entered in a draft is taken
+ * out there first, so no draft points at a removed car.
  */
 final class VehicleCorrection
 {
@@ -36,10 +38,19 @@ final class VehicleCorrection
     /** What a correction may change on a car typed from a Gutachten: what the document names, and the page (no key numbers, D-216). */
     public const DOCUMENT_FIELDS = ['make', 'model', 'variant', 'type_designation', 'eg_nummer_raw', 'body_form', 'drive_axle', 'source_page'];
 
-    /** The vehicle list's own word for where its cars come from. */
-    public const FROM_LIST = 'Kommt aus der Fahrzeugliste – Änderungen über den nächsten Import.';
+    /** The build period's columns: corrected together, as the form asks for them. */
+    public const PERIOD = ['build_from', 'build_to', 'build_from_year', 'build_from_month', 'build_to_year', 'build_to_month'];
 
-    public const FROM_DEVELOPMENT = 'Testfahrzeug aus den Entwicklungsdaten – bleibt, wie es ist.';
+    /** Each correctable column as the page and the Probelauf name it. */
+    public const LABELS = [
+        'make' => 'Hersteller', 'model' => 'Handelsbezeichnung', 'variant' => 'Variante', 'type_designation' => 'Fahrzeugtyp',
+        'hsn' => 'HSN', 'tsn' => 'TSN', 'eg_nummer_raw' => 'Feld K', 'power_kw' => 'Leistung', 'body_form' => 'Karosserie',
+        'drive_axle' => 'Antrieb', 'source_page' => 'Seite im Gutachten', 'build_from' => 'Bauzeitraum', 'build_to' => 'Bauzeitraum',
+        'build_from_year' => 'Bauzeitraum', 'build_from_month' => 'Bauzeitraum', 'build_to_year' => 'Bauzeitraum', 'build_to_month' => 'Bauzeitraum',
+    ];
+
+    /** The shortest reason the Protokoll takes for a correction something rests on. */
+    public const REASON_MIN = 5;
 
     /** `manuell`, `gutachten`, `liste` or `entwicklung`: which kind of car this is, for the page. */
     public static function kind(Vehicle $vehicle): string
@@ -55,6 +66,62 @@ final class VehicleCorrection
     public static function added(Vehicle $vehicle): bool
     {
         return in_array($vehicle->getAttribute('source'), self::ADDED, true);
+    }
+
+    /** A car of the vehicle list (or a development car): its build period may name a year without its month (D-516). */
+    public static function fromList(Vehicle $vehicle): bool
+    {
+        return ! self::added($vehicle);
+    }
+
+    /**
+     * The fields marked „manuell korrigiert“, each named once, in the form's order.
+     *
+     * @return list<string>
+     */
+    public static function corrected(Vehicle $vehicle): array
+    {
+        $marks = (array) ($vehicle->getAttribute('corrections') ?? []);
+
+        return array_values(array_unique(array_values(array_intersect_key(self::LABELS, $marks))));
+    }
+
+    /**
+     * The marks after a correction: each column that changed is „manuell korrigiert“, with what it said before the first
+     * correction — the value the list gave, which a later correction does not overwrite —, when and by whom. A column put
+     * back to that first value loses its mark: it says what the list says again.
+     *
+     * @param  array<string, mixed>  $before  the columns as they were
+     * @param  array<string, mixed>  $after  the columns as they are now
+     * @return array<string, array{list: mixed, at: string, by: int}>|null
+     */
+    public static function marks(Vehicle $vehicle, array $before, array $after, int $adminId): ?array
+    {
+        /** @var array<string, array{list: mixed, at: string, by: int}> $marks */
+        $marks = (array) ($vehicle->getAttribute('corrections') ?? []);
+        $value = static fn (mixed $v): ?string => $v === null || $v === '' ? null : ($v instanceof \DateTimeInterface ? $v->format('Y-m-d') : (string) $v);
+
+        foreach ($after as $column => $new) {
+            $old = $before[$column] ?? null;
+
+            if ($value($old) === $value($new)) {
+                continue;
+            }
+
+            $first = array_key_exists($column, $marks) ? $marks[$column]['list'] : $value($old);
+
+            if ($first === $value($new)) {
+                unset($marks[$column]);
+
+                continue;
+            }
+
+            $marks[$column] = ['list' => $first, 'at' => now()->toIso8601String(), 'by' => $adminId];
+        }
+
+        ksort($marks);
+
+        return $marks === [] ? null : $marks;
     }
 
     /** @return list<string> */
@@ -87,16 +154,10 @@ final class VehicleCorrection
         return $documents === [] && $orders === 0 ? null : ['documents' => $documents, 'orders' => $orders];
     }
 
-    /** Why this vehicle's details cannot be corrected; null where they can. */
+    /** Why this vehicle's details cannot be corrected; null where they can — every car but a removed one (D-546). */
     public static function refusal(Vehicle $vehicle): ?string
     {
-        if (! self::added($vehicle)) {
-            return self::sourceLine($vehicle);
-        }
-
-        $lock = self::lock($vehicle);
-
-        return $lock === null ? null : self::lockLine($lock);
+        return $vehicle->trashed() ? 'Dieses Fahrzeug ist entfernt. Seine Angaben bleiben, wie sie sind.' : null;
     }
 
     /** Why this vehicle cannot be removed; null where it can. */
@@ -104,10 +165,6 @@ final class VehicleCorrection
     {
         if ($vehicle->trashed()) {
             return 'Dieses Fahrzeug ist schon entfernt.';
-        }
-
-        if (! self::added($vehicle)) {
-            return self::sourceLine($vehicle);
         }
 
         $lock = self::lock($vehicle);
@@ -140,11 +197,6 @@ final class VehicleCorrection
             ->values()->all();
     }
 
-    public static function sourceLine(Vehicle $vehicle): string
-    {
-        return self::kind($vehicle) === 'entwicklung' ? self::FROM_DEVELOPMENT : self::FROM_LIST;
-    }
-
     /** @param array{documents: list<array{id: int, label: string, href: string}>, orders: int} $lock */
     public static function lockLine(array $lock): string
     {
@@ -159,11 +211,29 @@ final class VehicleCorrection
             $parts[] = $lock['orders'] === 1 ? 'in einer Bestellung' : 'in '.$lock['orders'].' Bestellungen';
         }
 
-        $line = 'Dieses Fahrzeug steht '.implode(' und ', $parts).'. Seine Angaben bleiben deshalb, wie sie sind, und es lässt sich nicht entfernen.';
+        return 'Dieses Fahrzeug steht '.implode(' und ', $parts).'. Es lässt sich deshalb nicht entfernen.';
+    }
 
-        return $lock['documents'] === []
-            ? $line
-            : $line.' Was ein Gutachten über das Fahrzeug sagt, änderst du über „Neue Fassung anlegen“ auf der Seite des Gutachtens.';
+    /**
+     * What a correction of a car something rests on is asked with (D-546): its answers move, its orders do not.
+     *
+     * @param  array{documents: list<array{id: int, label: string, href: string}>, orders: int}  $lock
+     */
+    public static function impactLine(array $lock): string
+    {
+        $parts = [];
+
+        if ($lock['documents'] !== []) {
+            $names = array_column($lock['documents'], 'label');
+            $parts[] = (count($names) === 1 ? 'im Gutachten ' : 'in den Gutachten ').self::listed($names);
+        }
+
+        if ($lock['orders'] > 0) {
+            $parts[] = $lock['orders'] === 1 ? 'in einer Bestellung' : 'in '.$lock['orders'].' Bestellungen';
+        }
+
+        return 'Dieses Fahrzeug steht '.implode(' und ', $parts).'. Eine Korrektur ändert die Antworten im Shop – vor dem Speichern siehst du, wie viele, und gibst einen kurzen Grund an.'
+            .($lock['orders'] > 0 ? ' Bestellungen behalten die Angaben vom Kauf.' : '');
     }
 
     /**
@@ -173,7 +243,8 @@ final class VehicleCorrection
      */
     public static function form(Vehicle $vehicle): array
     {
-        $month = static fn (mixed $date): string => $date instanceof \DateTimeInterface ? $date->format('m.Y') : '';
+        // The period as the car records it (D-516): `MM.JJJJ`, or the year alone where the month is not known.
+        $part = static fn (mixed $year, mixed $month): string => $year === null ? '' : ($month === null ? (string) $year : sprintf('%02d.%04d', (int) $month, (int) $year));
 
         return [
             'make' => (string) $vehicle->make,
@@ -184,8 +255,8 @@ final class VehicleCorrection
             'tsn' => (string) $vehicle->tsn,
             'eg_number' => (string) $vehicle->getAttribute('eg_nummer_raw'),
             'power_kw' => $vehicle->getAttribute('power_kw') === null ? '' : (string) $vehicle->getAttribute('power_kw'),
-            'build_from' => $month($vehicle->build_from),
-            'build_to' => $month($vehicle->build_to),
+            'build_from' => $part($vehicle->build_from_year, $vehicle->build_from_month),
+            'build_to' => $part($vehicle->build_to_year, $vehicle->build_to_month),
             'body_form' => (string) $vehicle->getAttribute('body_form'),
             'drive_axle' => (string) $vehicle->getAttribute('drive_axle'),
             'source_page' => $vehicle->getAttribute('source_page') === null ? '' : (string) $vehicle->getAttribute('source_page'),
@@ -199,7 +270,7 @@ final class VehicleCorrection
      */
     public static function state(int $id, bool $lock = false): array
     {
-        $row = DB::table('vehicles')->where('id', $id)->when($lock, static fn ($q) => $q->lockForUpdate())->first([...self::FIELDS, 'source_page']);
+        $row = DB::table('vehicles')->where('id', $id)->when($lock, static fn ($q) => $q->lockForUpdate())->first([...self::FIELDS, 'build_from_year', 'build_from_month', 'build_to_year', 'build_to_month', 'source_page']);
 
         return $row === null ? [] : (array) $row;
     }

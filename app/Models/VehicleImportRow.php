@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $reason
  * @property string|null $dup_key
  * @property int|null $number
+ * @property list<array{field: string, label: string, ours: string, theirs: string}>|null $conflicts corrected fields the file says otherwise (D-546)
+ * @property bool $take_import the admin's choice for them: false keeps the correction, true takes the file's value
  */
 class VehicleImportRow extends Model
 {
@@ -60,6 +62,8 @@ class VehicleImportRow extends Model
             'changes' => 'array',
             'notes' => 'array',
             'fills' => 'array',
+            'conflicts' => 'array',
+            'take_import' => 'boolean',
         ];
     }
 
@@ -98,7 +102,7 @@ class VehicleImportRow extends Model
     /**
      * The row's entry as the Probelauf shows it — the shape VehicleImporter::fingerprint() reads.
      *
-     * @return array{line: string, label: string, keys: string|null, status: string, vehicle: int|null, changes: list<string>, notes: list<string>, reason: string|null}
+     * @return array{line: string, label: string, keys: string|null, status: string, vehicle: int|null, changes: list<string>, notes: list<string>, reason: string|null, conflicts: list<array{field: string, label: string, ours: string, theirs: string}>, takeImport: bool}
      */
     public function entry(): array
     {
@@ -112,6 +116,9 @@ class VehicleImportRow extends Model
             'changes' => $this->getAttribute('changes') ?? [],
             'notes' => $this->notes ?? [],
             'reason' => $this->reason,
+            // A correction the file says otherwise, and what the admin chose for it (D-546): part of the plan, so a choice changes it.
+            'conflicts' => $this->conflicts ?? [],
+            'takeImport' => (bool) $this->take_import,
         ];
     }
 }

@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $build_from_month
  * @property int|null $build_to_year null: still built (R-02)
  * @property int|null $build_to_month
+ * @property array<string, array{list: mixed, at: string, by: int}>|null $corrections fields marked „manuell korrigiert“ (D-546)
  * @property string|null $body_form_raw the dataset's own form name, for the selector only (D-519)
  * @property int|null $axle_load_front_kg
  * @property int|null $axle_load_rear_kg
@@ -108,6 +109,8 @@ class Vehicle extends Model
             'needs_review' => 'boolean',
             'is_demo' => 'boolean',
             'raw' => 'array',
+            // The fields a person corrected — „manuell korrigiert“ —, each with what it said before (D-546).
+            'corrections' => 'array',
             'imported_at' => 'immutable_datetime',
         ];
     }

@@ -40,7 +40,7 @@ type Check = {
     unchecked: string | null
 }
 
-function page(gaps: Gap[], implausible: Check[] = []) {
+function page(gaps: Gap[], implausible: Check[] = [], extra: Record<string, unknown> = {}) {
     return mount(ImportRun, {
         props: {
             run: {
@@ -70,6 +70,7 @@ function page(gaps: Gap[], implausible: Check[] = []) {
             hiddenRows: 0,
             planHash: 'x',
             can: { remap: true, apply: true },
+            ...extra,
         },
         global: {
             stubs: {
@@ -242,5 +243,24 @@ describe('Fahrzeuge › Import › a run the server works on', () => {
         expect(wrapper.find('#fr-h-failed').text()).toBe('Probelauf abgebrochen')
         expect(wrapper.find('a[href="/admin/fahrzeuge/import"]').exists()).toBe(true)
         expect(wrapper.find('[role="progressbar"]').exists()).toBe(false)
+    })
+
+    it('names a corrected car the file says otherwise, keeps the correction unless the admin takes the file\'s value (D-546) @admin-3', async () => {
+        const { router } = await import('@inertiajs/vue3')
+        const row = {
+            line: '2', label: 'Testmarke Modell 2.0 Limousine', keys: '0005 · ZA1', status: 'unchanged', vehicle: 1, changes: [], notes: [], reason: null,
+            conflicts: [{ field: 'power_kw', label: 'Leistung', ours: '120', theirs: '110' }], takeImport: false,
+        }
+        const wrapper = page([], [], { rows: [row] })
+        const block = wrapper.find('[data-import-conflicts]')
+
+        expect(block.find('h3').text()).toBe('Manuell korrigiert – die Datei sagt etwas anderes')
+        expect(block.find('.fr-conflict__field').text()).toBe('LeistungKorrektur: 120 · Datei: 110')
+        expect((block.findAll('input[type="radio"]')[0]!.element as HTMLInputElement).checked).toBe(true)
+        expect(wrapper.find('.fr-rows .fr-detail').text()).toBe('Behält die Korrektur: Leistung')
+
+        await block.findAll('input[type="radio"]')[1]!.trigger('change')
+
+        expect(router.post).toHaveBeenLastCalledWith('/admin/fahrzeuge/import/7/konflikt', { line: 2, take: true }, expect.anything())
     })
 })

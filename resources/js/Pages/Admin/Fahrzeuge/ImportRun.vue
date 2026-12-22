@@ -43,6 +43,9 @@ interface PlanRow {
     changes: string[]
     notes: string[]
     reason: string | null
+    /** Fields a person corrected that the file says otherwise (D-546), and the choice for them: false keeps the correction. */
+    conflicts?: { field: string; label: string; ours: string; theirs: string }[]
+    takeImport?: boolean
 }
 
 type RunStatus = 'uploading' | 'reading' | 'checking' | 'previewed' | 'applying' | 'applied' | 'failed'
@@ -63,7 +66,7 @@ const props = defineProps<{
         format: string
         status: RunStatus
         statusLabel: string
-        summary: Partial<Record<Status | 'unread', number>>
+        summary: Partial<Record<Status | 'unread' | 'conflicts' | 'taken', number>>
         by: string | null
         at: string | null
         rowCount: number
@@ -124,7 +127,25 @@ const s = computed(() => props.run.summary)
 const ready = computed(() => props.missing.length === 0)
 /* A Probelauf to show: the server is done with the file (or imports it), and every row is decided. */
 const decided = computed(() => ['previewed', 'applying', 'applied'].includes(props.run.status) && Object.keys(props.run.summary).length > 0)
-const importable = computed(() => (s.value.create ?? 0) + (s.value.update ?? 0) + (s.value.merge ?? 0))
+const importable = computed(() => (s.value.create ?? 0) + (s.value.update ?? 0) + (s.value.merge ?? 0) + (s.value.taken ?? 0))
+
+/* Corrected cars the file says otherwise (D-546): each keeps its correction until the admin takes the file's value. */
+const conflictRows = computed(() => props.rows.filter((row) => (row.conflicts?.length ?? 0) > 0))
+const choosing = ref<string | null>(null)
+
+function choose(row: PlanRow, take: boolean): void {
+    if (row.takeImport === take || choosing.value !== null) {
+        return
+    }
+
+    choosing.value = row.line
+    router.post(`/admin/fahrzeuge/import/${props.run.id}/konflikt`, { line: Number(row.line), take }, {
+        preserveScroll: true,
+        onFinish: () => {
+            choosing.value = null
+        },
+    })
+}
 
 const context = computed(() => {
     const rows = props.run.rowCount === 1 ? '1 Zeile' : `${decimal(props.run.rowCount, 0)} Zeilen`
@@ -290,6 +311,12 @@ function detail(row: PlanRow): string[] {
         lines.push(`${row.status === 'merge' ? 'Füllt' : 'Ändert'}: ${[...new Set(row.changes.map((c) => COLUMN[c] ?? c))].join(', ')}`)
     }
 
+    if (row.conflicts?.length) {
+        const fields = row.conflicts.map((c) => c.label).join(', ')
+
+        lines.push(row.takeImport ? `Überschreibt die Korrektur: ${fields}` : `Behält die Korrektur: ${fields}`)
+    }
+
     return [...lines, ...row.notes]
 }
 
@@ -302,6 +329,7 @@ const confirmText = computed(() => {
         { n: s.value.create ?? 0, verb: 'anlegen' },
         { n: s.value.update ?? 0, verb: 'ändern' },
         { n: s.value.merge ?? 0, verb: 'ergänzen' },
+        { n: s.value.taken ?? 0, verb: 'mit dem Wert aus der Datei überschreiben' },
     ].filter((step) => step.n > 0)
     const parts = steps.map((step, i) => (i === 0 ? `${decimal(step.n, 0)} ${step.n === 1 ? 'Fahrzeug' : 'Fahrzeuge'} ${step.verb}` : `${decimal(step.n, 0)} ${step.verb}`))
     const title = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} und ${parts[parts.length - 1]}` : (parts[0] ?? '')
@@ -447,6 +475,36 @@ function runImport(): void {
                 </ul>
             </div>
 
+            <!-- Corrected by a person, said otherwise by the file (D-546): never overwritten without a choice. -->
+            <div v-if="conflictRows.length" class="fr-conflicts" data-import-conflicts>
+                <h3 id="fr-h-conflicts" class="fr-gaps__title">Manuell korrigiert – die Datei sagt etwas anderes</h3>
+                <p class="adm-note">
+                    Diese Fahrzeuge hat jemand im Admin korrigiert. Ohne deine Wahl behält der Import die Korrektur. Wählst du „Importwert übernehmen“,
+                    schreibt er den Wert aus der Datei, und das Feld gilt nicht mehr als korrigiert.
+                </p>
+                <ul class="fr-conflicts__list" aria-labelledby="fr-h-conflicts">
+                    <li v-for="row in conflictRows" :key="row.line" class="fr-conflict" :data-conflict-line="row.line">
+                        <p class="fr-conflict__car"><span class="fr-line-word">Zeile </span>{{ row.line }} · {{ row.label || '–' }} <span v-if="row.keys" class="fr-keys">{{ row.keys }}</span></p>
+                        <dl class="fr-conflict__fields">
+                            <div v-for="conflict in row.conflicts" :key="conflict.field" class="fr-conflict__field">
+                                <dt>{{ conflict.label }}</dt>
+                                <dd>Korrektur: <strong>{{ conflict.ours }}</strong> · Datei: {{ conflict.theirs }}</dd>
+                            </div>
+                        </dl>
+                        <div class="fr-conflict__choice" role="radiogroup" :aria-label="`Zeile ${row.line}: Korrektur oder Importwert`">
+                            <label class="fr-conflict__option">
+                                <input type="radio" :name="`fr-take-${row.line}`" :checked="!row.takeImport" :disabled="run.status !== 'previewed' || !can.apply || choosing !== null" @change="choose(row, false)">
+                                Korrektur behalten
+                            </label>
+                            <label class="fr-conflict__option">
+                                <input type="radio" :name="`fr-take-${row.line}`" :checked="row.takeImport === true" :disabled="run.status !== 'previewed' || !can.apply || choosing !== null" @change="choose(row, true)">
+                                Importwert übernehmen
+                            </label>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
             <div v-if="rows.length" class="adm-panel fr-rows">
                 <table class="adm-table">
                     <caption class="visually-hidden">Zeilen der Datei, die sich ändern, bleiben oder abgelehnt sind</caption>
@@ -586,6 +644,61 @@ function runImport(): void {
 
 .fr-count--bad dd {
     color: var(--c-bad);
+}
+
+.fr-conflicts {
+    display: grid;
+    gap: var(--sp-8);
+    margin-block: var(--sp-16);
+}
+
+.fr-conflicts__list {
+    display: grid;
+    gap: var(--sp-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fr-conflict {
+    display: grid;
+    gap: var(--sp-8);
+    padding: var(--sp-12) var(--sp-16);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-control);
+}
+
+.fr-conflict__car,
+.fr-conflict__fields {
+    margin: 0;
+}
+
+.fr-conflict__field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-8);
+}
+
+.fr-conflict__field dt {
+    min-width: calc(14 * var(--ch-text));
+    color: var(--c-ink-3);
+}
+
+.fr-conflict__field dd {
+    margin: 0;
+}
+
+.fr-conflict__choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-16);
+}
+
+.fr-conflict__option {
+    display: inline-flex;
+    gap: var(--sp-8);
+    align-items: center;
+    min-height: 44px;
 }
 
 .fr-rows {

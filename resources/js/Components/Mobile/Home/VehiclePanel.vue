@@ -124,13 +124,14 @@ function removeVehicle(): void {
 }
 
 /*
- * Without a vehicle: a fixed height, so a drill step, a search or a change of tab never moves the homepage under the
- * panel; the list scrolls inside. Tall enough for five rows of the list at 390 px.
+ * Without a vehicle: one height, so a drill step, a search or a change of tab never moves the homepage under the panel;
+ * the list scrolls inside. Tall enough for five rows of the list at 390 px; taller only where the „Zuletzt gewählt“ chips
+ * would leave the list fewer than three and a half rows (D-544).
  */
 .vpanel--pick {
     display: flex;
     flex-direction: column;
-    height: 30rem;
+    min-height: 30rem;
 }
 
 .vpanel__selector {

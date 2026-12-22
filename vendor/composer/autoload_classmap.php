@@ -666,6 +666,7 @@ return array(
     'App\\Services\\Admin\\Vehicles\\Import\\PlanChanged' => $baseDir . '/app/Services/Admin/Vehicles/Import/PlanChanged.php',
     'App\\Services\\Admin\\Vehicles\\Import\\VehicleImportWork' => $baseDir . '/app/Services/Admin/Vehicles/Import/VehicleImportWork.php',
     'App\\Services\\Admin\\Vehicles\\VehicleCorrection' => $baseDir . '/app/Services/Admin/Vehicles/VehicleCorrection.php',
+    'App\\Services\\Admin\\Vehicles\\VehicleImpact' => $baseDir . '/app/Services/Admin/Vehicles/VehicleImpact.php',
     'App\\Services\\Admin\\Vehicles\\VehicleImporter' => $baseDir . '/app/Services/Admin/Vehicles/VehicleImporter.php',
     'App\\Services\\Admin\\Vehicles\\VehicleMerge' => $baseDir . '/app/Services/Admin/Vehicles/VehicleMerge.php',
     'App\\Services\\Commerce\\CheckoutShown' => $baseDir . '/app/Services/Commerce/CheckoutShown.php',

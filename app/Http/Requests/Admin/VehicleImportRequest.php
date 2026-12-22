@@ -20,7 +20,9 @@ use Illuminate\Validation\Rule;
  *   - fahrzeugimport.hochladen — a file announced (`imports` × create): its name, size and source, no size limit (D-462);
  *   - fahrzeugimport.teil, fahrzeugimport.fertig — its parts, and the file complete: only the person who announced it;
  *   - fahrzeugimport.zuordnung — the same file under another mapping;
- *   - fahrzeugimport.importieren — the Probelauf applied (and the vehicles' create and edit rights).
+ *   - fahrzeugimport.importieren — the Probelauf applied (and the vehicles' create and edit rights);
+ *   - fahrzeugimport.konflikt — for a row whose corrected car the file says otherwise, „Korrektur behalten“ or „Importwert
+ *     übernehmen“ (D-546): a choice of what the import writes, so the right to import.
  */
 class VehicleImportRequest extends FormRequest
 {
@@ -39,7 +41,7 @@ class VehicleImportRequest extends FormRequest
             'teil', 'fertig' => $import instanceof VehicleImport && $user->can('upload', $import),
             // Whether the run is still a Probelauf is asked under its lock (VehicleImporter::remap), and answered in words.
             'zuordnung' => $import instanceof VehicleImport && $user->can('preview', VehicleImport::class),
-            'importieren' => $import instanceof VehicleImport && $user->can('apply', $import),
+            'importieren', 'konflikt' => $import instanceof VehicleImport && $user->can('apply', $import),
             default => $user->can('viewAny', VehicleImport::class),
         };
     }
@@ -65,6 +67,10 @@ class VehicleImportRequest extends FormRequest
             // The Probelauf the page showed (VehicleImporter::fingerprint): what is imported is what was seen.
             'importieren' => [
                 'plan' => ['nullable', 'string', 'size:64'],
+            ],
+            'konflikt' => [
+                'line' => ['required', 'integer', 'min:1'],
+                'take' => ['required', 'boolean'],
             ],
             default => [],
         };

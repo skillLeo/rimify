@@ -155,8 +155,9 @@ const filtersOpen = ref(false)
 const seasons = computed(() => props.achsen.facets.seasons)
 const brands = computed(() => props.achsen.facets.brands)
 const filter = computed(() => props.achsen.filter)
-const filterable = computed(() => seasons.value.length > 1 || brands.value.length > 1)
-const filtersOn = computed(() => filter.value.seasons.length + filter.value.brands.length)
+const filterable = computed(() => seasons.value.length > 0 || brands.value.length > 1)
+/* The season is no filter to switch off: one is always chosen (D-545), so only the makers count. */
+const filtersOn = computed(() => filter.value.brands.length)
 const detailsCard = ref<TyreCardView | null>(null)
 const detailsOpen = ref(false)
 const front = computed(() => rows.value.find((row) => row.axle === 'vorne')?.chosen ?? null)
@@ -213,8 +214,12 @@ function toggle(values: string[], value: string): string[] {
     return values.includes(value) ? values.filter((v) => v !== value) : [...values, value]
 }
 
-function filterSeasons(value: string): void {
-    reload({ saison: toggle(filter.value.seasons, value).join(','), ...FIRST_PAGES })
+/* One season for the set, never none and never two (the client's lists: Storefront 2.1 item 18, D-545): the tyres chosen in
+   another season go with the change — the server would not keep them either. */
+function chooseSeason(value: string): void {
+    if (value !== filter.value.season) {
+        reload({ saison: value, reifen: null, reifen_vorne: null, reifen_hinten: null, ...FIRST_PAGES })
+    }
 }
 
 function filterBrands(value: string): void {
@@ -227,7 +232,7 @@ function sortBy(value: TyreSort): void {
 
 /* Filters off, and the focus where the rows start: the button that was pressed has gone with its empty row. */
 function clearFilters(): void {
-    reload({ saison: null, marke: null, ...FIRST_PAGES }, '#kf-rows')
+    reload({ marke: null, ...FIRST_PAGES }, '#kf-rows')
 }
 
 const PAGE_PARAM = { alle: 'seite', vorne: 'seite_vorne', hinten: 'seite_hinten' } as const
@@ -626,9 +631,10 @@ claimBottomEdge(() => true)
                     <!-- On a phone the button folds the filters away, never the order: with one maker and one season there is no button (D-539). -->
                     <div class="kf-filters">
                         <div v-if="filterable" id="kf-filters" class="kf-filters__groups" :class="{ 'kf-filters--open': filtersOpen }">
-                            <div v-if="seasons.length > 1" class="kf-filter" role="group" aria-label="Saison">
+                            <!-- One season, always one: Sommer, Winter and Ganzjahr do not mix (D-545). Greyed where an axle has none. -->
+                            <div v-if="seasons.length > 0" class="kf-filter" role="radiogroup" aria-label="Saison">
                                 <span class="kf-filter__label">{{ tx('komplettrad.saison') }}</span>
-                                <button v-for="item in seasons" :key="item.value" class="chip" type="button" :aria-pressed="filter.seasons.includes(item.value)" :disabled="loading" @click="filterSeasons(item.value)">{{ item.label }}</button>
+                                <button v-for="item in seasons" :key="item.value" class="chip" :class="{ 'chip--on': filter.season === item.value }" type="button" role="radio" :aria-checked="filter.season === item.value" :disabled="loading || !item.available" :title="item.available ? undefined : 'Nicht für beide Achsen lieferbar'" @click="chooseSeason(item.value)">{{ item.label }}</button>
                             </div>
                             <div v-if="brands.length > 1" class="kf-filter" role="group" aria-label="Marke">
                                 <span class="kf-filter__label">{{ tx('komplettrad.marke') }}</span>

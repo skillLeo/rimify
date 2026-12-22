@@ -309,3 +309,41 @@ test('judgement: blue marks what is chosen and what can be pressed — counted i
 
     await shot(page, 33, info)
 })
+
+/*
+ * Storefront 2.1 #19 (D-544): beside the „Zuletzt gewählt“ chips the make list showed one row. It never shows fewer than
+ * three and a half — the half row says it scrolls — at 1440 on the desktop hero and at 390 in the phone's panel.
+ */
+test('the make list shows at least three and a half rows beside the „Zuletzt gewählt“ chips', { tag: '@kunde-19' }, async ({ page }, info) => {
+    const phone = isPhone(info)
+    // A car chosen in the selector and removed again stays in „Zuletzt gewählt“ (the server's garage is written on a choice,
+    // not by the address).
+    await open(page, '/felgen-suchen')
+    const search = page.locator('.vsel').first()
+    if (await search.getByRole('tab', { name: 'HSN/TSN' }).count()) await search.getByRole('tab', { name: 'HSN/TSN' }).click()
+    await search.getByLabel('HSN', { exact: true }).fill('0005')
+    await search.getByLabel('TSN', { exact: true }).fill('Z83')
+    await search.getByRole('button', { name: 'Fahrzeug wählen' }).click()
+    await page.waitForFunction(() => location.search.includes('fahrzeug=') || document.querySelector('.vsel__candidate') !== null)
+    if (await page.locator('.vsel__candidate').count()) await page.locator('.vsel__candidate').first().click()
+    await page.waitForURL(/fahrzeug=/)
+    await open(page, '/')
+    await page.locator(phone ? '.vpanel' : '.sel').first().getByRole('button', { name: /Fahrzeug entfernen|Entfernen/ }).first().click()
+    await page.waitForURL((url) => !url.search.includes('fahrzeug='))
+    // Removing the car may land on another page; the homepage's selector is the one asked about.
+    await open(page, '/')
+
+    const panel = page.locator(phone ? '.vpanel' : '.sel').first()
+    await expect(panel.locator('.chip').first(), 'precondition: a chip under „Zuletzt gewählt“').toBeVisible()
+    const list = panel.locator('.vsel__rows').first()
+    await expect(list.locator('.row-item').first(), 'precondition: the make list').toBeVisible()
+
+    // The room is the list's own, however few makes the catalogue has (the acceptance shop has one; the preview's catalogue
+    // fills it): three rows, their three gaps of 8 px and half a fourth — and what does not fit scrolls inside it.
+    const listBox = await box(list)
+    const row = await box(list.locator('.row-item').first())
+    expect(listBox.height, 'the list has room for fewer than three and a half rows').toBeGreaterThanOrEqual(3 * (row.height + 8) + row.height / 2 - 1)
+    expect(await list.evaluate((el) => getComputedStyle(el).overflowY), 'the list does not scroll inside').toMatch(/auto|scroll/)
+
+    await shot(panel, 19, info)
+})

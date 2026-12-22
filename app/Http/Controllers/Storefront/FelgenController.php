@@ -59,6 +59,7 @@ use App\Support\Money;
 use App\Support\Shipping;
 use App\Support\ShopPath;
 use App\Support\WheelTitle;
+use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -1098,7 +1099,7 @@ class FelgenController extends Controller
     public function tyreStep(Request $request, WheelConfig $config, ?WheelConfig $rearConfig, TyreStepQuery $query): array
     {
         $empty = ['modes' => ['same' => false, 'mixed' => false], 'mode' => null, 'pair' => null, 'rows' => [], 'gone' => false,
-            'filter' => ['seasons' => $query->seasons, 'brands' => $query->brands, 'sort' => $query->sort], 'facets' => ['seasons' => [], 'brands' => []],
+            'filter' => ['season' => null, 'brands' => $query->brands, 'sort' => $query->sort], 'facets' => ['seasons' => [], 'brands' => []],
             'pageSize' => self::STEP_PAGE];
         $vehicleId = $this->vehicleId($request);
         $colour = $vehicleId === null ? null : BalanceWeightColour::default();
@@ -1179,20 +1180,36 @@ class FelgenController extends Controller
             $gone = true;
         }
 
-        // The filters: what is offered on the rows, before any is applied; then each row filtered, ordered and paged.
+        // One season for the whole set, always one and never two (the client's lists: Storefront 2.1 item 18, D-545): Sommer,
+        // Winter or Ganzjahr do not mix. A season is open where every row offers it — both axles, or the four alike.
+        // All three always stand, a season some row lacks greyed out: the customer sees there is a choice, and why not this one.
         $everything = array_merge([], ...array_map(static fn (array $row): array => $row['all'], $rows));
         $seasons = [];
+        $offered = [];
 
         foreach (TyreSeason::cases() as $season) {
-            if (array_filter($everything, static fn (TyreRecord $t): bool => $t->season === $season->value) !== []) {
-                $seasons[] = ['value' => $season->value, 'label' => $season->longLabelDe()];
+            $on = static fn (array $row): bool => array_filter($row['all'], static fn (TyreRecord $t): bool => $t->season === $season->value) !== [];
+            $onRows = count(array_filter($rows, $on));
+            $seasons[] = ['value' => $season->value, 'label' => $season->longLabelDe(), 'available' => $onRows > 0 && $onRows === count($rows)];
+
+            if ($onRows > 0) {
+                $offered[] = $season->value;
+            }
+        }
+
+        $season = self::stepSeason($seasons, $query->seasons[0] ?? null, ($rows[0]['chosen'] ?? null)?->season) ?? ($offered[0] ?? null);
+
+        // A tyre of another season is no choice, whatever the address names: the set is built in the season chosen.
+        foreach ($rows as $i => $row) {
+            if ($season !== null && $row['chosen'] !== null && $row['chosen']->season !== $season) {
+                $rows[$i]['chosen'] = null;
             }
         }
 
         $brands = array_values(array_unique(array_filter(array_map(static fn (TyreRecord $t): string => trim((string) $t->brandName), $everything), static fn (string $b): bool => $b !== '')));
         usort($brands, static fn (string $a, string $b): int => strcasecmp($a, $b));
         $wanted = array_map('mb_strtolower', $query->brands);
-        $kept = static fn (TyreRecord $t): bool => ($query->seasons === [] || in_array((string) $t->season, $query->seasons, true))
+        $kept = static fn (TyreRecord $t): bool => ($season === null || $t->season === $season)
             && ($wanted === [] || in_array(mb_strtolower(trim((string) $t->brandName)), $wanted, true));
         $order = match ($query->sort) {
             'preis-ab' => static fn (TyreRecord $a, TyreRecord $b): int => [$b->priceCents, $a->id] <=> [$a->priceCents, $b->id],
@@ -1248,10 +1265,33 @@ class FelgenController extends Controller
             'pair' => $pair === null ? null : self::pairSlug($pair),
             'rows' => $pair !== null && ! $pair->hasSet() ? [] : $out,
             'gone' => $gone,
-            'filter' => ['seasons' => $query->seasons, 'brands' => array_values(array_filter($brands, static fn (string $b): bool => in_array(mb_strtolower($b), $wanted, true))), 'sort' => $query->sort],
+            'filter' => ['season' => $season, 'brands' => array_values(array_filter($brands, static fn (string $b): bool => in_array(mb_strtolower($b), $wanted, true))), 'sort' => $query->sort],
             'facets' => ['seasons' => $seasons, 'brands' => $brands],
             'pageSize' => self::STEP_PAGE,
         ];
+    }
+
+    /**
+     * The season the tyre step shows (D-545): the one the address names, where every row offers it; else the season of the tyre
+     * the address names first; else the season of the calendar — April to September Sommer, October to March Winter — where
+     * every row offers it; else the first season every row offers; else none (the caller takes the first offered on any row —
+     * no set can be built then).
+     *
+     * @param  list<array{value: string, label: string, available: bool}>  $seasons
+     */
+    public static function stepSeason(array $seasons, ?string $asked, ?string $named, ?CarbonInterface $today = null): ?string
+    {
+        $open = array_values(array_map(static fn (array $s): string => $s['value'], array_filter($seasons, static fn (array $s): bool => $s['available'])));
+        $month = ($today ?? now('Europe/Berlin'))->month;
+        $calendar = $month >= 4 && $month <= 9 ? TyreSeason::Sommer->value : TyreSeason::Winter->value;
+
+        foreach ([$asked, $named, $calendar] as $candidate) {
+            if ($candidate !== null && in_array($candidate, $open, true)) {
+                return $candidate;
+            }
+        }
+
+        return $open[0] ?? null;
     }
 
     /**

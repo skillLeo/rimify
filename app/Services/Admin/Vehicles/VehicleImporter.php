@@ -200,7 +200,7 @@ final class VehicleImporter
         'id', 'source_vehicle_id', 'source', 'source_document_id', 'source_page', 'hsn', 'tsn', 'vsn', 'make', 'model', 'variant',
         'type_designation', 'eg_nummer_raw', 'eg_nummer_norm', 'abe_nummer_raw', 'body_form', 'body_form_raw', 'drive_axle', 'build_from', 'build_to',
         'build_from_year', 'build_from_month', 'build_to_year', 'build_to_month', 'axle_load_front_kg', 'axle_load_rear_kg', 'max_speed_kmh', 'power_kw', 'power_ps', 'displacement_ccm', 'doors', 'seats',
-        'needs_review', 'imported_at', 'created_at', 'updated_at', 'deleted_at', 'is_demo', 'demo_ref',
+        'needs_review', 'imported_at', 'created_at', 'updated_at', 'deleted_at', 'is_demo', 'demo_ref', 'corrections',
     ];
 
     /** The import's work table: each car it writes, prepared, with the run, the line and — for an update — the car. */
@@ -681,6 +681,9 @@ final class VehicleImporter
             'reason' => static fn (array $u): ?string => $u['reason'],
             // A match with nothing to fill keeps no fills: claims() reads none as nothing to write.
             'fills' => static fn (array $u): ?string => ($u['fills'] ?? []) === [] ? null : (string) json_encode($u['fills']),
+            // The corrected fields the file says otherwise (D-546); the admin's choice starts as „Korrektur behalten“.
+            'conflicts' => static fn (array $u): ?string => ($u['conflicts'] ?? []) === [] ? null : (string) json_encode($u['conflicts']),
+            'take_import' => static fn (array $u): int => 0,
         ];
         $sets = [];
         $bindings = [];
@@ -720,6 +723,8 @@ final class VehicleImporter
         }
 
         $summary['unread'] = $import->lines()->whereNotNull('notes')->count();
+        // Rows whose car a person corrected and the file says otherwise (D-546): each waits for the admin's choice.
+        $summary['conflicts'] = $import->lines()->whereNotNull('conflicts')->count();
         $summary['rows'] = $import->lines()->count();
 
         return ['summary' => $summary + $gaps, 'hash' => self::planHash($import)];
@@ -843,10 +848,46 @@ final class VehicleImporter
         }
 
         $changes = self::changes($vehicle, $car);
+        // A field a person corrected is never overwritten silently (D-546): where the file says otherwise, the row names it.
+        $conflicts = self::conflicts($vehicle, $car);
 
-        return $changes === []
+        return ($changes === []
             ? ['status' => self::UNCHANGED, 'vehicle' => (int) $vehicle->id, 'changes' => [], 'reason' => null]
-            : ['status' => self::UPDATE, 'vehicle' => (int) $vehicle->id, 'changes' => array_keys($changes), 'reason' => self::diffText($vehicle, $car, $changes)];
+            : ['status' => self::UPDATE, 'vehicle' => (int) $vehicle->id, 'changes' => array_keys($changes), 'reason' => self::diffText($vehicle, $car, $changes)])
+            + ['conflicts' => $conflicts];
+    }
+
+    /**
+     * The fields a person corrected that the file says otherwise (D-546), each with both values as the page shows them: what
+     * the car says now — the correction — and what the file says. The build period is one entry. None where the car has no
+     * correction, or where the file agrees with it.
+     *
+     * @return list<array{field: string, label: string, ours: string, theirs: string}>
+     */
+    public static function conflicts(Vehicle $vehicle, DatasetVehicle $car): array
+    {
+        $marks = array_keys((array) ($vehicle->getAttribute('corrections') ?? []));
+
+        if ($marks === []) {
+            return [];
+        }
+
+        $differs = self::differing($vehicle, $car, $marks);
+        $shown = static fn (mixed $v): string => $v === null || $v === '' ? '–' : ($v instanceof DateTimeInterface ? $v->format('d.m.Y') : (string) $v);
+        $out = [];
+
+        if (array_intersect(array_keys($differs), VehicleCorrection::PERIOD) !== []) {
+            $out[] = ['field' => 'build_period', 'label' => 'Bauzeitraum', 'ours' => $vehicle->periodLabel(),
+                'theirs' => (new BuildPeriod($car->buildFromYear, $car->buildFromMonth, $car->buildToYear, $car->buildToMonth))->label()];
+        }
+
+        foreach ($differs as $column => $value) {
+            if (! in_array($column, VehicleCorrection::PERIOD, true)) {
+                $out[] = ['field' => $column, 'label' => VehicleCorrection::LABELS[$column] ?? $column, 'ours' => $shown($vehicle->getAttribute($column)), 'theirs' => $shown($value)];
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -884,12 +925,32 @@ final class VehicleImporter
      *
      * @return array<string, mixed>
      */
-    private static function changes(Vehicle $vehicle, DatasetVehicle $car): array
+    private static function changes(Vehicle $vehicle, DatasetVehicle $car, bool $takeCorrected = false): array
+    {
+        // A field a person corrected stays (D-546) — unless the admin chose the file's value for this row: then it is written,
+        // and its mark goes with it (stageStep()).
+        $marks = array_keys((array) ($vehicle->getAttribute('corrections') ?? []));
+        $all = self::differing($vehicle, $car);
+
+        return $takeCorrected ? $all : array_diff_key($all, array_flip($marks));
+    }
+
+    /**
+     * Every column the file says otherwise — only the ones named, where `$only` names them.
+     *
+     * @param  list<string>|null  $only
+     * @return array<string, mixed>
+     */
+    private static function differing(Vehicle $vehicle, DatasetVehicle $car, ?array $only = null): array
     {
         $changes = [];
-        $period = ['build_from', 'build_to', 'build_from_year', 'build_from_month', 'build_to_year', 'build_to_month'];
+        $period = VehicleCorrection::PERIOD;
 
         foreach (self::row($car) as $column => $value) {
+            if ($only !== null && ! in_array($column, $only, true)) {
+                continue;
+            }
+
             // The build period is the file's as a whole (D-516): an empty month is unknown, an empty end year still built —
             // both are statements, written like any other. Every other figure the file leaves empty never empties one.
             if ($value === null && ! in_array($column, $period, true)) {
@@ -1089,7 +1150,9 @@ final class VehicleImporter
         }
 
         $summary = (array) $import->summary;
-        $total = (int) ($summary[self::CREATE] ?? 0) + (int) ($summary[self::UPDATE] ?? 0) + (int) ($summary[self::MERGE] ?? 0);
+        // A row whose only change is a correction the admin chose to overwrite is written too (D-546).
+        $total = (int) ($summary[self::CREATE] ?? 0) + (int) ($summary[self::UPDATE] ?? 0) + (int) ($summary[self::MERGE] ?? 0)
+            + $import->lines()->where('status', '!=', self::UPDATE)->whereNotNull('conflicts')->where('take_import', true)->count();
 
         if ($total === 0) {
             throw ValidationException::withMessages(['import' => 'Der Probelauf hat nichts zu importieren gefunden.']);
@@ -1145,7 +1208,10 @@ final class VehicleImporter
         $done = 0;
 
         foreach ($rows as $row) {
-            if (! in_array($row->status, [self::CREATE, self::UPDATE, self::MERGE], true)) {
+            // A row whose only change is a correction the admin chose to overwrite is written too (D-546).
+            $taken = $row->take_import && $row->conflicts !== null;
+
+            if (! in_array($row->status, [self::CREATE, self::UPDATE, self::MERGE], true) && ! $taken) {
                 continue;
             }
 
@@ -1175,7 +1241,7 @@ final class VehicleImporter
                 $vehicle->setCreatedAt($now)->setUpdatedAt($now);
                 $creates[] = self::staged($vehicle->getAttributes(), $import, (int) $row->line, null);
             } else {
-                $updates[(int) $row->vehicle_id] = [$car, (int) $row->line];
+                $updates[(int) $row->vehicle_id] = [$car, (int) $row->line, $taken];
             }
         }
 
@@ -1183,8 +1249,11 @@ final class VehicleImporter
 
         if ($updates !== []) {
             foreach (Vehicle::query()->whereIn('id', array_keys($updates))->orderBy('id')->get() as $vehicle) {
-                [$car, $line] = $updates[$vehicle->id];
-                $vehicle->forceFill(self::changes($vehicle, $car) + ['imported_at' => $now]);
+                [$car, $line, $taken] = $updates[$vehicle->id];
+                $changes = self::changes($vehicle, $car, $taken);
+                // The file's value taken: the field says what the list says again, and loses its mark (D-546).
+                $marks = array_diff_key((array) ($vehicle->corrections ?? []), $taken ? self::differing($vehicle, $car) : []);
+                $vehicle->forceFill($changes + ['imported_at' => $now, 'corrections' => $marks === [] ? null : $marks]);
                 $vehicle->needs_review = ! self::complete($vehicle->only(['axle_load_front_kg', 'axle_load_rear_kg', 'max_speed_kmh']));
                 $vehicle->setUpdatedAt($now);
                 $changed[] = self::staged($vehicle->getAttributes(), $import, $line, (int) $vehicle->id);
@@ -1231,11 +1300,11 @@ final class VehicleImporter
                 DB::table(self::STAGE)->select($columns)->where('vehicle_import_id', $import->id)->whereNull('target_id')->orderBy('line'),
             );
 
-            if ((int) ($summary[self::UPDATE] ?? 0) > 0) {
+            if (DB::table(self::STAGE)->where('vehicle_import_id', $import->id)->whereNotNull('target_id')->exists()) {
                 $grammar = DB::getQueryGrammar();
                 $set = [];
 
-                foreach ([...array_keys(self::COLUMNS), 'eg_nummer_norm', 'imported_at', 'needs_review', 'updated_at'] as $column) {
+                foreach ([...array_keys(self::COLUMNS), 'eg_nummer_norm', 'imported_at', 'needs_review', 'updated_at', 'corrections'] as $column) {
                     $set['vehicles.'.$column] = DB::raw($grammar->wrap('staged.'.$column));
                 }
 

@@ -1455,6 +1455,7 @@ class ComposerStaticIniteeed489f1af532083a85282d6942e8c5
         'App\\Services\\Admin\\Vehicles\\Import\\PlanChanged' => __DIR__ . '/../..' . '/app/Services/Admin/Vehicles/Import/PlanChanged.php',
         'App\\Services\\Admin\\Vehicles\\Import\\VehicleImportWork' => __DIR__ . '/../..' . '/app/Services/Admin/Vehicles/Import/VehicleImportWork.php',
         'App\\Services\\Admin\\Vehicles\\VehicleCorrection' => __DIR__ . '/../..' . '/app/Services/Admin/Vehicles/VehicleCorrection.php',
+        'App\\Services\\Admin\\Vehicles\\VehicleImpact' => __DIR__ . '/../..' . '/app/Services/Admin/Vehicles/VehicleImpact.php',
         'App\\Services\\Admin\\Vehicles\\VehicleImporter' => __DIR__ . '/../..' . '/app/Services/Admin/Vehicles/VehicleImporter.php',
         'App\\Services\\Admin\\Vehicles\\VehicleMerge' => __DIR__ . '/../..' . '/app/Services/Admin/Vehicles/VehicleMerge.php',
         'App\\Services\\Commerce\\CheckoutShown' => __DIR__ . '/../..' . '/app/Services/Commerce/CheckoutShown.php',

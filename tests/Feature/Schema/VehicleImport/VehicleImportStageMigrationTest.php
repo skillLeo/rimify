@@ -36,6 +36,7 @@ it('takes the work table and the fingerprint column away and back, and the schem
     $checks = DB::select('SELECT CONSTRAINT_NAME AS name FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_TYPE IN (?, ?)', ['vehicle_import_stage', 'CHECK', 'UNIQUE']);
 
     expect(SchemaFingerprint::of(DB::connection()))->toBe($before)
-        // Only its own key by run and line — and, on MariaDB, the JSON check that belongs to the column `raw`.
-        ->and(array_values(array_diff(array_map(static fn (object $c): string => (string) $c->name, $checks), ['raw'])))->toBe(['uq_vehicle_import_stage_line']);
+        // Only its own key by run and line — and, on MariaDB, the JSON checks that belong to the columns `raw` and
+        // `corrections` (D-546).
+        ->and(array_values(array_diff(array_map(static fn (object $c): string => (string) $c->name, $checks), ['raw', 'corrections'])))->toBe(['uq_vehicle_import_stage_line']);
 });

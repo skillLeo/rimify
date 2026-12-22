@@ -25,6 +25,11 @@ vi.mock('@inertiajs/vue3', async () => {
                 put(url: string) {
                     sent.push(url)
                 },
+                data() {
+                    return { ...initial }
+                },
+                clearErrors() {},
+                setError() {},
             })
 
             return form
@@ -138,11 +143,62 @@ describe('Fahrzeuge › Show', () => {
         expect(noRight.findAll('button').some((b) => b.text() === 'Angaben korrigieren')).toBe(true)
     })
 
-    it('keeps a car from the vehicle list as delivered, and says where its changes come from', () => {
-        const wrapper = page({ identity: { kind: 'liste', correctable: false, why: 'Kommt aus der Fahrzeugliste – Änderungen über den nächsten Import.', form: null, stamp: null, removable: false, removeWhy: null, documents: [], drafts: [] }, can: { edit: true, remove: true } })
+    it('corrects a car from the vehicle list too, a year alone where the month is not known, and names the fields corrected (D-546)', async () => {
+        const values = { make: 'BMW', model: '1er', variant: '118i', type_designation: '187', hsn: '0005', tsn: '123', eg_number: '', power_kw: '', build_from: '2004', build_to: '', body_form: '', drive_axle: '', source_page: '' }
+        const wrapper = page({ identity: { kind: 'liste', correctable: true, why: null, form: values, stamp: 'id-1', removable: true, removeWhy: null, documents: [], drafts: [], locked: false, lockLine: null, corrected: ['Leistung', 'Bauzeitraum'] }, can: { edit: true, remove: true }, bodyForms: [], drives: [] })
 
-        expect(wrapper.find('[data-vehicle-rule]').text()).toBe('Kommt aus der Fahrzeugliste – Änderungen über den nächsten Import.')
-        expect(wrapper.findAll('button').some((b) => b.text() === 'Angaben korrigieren' || b.text() === 'Fahrzeug entfernen')).toBe(false)
+        expect(wrapper.find('[data-vehicle-rule]').text()).toBe('Aus der Fahrzeugliste. Was du korrigierst, überschreibt der nächste Import nicht ohne Rückfrage. Du kannst die Angaben korrigieren oder das Fahrzeug entfernen, solange kein freigegebenes Gutachten und keine Bestellung darauf beruht.')
+        expect(wrapper.find('[data-vehicle-corrected]').text()).toBe('Manuell korrigiert Leistung, Bauzeitraum')
+
+        await wrapper.findAll('button').find((b) => b.text() === 'Angaben korrigieren')!.trigger('click')
+        expect(wrapper.find('#fk-from').attributes('placeholder')).toBe('MM.JJJJ oder JJJJ')
+        expect(wrapper.find('label[for="fk-kw"]').text()).toBe('Leistung in kW (Feld P.2, optional)')
+        // Nothing rests on it: saved at once.
+        sent.length = 0
+        await wrapper.find('form.fk-form').trigger('submit')
+        expect(sent).toEqual(['/admin/fahrzeuge/9/angaben'])
+    })
+
+    it('on a car a released Gutachten names, shows what the change moves and asks a reason before it saves (D-546)', async () => {
+        const values = { make: 'BMW', model: '1er', variant: '118i', type_designation: '187', hsn: '0005', tsn: '123', eg_number: '', power_kw: '100', build_from: '09.2004', build_to: '', body_form: '', drive_axle: '', source_page: '' }
+        const lockLine = 'Dieses Fahrzeug steht im Gutachten ABE 55255. Eine Korrektur ändert die Antworten im Shop – vor dem Speichern siehst du, wie viele, und gibst einen kurzen Grund an.'
+        const asked: string[] = []
+        const fetchMock = vi.fn(async (url: string) => {
+            asked.push(url)
+
+            return new Response(JSON.stringify({ answers: 3, pairs: 4, documents: [{ id: 4, label: 'ABE 55255', href: '/admin/gutachten/4' }], orders: 1, needsReason: true }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+        })
+        vi.stubGlobal('fetch', fetchMock)
+
+        const wrapper = page({ identity: { kind: 'liste', correctable: true, why: null, form: values, stamp: 'id-1', removable: false, removeWhy: 'Dieses Fahrzeug steht im Gutachten ABE 55255. Es lässt sich deshalb nicht entfernen.', documents: [{ id: 4, label: 'ABE 55255', href: '/admin/gutachten/4' }], drafts: [], locked: true, lockLine, corrected: [] }, can: { edit: true, remove: true }, bodyForms: [], drives: [] })
+
+        expect(wrapper.find('[data-vehicle-rule]').text()).toBe(lockLine)
+        expect(wrapper.find('[data-remove-vehicle]').exists()).toBe(false)
+
+        await wrapper.findAll('button').find((b) => b.text() === 'Angaben korrigieren')!.trigger('click')
+        const submit = wrapper.find('.fk-actions button[type="submit"]')
+        expect(submit.text()).toBe('Weiter: Auswirkung prüfen')
+
+        // First the effect, nothing saved.
+        sent.length = 0
+        await wrapper.find('form.fk-form').trigger('submit')
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        await wrapper.vm.$nextTick()
+
+        expect(asked).toEqual(['/admin/fahrzeuge/9/angaben/folgen'])
+        expect(sent).toEqual([])
+        expect(wrapper.find('[data-correction-impact] .fk-impact__lead').text()).toBe('Diese Änderung ändert 3 Antworten im Shop.')
+        expect(wrapper.find('[data-correction-impact]').text()).toContain('Das Fahrzeug steht im Gutachten ABE 55255.')
+        expect(wrapper.find('[data-correction-impact]').text()).toContain('Es steht in einer Bestellung. Bestellungen behalten die Angaben vom Kauf.')
+        expect(wrapper.find('label[for="fk-reason"]').text()).toBe('Warum korrigierst du die Angaben? (kommt ins Protokoll)')
+        expect(wrapper.find('.fk-actions button[type="submit"]').text()).toBe('Korrektur speichern')
+
+        // Then the save, with its reason.
+        await wrapper.find('#fk-reason').setValue('Tippfehler im Hersteller')
+        await wrapper.find('form.fk-form').trigger('submit')
+        expect(sent).toEqual(['/admin/fahrzeuge/9/angaben'])
+
+        vi.unstubAllGlobals()
     })
 
     it('asks a car typed from a Gutachten for what the document names and the page — never for key numbers', async () => {

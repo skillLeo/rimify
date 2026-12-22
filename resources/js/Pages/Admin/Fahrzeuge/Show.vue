@@ -62,6 +62,11 @@ const props = defineProps<{
         removeWhy?: string | null
         documents?: DocLink[]
         drafts?: DocLink[]
+        /** A released Gutachten or an order rests on the car: a correction is asked first — its effect and a reason (D-546). */
+        locked?: boolean
+        lockLine?: string | null
+        /** The fields marked „manuell korrigiert“ (D-546). */
+        corrected?: string[]
     }
     bodyForms?: string[]
     drives?: string[]
@@ -87,7 +92,16 @@ const ruleLine = computed(() => {
         return identity.why
     }
 
-    const origin = identity.kind === 'gutachten' ? 'Aus einem Gutachten angelegt.' : 'Von Hand angelegt.'
+    if (identity.locked) {
+        return identity.lockLine ?? null
+    }
+
+    const origin = {
+        gutachten: 'Aus einem Gutachten angelegt.',
+        manuell: 'Von Hand angelegt.',
+        liste: 'Aus der Fahrzeugliste. Was du korrigierst, überschreibt der nächste Import nicht ohne Rückfrage.',
+        entwicklung: 'Testfahrzeug aus den Entwicklungsdaten.',
+    }[identity.kind ?? 'manuell']
 
     return `${origin} Du kannst die Angaben korrigieren oder das Fahrzeug entfernen, solange kein freigegebenes Gutachten und keine Bestellung darauf beruht.`
 })
@@ -227,6 +241,7 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
                 :drives="drives ?? []"
                 :stamp="identity.stamp"
                 :kind="identity.kind"
+                :locked="identity.locked === true"
                 @done="correcting = false"
                 @cancel="correcting = false"
             />
@@ -237,6 +252,10 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
                 <div v-if="vehicle.power" class="adm-facts__row"><dt>Leistung</dt><dd>{{ vehicle.power }}</dd></div>
                 <div v-if="vehicle.bodyForm" class="adm-facts__row"><dt>Karosserie</dt><dd>{{ vehicle.bodyForm }}</dd></div>
             </dl>
+            <!-- The fields a person corrected (D-546): the next import of the list asks before it overwrites one. -->
+            <p v-if="identity?.corrected?.length && !correcting" class="fs-corrected" data-vehicle-corrected>
+                <span class="adm-tag adm-tag--neutral">Manuell korrigiert</span> {{ identity.corrected.join(', ') }}
+            </p>
             <p v-if="ruleLine" class="adm-note fs-rule" data-vehicle-rule>{{ ruleLine }}</p>
             <!-- Where to change what a Gutachten says about the car: its page, „Neue Fassung anlegen“ (D-537). -->
             <ul v-if="identity?.documents?.length" class="fs-docs" aria-label="Gutachten mit diesem Fahrzeug">
@@ -382,6 +401,14 @@ const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Freigegeb
 
 .fs-refused {
     max-width: var(--adm-form-max);
+}
+
+.fs-corrected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin: var(--space-3) 0 0;
 }
 
 .fs-docs {

@@ -92,7 +92,7 @@ function row(axle: StepRowProp['axle'], tyres: StepTyreProp[], chosen: StepTyreP
 function step(rows: StepRowProp[], over: Partial<TyreStepProp> = {}): TyreStepProp {
     const mixed = rows.some((r) => r.axle !== 'alle')
 
-    return { modes: { same: !mixed, mixed }, mode: mixed ? 'mixed' : 'same', pair: mixed ? '1' : null, rows, gone: false, filter: { seasons: [], brands: [], sort: 'preis-auf' }, facets: { seasons: [], brands: [] }, pageSize: 12, photos: {}, ...over }
+    return { modes: { same: !mixed, mixed }, mode: mixed ? 'mixed' : 'same', pair: mixed ? '1' : null, rows, gone: false, filter: { season: null, brands: [], sort: 'preis-auf' }, facets: { seasons: [], brands: [] }, pageSize: 12, photos: {}, ...over }
 }
 
 /* Four alike: one row, the tyres the server sent for it. */
@@ -333,7 +333,7 @@ describe('step 2, the tyres', () => {
 
     it('asks the server for the filters, the order and the next tyres, each in the address, the rows starting again at their first page', async () => {
         const tyres = Array.from({ length: 12 }, (_, i) => stepTyre({ id: 100 + i, name: `Modell ${i}` }))
-        const facets = { seasons: [{ value: 'sommer', label: 'Sommerreifen' }, { value: 'winter', label: 'Winterreifen' }], brands: ['Apollo', 'Bridgestone'] }
+        const facets = { seasons: [{ value: 'sommer', label: 'Sommerreifen', available: true }, { value: 'winter', label: 'Winterreifen', available: true }], brands: ['Apollo', 'Bridgestone'] }
         const wrapper = flow({ achsen: step([row('alle', tyres, null, { total: 30, offered: 30 })], { facets }) })
 
         await flushPromises()
@@ -355,11 +355,35 @@ describe('step 2, the tyres', () => {
         expect(asked.at(-1)!.searchParams.get('sortierung')).toBe('preis-ab')
 
         // What the server sends back is what stands: the filters pressed, the count of the tyres they leave.
-        await wrapper.setProps({ achsen: step([row('alle', tyres.slice(0, 2), null, { total: 2, offered: 30 })], { facets, filter: { seasons: ['winter'], brands: [], sort: 'preis-ab' } }) })
+        await wrapper.setProps({ achsen: step([row('alle', tyres.slice(0, 2), null, { total: 2, offered: 30 })], { facets, filter: { season: 'winter', brands: [], sort: 'preis-ab' } }) })
 
-        expect(button(wrapper, /^Winterreifen$/).attributes('aria-pressed')).toBe('true')
+        expect(button(wrapper, /^Winterreifen$/).attributes('aria-checked')).toBe('true')
         expect(wrapper.find('.ar__count').text()).toBe('2 von 30 Reifen passen zu deinen Filtern')
         expect((wrapper.find('.kf-sort__select').element as HTMLSelectElement).value).toBe('preis-ab')
+    })
+
+    it('takes one season for the whole set, never none and never two, and lets the tyres of another season go (D-545)', async () => {
+        const facets = { seasons: [{ value: 'sommer', label: 'Sommerreifen', available: true }, { value: 'winter', label: 'Winterreifen', available: true }, { value: 'ganzjahres', label: 'Ganzjahresreifen', available: false }], brands: [] }
+        const wrapper = flow({ achsen: same([stepTyre()], stepTyre(), { facets, filter: { season: 'sommer', brands: [], sort: 'preis-auf' } }) })
+
+        await flushPromises()
+
+        expect(wrapper.find('[aria-label="Saison"]').attributes('role')).toBe('radiogroup')
+        expect(button(wrapper, /^Sommerreifen$/).attributes('aria-checked')).toBe('true')
+        expect(button(wrapper, /^Winterreifen$/).attributes('aria-checked')).toBe('false')
+        // A season one axle cannot have is shown, and cannot be chosen.
+        expect(button(wrapper, /^Ganzjahresreifen$/).attributes('disabled')).toBeDefined()
+        // The season chosen is no filter to count or to switch off.
+        expect(wrapper.find('.kf-filters__toggle').text()).toBe('Filter')
+
+        const before = asked.length
+
+        await button(wrapper, /^Sommerreifen$/).trigger('click')
+        expect(asked).toHaveLength(before)
+
+        await button(wrapper, /^Winterreifen$/).trigger('click')
+        expect(asked.at(-1)!.searchParams.get('saison')).toBe('winter')
+        expect(asked.at(-1)!.searchParams.has('reifen')).toBe(false)
     })
 
     it('keeps the tyre chosen in its row wherever the page of the list stands', async () => {
@@ -450,7 +474,7 @@ describe('step 2, the tyres', () => {
 
     it('keeps the filters out of the way of a reset: the focus lands on the rows', async () => {
         const facets = { seasons: [], brands: ['Apollo', 'Bridgestone'] }
-        const wrapper = flow({ achsen: step([row('alle', [], null, { total: 0, offered: 4 })], { facets, filter: { seasons: [], brands: ['Apollo'], sort: 'preis-auf' } }) })
+        const wrapper = flow({ achsen: step([row('alle', [], null, { total: 0, offered: 4 })], { facets, filter: { season: 'sommer', brands: ['Apollo'], sort: 'preis-auf' } }) })
 
         await flushPromises()
 
@@ -464,8 +488,8 @@ describe('step 2, the tyres', () => {
     })
 
     it('keeps the filters one press away on a phone, says how many are on, and offers no such press where there is nothing to filter', async () => {
-        const facets = { seasons: [{ value: 'sommer', label: 'Sommerreifen' }, { value: 'winter', label: 'Winterreifen' }], brands: ['Apollo', 'Bridgestone'] }
-        const wrapper = flow({ achsen: same([stepTyre()], null, { facets, filter: { seasons: [], brands: ['Apollo'], sort: 'preis-auf' } }) })
+        const facets = { seasons: [{ value: 'sommer', label: 'Sommerreifen', available: true }, { value: 'winter', label: 'Winterreifen', available: true }], brands: ['Apollo', 'Bridgestone'] }
+        const wrapper = flow({ achsen: same([stepTyre()], null, { facets, filter: { season: 'sommer', brands: ['Apollo'], sort: 'preis-auf' } }) })
 
         await flushPromises()
 

@@ -331,3 +331,61 @@ it('builds the tyre step for a hundred tyres per axle in under three seconds, tw
         ->and([count($rows['vorne']['tyres']), count($rows['hinten']['tyres'])])->toBe([12, 12])
         ->and($ms)->toBeLessThan(3_000);
 });
+
+it('builds the set in one season, always one and never two — from the address too, and the basket refuses a mixed one @kunde-18b', function (): void {
+    [$fx, $front, $rear] = mixedSetup();
+    $summer = mixedTyreOf($front);
+    $summerRear = mixedTyreOf($rear, ['brand_id' => $summer->brand_id]);
+    $winter = mixedTyreOf($front, ['brand_id' => $summer->brand_id, 'season' => 'winter']);
+    $winterRear = mixedTyreOf($rear, ['brand_id' => $summer->brand_id, 'season' => 'winter']);
+    // All-season only at the front: shown, never to be chosen — the rear would have none.
+    mixedTyreOf($front, ['brand_id' => $summer->brand_id, 'season' => 'ganzjahres']);
+
+    $page = $this->withCookies($fx->cookies())->get('/felgen/'.$fx->config->wheelModel?->slug)->assertOk()->viewData('page');
+    $slug = '&kombination='.collect($page['props']['configs'])->firstWhere('id', $fx->config->id)['mischbereifung']['pairs'][0]['slug'];
+    $ids = static fn (array $step, string $axle): array => collect(collect($step['rows'])->firstWhere('axle', $axle)['tyres'])->pluck('id')->sort()->values()->all();
+
+    // The calendar's season where both axles have it: Winter from October to March, Sommer from April to September.
+    Carbon\Carbon::setTestNow('2026-12-22 12:00:00');
+    $step = mixedStep($this, $fx, $slug);
+
+    expect($step['filter']['season'])->toBe('winter')
+        ->and(collect($step['facets']['seasons'])->mapWithKeys(fn (array $s): array => [$s['value'] => $s['available']])->all())
+        ->toBe(['sommer' => true, 'winter' => true, 'ganzjahres' => false])
+        ->and($ids($step, 'vorne'))->toBe([$winter->id])
+        ->and($ids($step, 'hinten'))->toBe([$winterRear->id]);
+
+    Carbon\Carbon::setTestNow('2026-05-04 12:00:00');
+    expect(mixedStep($this, $fx, $slug)['filter']['season'])->toBe('sommer');
+
+    // Two seasons in the address are one, a season an axle cannot have is none, and nothing ever means every season.
+    expect(mixedStep($this, $fx, $slug.'&saison=winter,sommer')['filter']['season'])->toBe('winter')
+        ->and(mixedStep($this, $fx, $slug.'&saison=ganzjahres')['filter']['season'])->toBe('sommer')
+        ->and(mixedStep($this, $fx, $slug.'&saison=')['filter']['season'])->toBe('sommer');
+
+    // A tyre of another season named in the address is not chosen: no mixed set is built from a link either.
+    $mixed = mixedStep($this, $fx, $slug.'&saison=sommer&reifen_vorne='.$summer->id.'&reifen_hinten='.$winterRear->id);
+    $rows = collect($mixed['rows'])->keyBy('axle');
+
+    expect($rows['vorne']['chosen']['id'])->toBe($summer->id)
+        ->and($rows['hinten']['chosen'])->toBeNull()
+        ->and($mixed['gone'])->toBeTrue();
+
+    // A link without a season takes the season of the tyres it names.
+    $named = collect(mixedStep($this, $fx, $slug.'&reifen_vorne='.$winter->id.'&reifen_hinten='.$winterRear->id)['rows'])->keyBy('axle');
+
+    expect($named['vorne']['chosen']['id'])->toBe($winter->id)
+        ->and($named['hinten']['chosen']['id'])->toBe($winterRear->id);
+
+    // The basket, asked directly, refuses the mixed set (R-11) and takes the one-season one.
+    $add = fn (int $frontId, int $rearId) => $this->withCookies($fx->cookies())->from('/felgen')->post('/warenkorb', [
+        'kind' => 'WHEEL', 'wheelConfigId' => $fx->config->id, 'tyreVariantId' => $frontId, 'rearTyreVariantId' => $rearId, 'quantity' => 2,
+    ]);
+
+    $add($summer->id, $winterRear->id)->assertSessionHasErrors(['tyreVariantId' => Basket::MIXED_SEASONS]);
+    expect(session(Basket::SESSION_KEY, []))->toBe([]);
+
+    $add($summer->id, $summerRear->id)->assertSessionHasNoErrors();
+
+    Carbon\Carbon::setTestNow();
+});

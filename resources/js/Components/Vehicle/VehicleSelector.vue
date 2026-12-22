@@ -1226,6 +1226,14 @@ function onTsn(event: Event): void {
     overflow: hidden;
 }
 
+/*
+ * The other routes take the height the drill sets and scroll inside it: a key-number answer never makes the panel grow
+ * (contain: size — their content does not count towards the row).
+ */
+.vsel--tabs > .vsel__col:not(.vsel__col--drill) {
+    contain: size;
+}
+
 .vsel--tabs .vsel__head {
     min-height: 44px;
     margin-bottom: var(--space-2);
@@ -1237,11 +1245,20 @@ function onTsn(event: Event): void {
     line-height: var(--lh-h4);
 }
 
+/*
+ * Never fewer than three and a half rows (Storefront 2.1 #19, D-544): the half row says the list scrolls. The rows' own
+ * content does not size the panel (contain: size), only this floor does — the panel keeps its height, and grows only where
+ * the floor needs it, as beside the „Zuletzt gewählt“ chips.
+ */
 .vsel--tabs .vsel__rows {
+    contain: size;
     flex: 1 1 auto;
-    min-height: 0;
+    /* A row is 48 px (.row-item): three rows, their gaps and half a fourth. */
+    min-height: calc(3.5 * var(--sp-48) + 3 * var(--space-2));
     max-height: none;
     margin-top: var(--space-2);
+    /* A short list (one make, or a search that leaves one) keeps its rows at their height, at the top of the room. */
+    align-content: start;
 }
 
 .vsel--tabs .vsel__keys {
